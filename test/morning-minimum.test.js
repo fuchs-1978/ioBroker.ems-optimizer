@@ -159,12 +159,13 @@ test('equal or zero reserves, a change while plugged in, and local clocks across
         assert.equal(h.run(`nextDepartureTimestamp('06:00', ${date(evening)})`), date(morning));
 });
 
-test('selecting contiguous tariff quarters counts a long physical start delay just once', async () => {
+test('the morning minimum uses the full duration of its tariff quarters', async () => {
     const h = await morningPlant({cheap: true});
+    h.own('Config.WallboxStartDelay_s', 300);
     const windows = h.run(`selectMorningTariffWindows(morningTariffSlots(Date.now(), ${localMorning}, readPriceContext()),
-        1.5 * 3600000, (from, until) => Math.max(0, until - from - 5*60000))`);
+        1.5 * 3600000, (from, until) => until - Math.max(Date.now(), from))`);
     assert.equal(windows.length, 1);
-    assert.equal(windows[0].until - windows[0].from, 105 * 60000);
+    assert.equal(windows[0].until - windows[0].from, 90 * 60000);
     assert.ok(windows[0].from >= date('2026-11-28T00:00') && windows[0].until <= date('2026-11-28T02:00'));
 });
 
@@ -306,7 +307,8 @@ test('the morning reserve allows for sequential peers and the slower final charg
 
 test('the 29 November Mii morning minimum uses 6 A alongside the booked EQV and catches up after a missed start', async () => {
     const h = await plant({initialTime: date('2026-11-29T17:12'), startDelayS: 300, initialSurplusW: 0,
-        split: false, wallboxIndex: 1, mii: true, sourceQuality: 0, initialWallboxPhaseMode: 2,
+        split: false, wallboxIndex: 1, mii: true, sourceQuality: 0, lpcLimitW: 22000,
+        initialWallboxPhaseMode: 2, phaseResponseDelayMs: 4000,
         nativeConfig: {wallboxParallelChargingEnabled: true, dhwControlEnabled: false, wb0MinimumSocByDepartureEnabled: true,
             wb0CommissioningMaxA: 32, wb0DeadlineEnabled: true, wb1DeadlineEnabled: true, wb1MinimumSocByDepartureEnabled: true,
             gridFeeSource: 'schedule', gridTariffYear: 2026, gridTariffBasis: 'gross', gridTariffRules: nightTariff,
@@ -337,6 +339,11 @@ test('the 29 November Mii morning minimum uses 6 A alongside the booked EQV and 
     await h.replayAt(start + 1000, [['DP_WB0_SOC', 40]]);
     await h.advance(90);
     assert.equal(h.physical().miiPowerW, 1380, h.diagnostic());
+    assert.equal(h.physical().wbPowerW, 4140, 'the booked EQV and the Mii minimum can run together');
+    h.put('lpc.limit', 4200);
+    await h.advance(25);
+    assert.ok(h.physical().miiPowerW + h.physical().wbPowerW <= 4200, h.diagnostic());
+    h.put('lpc.limit', 22000);
     await h.replayAt(date('2026-11-30T04:00'), [['DP_WB0_SOC', 40]]);
     await h.advance(120);
     assert.ok(h.physical().miiPowerW > 1380, h.diagnostic());
@@ -345,7 +352,7 @@ test('the 29 November Mii morning minimum uses 6 A alongside the booked EQV and 
     assert.equal(h.physical().miiPowerW, 0, h.diagnostic());
 });
 
-async function bookedEqvStart(parallel, phaseBiasW = [0, 0, 0], phaseResponseDelayMs = 12000, startDelayS = 300) {
+async function bookedEqvStart(parallel, phaseBiasW = [0, 0, 0], phaseResponseDelayMs = 12000, startDelayS = 300, soc = 76.8) {
     const h = await plant({initialTime: date('2026-11-29T22:59'), startDelayS, initialSurplusW: 0,
         split: false, wallboxIndex: 1, sourceQuality: 0, initialWallboxPhaseMode: 1,
         phaseBiasW, phaseResponseDelayMs, directionalHouseMeter: parallel,
@@ -361,33 +368,85 @@ async function bookedEqvStart(parallel, phaseBiasW = [0, 0, 0], phaseResponseDel
     h.own('Config.VehicleChargingEfficiency_pct', 90);
     h.own('Vehicles.Wallbox1.MaxCurrent3P_A', 16);
     h.own('Vehicles.Wallbox1.DepartureTrip_JSON', JSON.stringify(hamburg));
-    h.put('DP_WB1_SOC', 76.8); h.put('DP_WB1_MIN_SOC', 50); h.put('DP_WB1_TARGET', 100);
+    h.put('DP_WB1_SOC', soc); h.put('DP_WB1_MIN_SOC', 50); h.put('DP_WB1_TARGET', 100);
     h.run("CFG.dp.dynamicEnergyPriceEnabled=''; CFG.dp.dynamicGridFeeEnabled=''");
     h.own('Config.DynamicEnergyPriceEnabled', false);
     h.own('Config.DynamicGridFeeEnabled', true);
     await h.advance(12);
     const booked = forecastTrip(h, undefined, undefined, 1).find(p => p.bookedPurchase);
-    assert.equal(booked.timestamp, date('2026-11-29T23:15'));
     assert.equal(booked.phases, 3);
-    assert.equal(booked.gridChargeW, 4140);
     await h.replayAt(booked.timestamp - 10000);
     await h.advance(9);
     assert.equal(h.value('Control.Targets.Wallbox1_Phases'), 1);
     assert.equal(h.physical().wbPowerW, 0);
-    return {h, start: booked.timestamp};
+    return {h, start: booked.timestamp, booked};
 }
 
-for (const parallel of [false, true]) test('booked EQV starts at 3 x 6 A after the tariff countdown, parallel=' + parallel, async () => {
-    const {h, start} = await bookedEqvStart(parallel);
-    await h.advance(335);
+for (const parallel of [false, true]) test('booked EQV starts at 3 x 6 A as soon as its phase is acknowledged, parallel=' + parallel, async () => {
+    const {h, start, booked} = await bookedEqvStart(parallel);
+    assert.equal(start, date('2026-11-29T23:15'));
+    assert.equal(booked.gridChargeW, 4140);
+    await h.advance(45);
     const request = h.trace.find(p => p.requestedPhases === 3);
     const first = h.trace.find(p => p.wbW > 0);
     assert.ok(request && request.at >= start, 'request the booked topology in its quarter');
-    assert.ok(first && first.at >= start + 300000, 'observe the configured start delay');
+    assert.ok(first && first.at >= request.at + 12000 && first.at < start + 45000);
+    assert.equal(h.value('Vehicles.Wallbox1.StartDelayActive'), false);
     assert.equal(first.physicalPhases, 3);
     assert.equal(first.wbW, 4140);
     assert.ok(h.trace.every(p => !p.physicalAllow || p.physicalPhases === 3));
     assert.deepEqual(h.trace.at(-1).phaseImportW, [1380, 1380, 1380]);
+    await h.advance(169); // Replan at 23:18:33, when alpha 349 withdrew the booked quarter.
+    const purchases = forecastTrip(h, undefined, undefined, 1).filter(p => p.bookedPurchase);
+    assert.equal(purchases[0].timestamp, start);
+    assert.ok(purchases.every(p => p.phases === 3 && p.currentA === 6));
+    await h.advance(8);
+    assert.equal(h.physical().wbPowerW, 4140);
+});
+
+for (const parallel of [false, true]) test('a 36 kWh EQV booking physically starts at the planned 3 x 8 A, parallel=' + parallel, async () => {
+    const {h, start, booked} = await bookedEqvStart(parallel, [0, 0, 0], 12000, 300, 64);
+    assert.equal(start, date('2026-11-29T23:00'));
+    assert.equal(booked.currentA, 8);
+    await h.advance(50);
+    const first = h.trace.find(p => p.wbW > 0);
+    assert.ok(first && first.at < start + 50000);
+    assert.equal(first.physicalPhases, 3);
+    assert.equal(first.wbW, 5520);
+});
+
+test('a pending 8 A booking rechecks the house phases before ON and can start at 6 A', async () => {
+    const phaseBiasW = [0, 0, 0];
+    const {h, start} = await bookedEqvStart(true, phaseBiasW, 12000, 300, 64);
+    const commanded = () => h.writes.some(w => w.id === 'goe.cmd' && w.val === 8 && w.at >= start);
+    for (let seconds = 0; seconds < 45 && !commanded(); seconds++) await h.advance(1);
+    assert.ok(commanded());
+    assert.equal(h.physical().allow, 0);
+    phaseBiasW[1] = 40 * 230;
+    await h.advance(30);
+    const first = h.trace.find(p => p.wbW > 0);
+    assert.ok(first);
+    assert.equal(first.wbW, 4140);
+    assert.equal(first.phaseImportW[1], 46 * 230);
+});
+
+test('a missed EQV start uses the remaining cheap window at 6 A and adds the necessary 7 A quarters at the end', async () => {
+    const {h} = await bookedEqvStart(true);
+    const now = date('2026-11-29T23:30');
+    await h.replayAt(now, [], {allocate: false, output: false});
+    const purchases = forecastTrip(h, undefined, undefined, 1).filter(p => p.bookedPurchase);
+    assert.equal(purchases.length, 22);
+    assert.equal(purchases[0].timestamp, now);
+    assert.ok(purchases.every((p, i) => p.timestamp === now + i * 900000 && p.phases === 3
+        && p.currentA === (i < 19 ? 6 : 7)));
+    assert.ok(Math.abs(purchases.reduce((sum, p) => sum + p.plannedGridEnergyKWh, 0) - 23.2) < 0.001);
+    assert.ok(purchases.at(-1).priceChargeUntil <= date('2026-11-30T05:00'));
+    await h.advance(45);
+    assert.equal(h.physical().wbPowerW, 4140);
+    await h.replayAt(purchases[19].timestamp, [['DP_WB1_SOC', purchases[19].bookedTariff.startSoc]]);
+    forecastTrip(h, undefined, undefined, 1);
+    await h.advance(60);
+    assert.equal(h.physical().wbPowerW, 4830);
 });
 
 test('booked EQV keeps one phase when a different house phase has less than 6 A free', async () => {
@@ -411,7 +470,7 @@ test('booked EQV checks the phase working limit including outstanding loads and 
     }
 });
 
-test('booked EQV waits beyond the start countdown for acknowledged three-phase feedback', async () => {
+test('booked EQV keeps the output off throughout a delayed three-phase acknowledgement', async () => {
     const {h, start} = await bookedEqvStart(true, [0, 0, 0], 75000, 30);
     await h.advance(65);
     assert.equal(h.states.get('goe.phase').ack, false);
@@ -458,12 +517,12 @@ for (const parallel of [false, true]) test('Hamburg departure uses Modul 3 with 
     assert.equal(h.physical().wbPowerW, 0, h.diagnostic());
 });
 
-test('the first scheduled cheap quarter allows for a five-minute startup, even just before the tariff changes', async () => {
+test('a five-minute PV delay leaves the full first cheap quarter available for a booked charge', async () => {
     const h = await hamburgPlant(date('2026-11-29T22:59'));
     h.own('Config.WallboxStartDelay_s', 300);
     const purchases = forecastTrip(h).filter(p => p.bookedPurchase);
-    assert.equal(purchases[0].timestamp, date('2026-11-29T23:15'));
-    assert.ok(purchases[0].chargingMinutes <= 10.0001);
+    assert.equal(purchases[0].timestamp, date('2026-11-29T23:00'));
+    assert.ok(Math.abs(purchases[0].chargingMinutes - 15) < 1e-8);
     assert.ok(purchases.every(p => p.priceChargeUntil <= date('2026-11-30T05:00')));
     assert.ok(Math.abs(purchases.reduce((sum, p) => sum + p.plannedGridEnergyKWh, 0) - 26) < 0.001);
 });
@@ -517,8 +576,8 @@ test('a cheaper night leaves room for the following afternoon PV and ignores ene
 test('tariff revision revokes an active trip purchase and stale plans retain the deadline fallback', async () => {
     const h = await hamburgPlant(date('2026-11-30T00:00'), 85);
     const first = forecastTrip(h).find(p => p.bookedPurchase);
-    assert.ok(first.timestamp >= h.now());
-    await h.replayAt(first.timestamp + 1000, [['DP_WB2_SOC', 85]]);
+    assert.ok(first.timestamp + 900000 > h.now());
+    await h.replayAt(Math.max(h.now(), first.timestamp) + 1000, [['DP_WB2_SOC', 85]]);
     forecastTrip(h);
     assert.equal(h.run("priceChargingAuthorization('Wallbox2').allowed"), true);
     h.config.gridTariffLowCt += 10;

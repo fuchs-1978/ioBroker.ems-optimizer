@@ -4205,6 +4205,7 @@ async function miiReadinessPlant({minimumSoc = 70, soc = 49, minimumRuntimeS = 0
 
 test('Mii readiness waits for price permission, stops at minimum, and falls back to immediate charging', async () => {
     const {h, timestamp, readyBy} = await miiReadinessPlant();
+    h.own('Config.WallboxStartDelay_s', 300);
     h.own('Plan.Wallbox0_48h_JSON', JSON.stringify([{timestamp, valueW: 0, phases: 1, readyBy}]));
     await h.advance(28);
     assert.equal(h.value('Vehicles.Wallbox0.MustCharge'), false, h.diagnostic());

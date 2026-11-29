@@ -96,6 +96,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.350 (2026-11-29)
+
+- Authorized tariff charging starts as soon as the wallbox is ready. A booked departure uses the lowest feasible peak current and spreads the energy across the cheap window in whole-amp steps. The configured start delay still applies to solar surplus. [Release notes](docs/release-0.17.0-alpha.350.md)
+
 ### 0.17.0-alpha.349 (2026-11-29)
 
 - A stopped wallbox can start a booked departure charge on the three phases specified by its tariff plan. The EMS checks the remaining current on every house phase and waits for the charger to confirm the phase change. [Release notes](docs/release-0.17.0-alpha.349.md)
