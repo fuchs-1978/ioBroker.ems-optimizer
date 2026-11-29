@@ -12,7 +12,7 @@ const {createRequire} = require('node:module');
 async function plant({startDelayS = 120, minimumRuntimeS = 120, split = true, diagnostics,
     battery = false, heating = false, wallbox = true, wallboxIndex = 2, cheap = false,
     mii = false, adoptRunningMii = false, wallboxStopResponseDelayMs = 0,
-    initialSurplusW = 6000, batteryPlanW = 0, lpcLimitW = null, phaseBiasW = [0, 0, 0],
+    initialSurplusW = 6000, batteryPlanW = 0, lpcLimitW = null, phaseBiasW = [0, 0, 0], directionalHouseMeter = false,
     batteryDelayMs = 2000, batteryHeadPollMs = 0, heatingDelayMs = 4000, dhwDelayMs = 4000,
     batteryDcFactor = 1, batteryDcPvW = 0, batteryHeadType = 1,
     batteryHeadMaxSoc = 80, batteryHeadChargeHysteresis = 0, wb2InitialPhaseMode = null,
@@ -169,11 +169,14 @@ async function plant({startDelayS = 120, minimumRuntimeS = 120, split = true, di
     vm.runInContext('createStates()', ctx);
     vm.runInContext('createBatteryStates();createHeatingStates();createHeatPumpStates();createEnergyCoordinationStates()', ctx);
     for (const key of ['DP_PAR14A', 'DP_LPC_STATE', 'DP_LPC_LIMIT', 'DP_HEAT_PUMP_POWER']) mapping[key] = '';
-    for (const phase of [1, 2, 3]) {
-        mapping[`DP_HA_L${phase}_IMPORT_W`] = '';
-        mapping[`DP_HA_L${phase}_EXPORT_W`] = '';
+    if (!directionalHouseMeter) {
+        for (const phase of [1, 2, 3]) {
+            mapping[`DP_HA_L${phase}_IMPORT_W`] = '';
+            mapping[`DP_HA_L${phase}_EXPORT_W`] = '';
+        }
+        vm.runInContext('CFG.dp.haPhaseImportW=[];CFG.dp.haPhaseExportW=[]', ctx);
     }
-    vm.runInContext("CFG.dp.par14a='';CFG.dp.lpcState='';CFG.dp.lpcLimit='';CFG.dp.haPhaseImportW=[];CFG.dp.haPhaseExportW=[]", ctx);
+    vm.runInContext("CFG.dp.par14a='';CFG.dp.lpcState='';CFG.dp.lpcLimit=''", ctx);
     vm.runInContext("CFG.dp.batteryPower='sunenergyxt500.0.total.batteryPower';CFG.dp.batterySoc='sunenergyxt500.0.heads.1.battery.SC'", ctx);
     vm.runInContext("CFG.dp.batteryAcPower='sunenergyxt500.0.heads.1.grid.GP'", ctx);
     if (lpcLimitW !== null) {
@@ -330,6 +333,10 @@ async function plant({startDelayS = 120, minimumRuntimeS = 120, split = true, di
                 + (physicalPhases === 3 ? wbW / 3 : phase === 0 ? wbW : 0)
                 + (phase === 0 ? miiW + batteryW : 0);
             put(`DP_DHW_HA_L${phase + 1}_CURRENT_A`, Math.max(0, phasePowerW / 230));
+            if (directionalHouseMeter) {
+                put(`DP_HA_L${phase + 1}_IMPORT_W`, Math.max(0, phasePowerW));
+                put(`DP_HA_L${phase + 1}_EXPORT_W`, Math.max(0, -phasePowerW));
+            }
         }
         for (const key of ['System.LastUpdate', 'Plan.LastUpdate']) own(key, now);
     };
