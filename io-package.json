@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.349",
+    "version": "0.17.0-alpha.350",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.350": {
+        "en": "An authorized tariff charge starts as soon as the wallbox is ready. For a booked departure, the EMS spreads the required energy across the cheap window using whole-amp steps.",
+        "de": "Eine freigegebene Tarifladung startet, sobald die Wallbox bereit ist. Für eine gebuchte Abfahrt verteilt das EMS die benötigte Energie mit ganzen Ampere möglichst gleichmäßig über das günstige Fenster.",
+        "es": "La carga con tarifa autorizada empieza en cuanto el cargador está listo. Para una salida programada, el EMS reparte la energía necesaria por la franja barata con ajustes de un amperio.",
+        "fr": "Une recharge autorisée au tarif prévu démarre dès que la borne est prête. Pour un départ programmé, le système répartit l’énergie nécessaire sur la plage la moins chère par pas d’un ampère.",
+        "it": "La ricarica autorizzata in fascia tariffaria inizia appena la wallbox è pronta. Per una partenza programmata il sistema distribuisce l’energia nella fascia più economica con incrementi di un ampere.",
+        "nl": "Een toegestane tarieflading begint zodra de laadpaal klaar is. Voor een gepland vertrek verdeelt het EMS de benodigde energie over het goedkope tijdvak in stappen van één ampère.",
+        "pl": "Ładowanie w zatwierdzonym oknie taryfowym zaczyna się, gdy ładowarka jest gotowa. Przed planowanym wyjazdem system równomiernie rozkłada energię w tanim oknie, dobierając prąd co jeden amper.",
+        "pt": "O carregamento autorizado pela tarifa começa assim que o carregador está pronto. Para uma partida agendada, o sistema distribui a energia necessária pela janela mais barata em passos de um ampere.",
+        "ru": "Зарядка по разрешённому тарифу начинается, как только станция готова. К запланированному отъезду система распределяет нужную энергию по дешёвому интервалу, меняя ток с шагом в один ампер.",
+        "uk": "Заряджання за дозволеним тарифом починається, щойно станція готова. До запланованого від’їзду система розподіляє потрібну енергію в дешевому інтервалі, змінюючи струм із кроком в один ампер.",
+        "zh-cn": "按电价计划授权的充电会在充电桩就绪后立即开始。对于预约出发，能源管理系统以一安培为步长调整电流，在低价时段内尽量均匀地充入所需电量。"
+      },
       "0.17.0-alpha.349": {
         "en": "At the start of a booked departure tariff window, the wallbox requests the planned three phases when each house phase has room for the minimum current.",
         "de": "Beim Start einer gebuchten Abfahrtsladung im Tarifzeitfenster fordert die Wallbox die geplanten drei Phasen an, wenn auf jeder Hausphase der Mindeststrom frei ist.",
@@ -81,19 +94,6 @@
         "ru": "Задайте резерв каждого автомобиля на панели. EMS планирует ежедневный минимум к 06:00 с учётом дешёвых тарифов и отдельную цель к поездке.",
         "uk": "Задайте резерв кожного автомобіля на панелі. EMS планує щоденний мінімум до 06:00 з урахуванням дешевих тарифів і окрему ціль для поїздки.",
         "zh-cn": "可在仪表板上调整每辆车的即时储备电量。EMS 利用低价时段在每天 06:00 前达到最低电量，并为预约出行设置独立目标。"
-      },
-      "0.17.0-alpha.343": {
-        "en": "Keep a confirmed EV charging current during a SunEnergy telemetry outage while fresh grid and phase measurements permit it.",
-        "de": "Bei einer SunEnergy-Messlücke hält die Wallbox den bestätigten Ladestrom, solange die aktuellen NVP- und Phasenmessungen das zulassen.",
-        "es": "Durante una interrupción de la telemetría de SunEnergy, el cargador mantiene la corriente confirmada mientras las mediciones de red y de fase lo permitan.",
-        "fr": "En cas de perte de la télémétrie SunEnergy, la borne maintient le courant de charge confirmé tant que les mesures du réseau et des phases le permettent.",
-        "it": "Se manca la telemetria SunEnergy, la wallbox mantiene la corrente di carica confermata finché le misure di rete e delle singole fasi lo consentono.",
-        "nl": "Bij uitval van de SunEnergy-telemetrie houdt de laadpaal de bevestigde laadstroom aan zolang de actuele net- en fasemetingen dat toelaten.",
-        "pl": "Gdy zabraknie danych z magazynu SunEnergy, ładowarka utrzymuje potwierdzony prąd ładowania, o ile pozwalają na to aktualne pomiary sieci i poszczególnych faz.",
-        "pt": "Se a telemetria SunEnergy falhar, o carregador mantém a corrente confirmada enquanto as medições da rede e das fases o permitirem.",
-        "ru": "При потере телеметрии SunEnergy зарядная станция поддерживает подтверждённый ток, пока это позволяют актуальные измерения сети и отдельных фаз.",
-        "uk": "У разі втрати телеметрії SunEnergy зарядна станція підтримує підтверджений струм, доки це дозволяють актуальні вимірювання мережі та окремих фаз.",
-        "zh-cn": "SunEnergy 遥测中断时，只要最新的并网点和各相测量结果允许，充电桩就会保持已确认的充电电流。"
       }
     },
     "titleLang": {

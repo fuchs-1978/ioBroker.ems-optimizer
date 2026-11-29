@@ -509,7 +509,7 @@ test('Modul 3 supplies shifted household load directly and buys only the shortag
     assert.equal(night({highLoad: 0}).report.gridKWh, 0, 'shifted night consumption is not later demand');
 });
 
-test('74% EQV to 100% on Monday uses the later identical NT with a steady three-phase command', () => {
+test('Monday EQV uses the later identical tariff evenly and starts higher when its energy requires it', () => {
     const h = harness('2026-11-28T10:45:00+01:00'), firstNight = Date.parse('2026-11-28T23:00:00+01:00');
     const sundayNight = firstNight + 24 * 3600000, monday = Date.parse('2026-11-30T06:00:00+01:00');
     const data = slots(h, Array(192).fill(30.04));
@@ -517,7 +517,7 @@ test('74% EQV to 100% on Monday uses the later identical NT with a steady three-
         s.price = 23.56;
     h.put('Config.WallboxStartDelay_s', 300);
     h.context.nativeConfig.wb1CommissioningMaxA = 32;
-    function calculate(prices, solarKWh = 0) {
+    function calculate(prices, solarKWh = 0, socPct = 74) {
         const series = [0, 1, 2].map(() => prices.map(s => ({timestamp: s.timestamp, currentA: 0, phases: 1, valueW: 0})));
         const fresh = prices.map(slot => ({...slot, wbW: [0, 0, 0], baseW: 750}));
         if (solarKWh) {
@@ -526,22 +526,28 @@ test('74% EQV to 100% on Monday uses the later identical NT with a steady three-
             Object.assign(series[1][i], {valueW: 1380, phases: 1, currentA: 6});
         }
         const allocation = fresh.map(() => ({wallboxRequestedW: 0, wallboxW: 0, wallboxPvW: 0, wallboxGridW: 0}));
-        const v = {index: 1, capacityKWh: 90, efficiency: 0.9, socPct: 74, targetSocPct: 100, nominalVoltage: 230,
+        const v = {index: 1, capacityKWh: 90, efficiency: 0.9, socPct, targetSocPct: 100, nominalVoltage: 230,
             minimumSocPct: 50, baseMaxCurrent1pA: 32, baseMaxCurrent3pA: 16, minCurrent1pA: 6, minCurrent3pA: 6,
             phaseSwitchEnabled: true, phaseControlMode: 'ems', maximumPhases: 3, maximumPowerW: 11000,
             bookedConnection: h.now - 3600000, datedTrip: {gridGoal: 100, at: monday, key: 'Monday'}};
         const result = h.context.addBookedTariffPlan(fresh, series, allocation, v, h.now, {valid: true, budgetW: null});
-        assert.ok(result && Math.abs(result.gridKWh + solarKWh - 26) < 1e-5);
+        assert.ok(result && Math.abs(result.gridKWh + solarKWh - (100 - socPct)) < 1e-5);
         return series[1].filter(p => p.bookedPurchase);
     }
     const normal = calculate(data);
-    assert.ok(normal.length > 20);
+    assert.equal(normal.length, 24);
     assert.ok(normal.every(p => p.timestamp >= sundayNight && p.priceChargeUntil <= sundayNight + 6 * 3600000));
-    assert.deepEqual([...new Set(normal.map(p => p.currentA * p.phases * 230))], [4830]);
-    assert.ok(normal.every(p => p.phases === 3 && p.currentA === 7));
-    assert.ok(Math.abs(normal[0].chargingMinutes - 10) < 1e-8);
-    assert.equal(normal[0].timestamp, sundayNight + 30 * 60000);
+    assert.ok(normal.every((p, i) => p.timestamp === sundayNight + i * 900000 && p.phases === 3
+        && p.currentA === (i < 17 ? 6 : 7)));
+    assert.ok(Math.abs(normal[0].chargingMinutes - 15) < 1e-8);
     assert.ok(normal.at(-1).priceChargeUntil > sundayNight + (6 * 60 - 3) * 60000);
+    const higher = calculate(data, 0, 64);
+    assert.equal(higher.length, 24);
+    assert.ok(higher.every((p, i) => p.timestamp === sundayNight + i * 900000 && p.phases === 3
+        && p.currentA === (i < 7 ? 8 : 9)));
+    const small = calculate(data, 0, 97);
+    assert.equal(small[0].timestamp, sundayNight + (5 * 60 + 15) * 60000);
+    assert.ok(small.every(p => p.currentA === 6 && p.phases === 3));
     assert.ok(calculate(data, 0.345).every(p => p.timestamp >= sundayNight));
     const short = data.map(s => ({...s, price: s.timestamp >= sundayNight + 3600000 ? 30.04 : s.price}));
     const twoNights = calculate(short);
@@ -549,4 +555,10 @@ test('74% EQV to 100% on Monday uses the later identical NT with a steady three-
     assert.ok(twoNights.every(p => p.priceLimitCt === 23.56));
     const cheaperFirst = data.map(s => ({...s, price: s.timestamp >= sundayNight && s.price === 23.56 ? 24 : s.price}));
     assert.ok(calculate(cheaperFirst).every(p => p.timestamp < sundayNight));
+    Object.assign(h.context.nativeConfig, {wb1TaperEnabled: true, wb1Taper1DeltaPct: 5, wb1Taper1MaxA: 6,
+        wb1Taper2DeltaPct: 2, wb1Taper2MaxA: 6});
+    const tapered = calculate(data);
+    assert.ok(tapered.some(p => p.currentA === 7));
+    assert.ok(tapered.filter(p => p.currentA > 6).every(p => p.bookedTariff.ceilingSoc <= 95.000001));
+    assert.equal(tapered.at(-1).currentA, 6);
 });

@@ -1,0 +1,7 @@
+# Alpha 350 – Tarifladung sofort starten und gleichmäßig verteilen
+
+Sobald das EMS die Tarifladung für die aktuelle Viertelstunde freigibt, kann die Wallbox laden. Das gilt auch, wenn die Freigabe mitten in der Viertelstunde eintrifft. Bei einem Wechsel auf drei Phasen wartet das EMS auf die Rückmeldung der Wallbox. Der erste Strombefehl kann bereits dem geplanten Ladestrom entsprechen. Bis zur Einschaltfreigabe prüft das EMS das Leistungsbudget und den freien Strom auf jeder belegten Hausphase erneut. Für schwankenden PV-Überschuss gilt die eingestellte Startverzögerung.
+
+Für eine gebuchte Abfahrt rechnet das EMS die erwartete nutzbare PV-Energie an. Den verbleibenden Bedarf verteilt es mit dem kleinsten ausreichenden Spitzenstrom auf die günstigen Viertelstunden. Liegt der benötigte Durchschnitt zwischen zwei ganzen Amperewerten, plant es die niedrigere Stufe zuerst ein. Schränkt das Fahrzeug den Strom kurz vor dem Ziel ein oder wird eine Phase später anderweitig benötigt, kann eine höhere Stufe früher liegen. Ein kleiner Restbedarf passt weiterhin ans Ende des günstigen Fensters.
+
+Im EQV-Test fehlen um 23:30 Uhr noch 23,2 kWh am Ladepunkt. Bis 04:15 Uhr plant das EMS 3 × 6 A, anschließend 3 × 7 A bis kurz vor Ende des Niedertarifs um 05:00 Uhr. Bei 36 kWh Bedarf in sechs günstigen Stunden startet der EQV mit 3 × 8 A und lädt später mit 3 × 9 A. Die Werte gelten bei 230 V je Phase.

@@ -1145,16 +1145,16 @@ test('a zero-PV fallback covers the measured night deficit at minimum current be
     const eqe = rebuild(), hold = eqe[0].departurePv;
     const finish = nextDeparture - 15 * 60000;
     const need = (90 - 88.1) * 90.6 / 90;
-    assert.equal(hold.releaseAt, solarStart);
+    assert.equal(hold.releaseAt, solarStart + 900000);
     assert.equal(hold.backupUntil, finish);
     assert.equal(hold.backupMinimumW, 1380);
-    assert.equal(hold.backupAcKWh, (finish - solarStart - 300000) * 1380 * 0.8 / 3600000000);
+    assert.equal(hold.backupAcKWh, (finish - hold.releaseAt) * 1380 * 0.8 / 3600000000);
     assert.ok(hold.backupAcKWh >= need && hold.backupAcKWh - 0.25 * 1.38 * 0.8 < need);
     assert.ok(eqe.filter(s => s.timestamp < hold.releaseAt).every(s => s.valueW === 0));
     const energy = require('../lib/planning-explanation').plannedEnergy(eqe, h.now, finish);
     assert.ok(Math.abs(energy - need) < 0.003);
     assert.equal(rebuild()[0].departurePv.releaseAt, hold.releaseAt);
-    assert.match(h.states.get('ems.0.Vehicles.Wallbox2.Status').val, /Nachladung ab 09:45/);
+    assert.match(h.states.get('ems.0.Vehicles.Wallbox2.Status').val, /Nachladung ab 10:00/);
 });
 
 test('a previous solar plan cannot defer an unearned pause, a new session, a competing departure or unsafe recovery', () => {
