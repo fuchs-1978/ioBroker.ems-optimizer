@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.348",
+    "version": "0.17.0-alpha.349",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.349": {
+        "en": "At the start of a booked departure tariff window, the wallbox requests the planned three phases when each house phase has room for the minimum current.",
+        "de": "Beim Start einer gebuchten Abfahrtsladung im Tarifzeitfenster fordert die Wallbox die geplanten drei Phasen an, wenn auf jeder Hausphase der Mindeststrom frei ist.",
+        "es": "Al iniciar una carga programada para la salida en una franja tarifaria, el cargador solicita las tres fases previstas si cada fase de la vivienda dispone de la corriente mínima.",
+        "fr": "Au début d’une recharge programmée pour un départ sur une plage tarifaire, la borne demande les trois phases prévues si chaque phase du logement dispose du courant minimal.",
+        "it": "All’avvio di una ricarica programmata per la partenza in una fascia tariffaria, la wallbox richiede le tre fasi previste se su ogni fase di casa è disponibile la corrente minima.",
+        "nl": "Bij de start van een voor vertrek geplande laadbeurt in een tariefvenster vraagt de laadpaal de drie geplande fasen aan als op elke huisfase de minimale laadstroom beschikbaar is.",
+        "pl": "Na początku okna taryfowego ładowania zaplanowanego przed wyjazdem ładowarka żąda trzech zaplanowanych faz, jeśli na każdej fazie przyłącza dostępny jest minimalny prąd.",
+        "pt": "Ao iniciar um carregamento programado para a partida numa janela tarifária, o posto solicita as três fases previstas se cada fase da instalação dispuser da corrente mínima.",
+        "ru": "При начале запланированной к отъезду зарядки в тарифном окне станция запрашивает три фазы по плану, если на каждой фазе ввода доступен минимальный ток.",
+        "uk": "На початку запланованого до від’їзду заряджання в тарифному вікні станція запитує три фази за планом, якщо на кожній фазі вводу доступний мінімальний струм.",
+        "zh-cn": "按出发计划在指定电价时段开始充电时，如果住宅进线的每一相都能提供最低充电电流，充电桩将请求使用计划中的三相充电。"
+      },
       "0.17.0-alpha.348": {
         "en": "The 06:00 minimum uses the remaining charge and time to set the current. An EV already charging towards its reserve stays at low current while it can still reach the goal.",
         "de": "Für den Mindest-SoC um 06:00 Uhr zählt die verbleibende Ladezeit. Ein Fahrzeug, das bereits bis zur Reserve lädt, behält den niedrigen Strom bei, solange es das Ziel rechtzeitig erreicht.",
@@ -81,19 +94,6 @@
         "ru": "При потере телеметрии SunEnergy зарядная станция поддерживает подтверждённый ток, пока это позволяют актуальные измерения сети и отдельных фаз.",
         "uk": "У разі втрати телеметрії SunEnergy зарядна станція підтримує підтверджений струм, доки це дозволяють актуальні вимірювання мережі та окремих фаз.",
         "zh-cn": "SunEnergy 遥测中断时，只要最新的并网点和各相测量结果允许，充电桩就会保持已确认的充电电流。"
-      },
-      "0.17.0-alpha.342": {
-        "en": "Store measured surplus PV during the wallbox start delay. Charging starts once the grid meter confirms that the battery has released the required power.",
-        "de": "Der Speicher nimmt während der Wallbox-Startverzögerung den gemessenen PV-Überschuss auf. Das Auto startet, sobald der Netzzähler die freigegebene Leistung bestätigt.",
-        "es": "La batería almacena el excedente solar medido durante el retardo de arranque del cargador. El coche empieza a cargar cuando el contador confirma la potencia disponible.",
-        "fr": "La batterie absorbe le surplus solaire mesuré pendant la temporisation de la borne. La voiture démarre sa charge lorsque le compteur confirme la puissance disponible.",
-        "it": "La batteria accumula il surplus fotovoltaico misurato durante il ritardo di avvio della wallbox. L’auto inizia a caricare quando il contatore conferma la potenza disponibile.",
-        "nl": "De thuisbatterij slaat het gemeten zonneoverschot op tijdens de startvertraging van de laadpaal. De auto begint te laden zodra de netmeter het vrijgekomen vermogen bevestigt.",
-        "pl": "Magazyn energii przejmuje zmierzoną nadwyżkę fotowoltaiczną w trakcie opóźnienia startu ładowarki. Samochód zaczyna ładowanie, gdy licznik potwierdzi dostępną moc.",
-        "pt": "A bateria armazena o excedente solar medido durante o atraso no arranque do carregador. O veículo começa a carregar quando o contador confirma a potência disponível.",
-        "ru": "Домашний аккумулятор принимает измеренный избыток солнечной мощности во время задержки запуска зарядной станции. Электромобиль начинает зарядку, когда счётчик подтверждает доступную мощность.",
-        "uk": "Домашній акумулятор приймає виміряний надлишок сонячної потужності під час затримки запуску зарядної станції. Автомобіль починає заряджатися, коли лічильник підтверджує доступну потужність.",
-        "zh-cn": "在充电桩等待启动期间，家庭电池吸收实测的光伏余电。电表确认可用功率后，车辆开始充电。"
       }
     },
     "titleLang": {
