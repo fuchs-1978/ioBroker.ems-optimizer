@@ -75,7 +75,8 @@ test('Modul 3 reserves low tariff quarters before 06:00 with optional vehicle pr
     await at(h, m.windows[0].from + 1000, 40);
     assert.ok(h.physical().wbPowerW >= 1380, h.diagnostic());
     await h.advance(150); // Each real current step waits for feedback.
-    assert.equal(h.physical().wbPowerW, m.powerW, h.diagnostic());
+    assert.equal(m.windows[0].powerW, 13 * 230);
+    assert.equal(h.physical().wbPowerW, m.windows[0].powerW, h.diagnostic());
     await at(h, h.now() + 1000, 46);
     assert.equal(h.value(root + 'MustCharge'), true, 'a fresh SoC does not interrupt an equally cheap running window');
     await at(h, h.now() + 1000, 50);
@@ -160,8 +161,8 @@ test('equal or zero reserves, a change while plugged in, and local clocks across
 
 test('selecting contiguous tariff quarters counts a long physical start delay just once', async () => {
     const h = await morningPlant({cheap: true});
-    const windows = h.run(`morningTariffWindows(Date.now(), ${localMorning},
-        {hours: 1.5, startDelay: 5*60000}, readPriceContext())`);
+    const windows = h.run(`selectMorningTariffWindows(morningTariffSlots(Date.now(), ${localMorning}, readPriceContext()),
+        1.5 * 3600000, (from, until) => Math.max(0, until - from - 5*60000))`);
     assert.equal(windows.length, 1);
     assert.equal(windows[0].until - windows[0].from, 105 * 60000);
     assert.ok(windows[0].from >= date('2026-11-28T00:00') && windows[0].until <= date('2026-11-28T02:00'));
@@ -180,6 +181,22 @@ test('a missing tariff interval leaves only the latest start and a stale time do
     assert.ok(h.value(root + 'PriceDeadlineTimestamp') > localMorning);
     await at(h, plan(h).morning.latestStart + 1000, 42);
     assert.equal(h.value(root + 'MustCharge'), true);
+});
+
+test('a short cheapest block keeps its full charging power before buying the missing morning energy at a higher price', async () => {
+    const h = await morningPlant({cheap: true});
+    h.config.gridTariffRules = [1, 2, 3, 4].flatMap(quarter => [
+        {quarter, from: '00:00', to: '00:30', level: 'low'},
+        {quarter, from: '00:30', to: '24:00', level: 'standard'}
+    ]);
+    await h.advance(3);
+    const beginning = date('2026-11-28T00:00'), ending = date('2026-11-28T00:30');
+    const pts = forecastTrip(h).filter(s => s.valueW > 0);
+    const cheap = pts.filter(s => s.timestamp >= beginning && s.timestamp < ending);
+    assert.deepEqual(cheap.map(s => s.currentA), [20, 20]);
+    assert.ok(pts.every(s => s.timestamp < localMorning));
+    assert.ok(Math.abs(pts.reduce((wh, s) => wh + s.valueW / 4, 0) - 5000 / 0.9) < 1);
+    assert.ok(pts.some(s => s.timestamp >= ending));
 });
 
 test('without departure control, the daily minimum still runs and daytime surplus can reach max', async () => {
@@ -213,7 +230,7 @@ async function hamburgPlant(start, soc = 74, parallel = true) {
     return h;
 }
 
-function forecastTrip(h, solar = () => 0, revise = () => {}) {
+function forecastTrip(h, solar = () => 0, revise = () => {}, wb = 2) {
     const first = Math.floor(h.now() / 900000) * 900000;
     const slots = Array.from({length: 192}, (_, i) => ({timestamp: first + i * 900000}));
     const data = {pv: slots.map(s => ({...s, valueW: solar(s.timestamp)})),
@@ -222,8 +239,54 @@ function forecastTrip(h, solar = () => 0, revise = () => {}) {
     revise(data);
     h.engineContext.tripForecast = data;
     h.run('historyReady = true; buildDevicePlan(tripForecast); updateVehicles()');
-    return JSON.parse(h.value('Plan.Wallbox2_48h_JSON'));
+    return JSON.parse(h.value(`Plan.Wallbox${wb}_48h_JSON`));
 }
+
+test('the 29 November Mii morning minimum uses 6 A alongside the booked EQV and catches up after a missed start', async () => {
+    const night = [1, 2, 3, 4].flatMap(quarter => [
+        {quarter, from: '00:00', to: '05:00', level: 'low'},
+        {quarter, from: '05:00', to: '23:00', level: 'standard'},
+        {quarter, from: '23:00', to: '24:00', level: 'low'}
+    ]);
+    const h = await plant({initialTime: date('2026-11-29T17:12'), startDelayS: 300, initialSurplusW: 0,
+        split: false, wallboxIndex: 1, mii: true, sourceQuality: 0, initialWallboxPhaseMode: 2,
+        nativeConfig: {wallboxParallelChargingEnabled: true, dhwControlEnabled: false, wb0MinimumSocByDepartureEnabled: true,
+            wb0CommissioningMaxA: 32, wb0DeadlineEnabled: true, wb1DeadlineEnabled: true, wb1MinimumSocByDepartureEnabled: true,
+            gridFeeSource: 'schedule', gridTariffYear: 2026, gridTariffBasis: 'gross', gridTariffRules: night,
+            gridTariffLowCt: 1, gridTariffStandardCt: 12, gridTariffHighCt: 20}});
+    h.own('Devices.MyPV_DHW.Present', false);
+    h.own('Config.VehicleChargingEfficiency_pct', 90);
+    for (const [wb, capacity, soc] of [[0, 32.3, 40], [1, 90, 77]]) {
+        h.own(`Config.Wallbox${wb}VehicleCapacity_kWh`, capacity);
+        h.own(`Config.Wallbox${wb}MaxPower_W`, wb === 0 ? 7360 : 11000);
+        h.own(`Vehicles.Wallbox${wb}.MaxCurrent1P_A`, 32);
+        h.own(`Config.Wallbox${wb}PriceChargingEnabled`, false);
+        h.put(`DP_WB${wb}_SOC`, soc); h.put(`DP_WB${wb}_MIN_SOC`, 50); h.put(`DP_WB${wb}_TARGET`, 100);
+    }
+    h.own('Vehicles.Wallbox0.MobilityReserve_pct', 40);
+    h.own('Vehicles.Wallbox1.DepartureTrip_JSON', JSON.stringify(hamburg));
+    h.run("CFG.dp.dynamicEnergyPriceEnabled=''; CFG.dp.dynamicGridFeeEnabled=''");
+    h.own('Config.DynamicEnergyPriceEnabled', false);
+    h.own('Config.DynamicGridFeeEnabled', true);
+    await h.advance(12);
+    const points = forecastTrip(h, undefined, undefined, 0).filter(p => p.valueW);
+    const eqv = JSON.parse(h.value('Plan.Wallbox1_48h_JSON')).filter(p => p.bookedPurchase);
+    const start = date('2026-11-30T02:15'), end = date('2026-11-30T05:00');
+    assert.equal(points[0].timestamp, start);
+    assert.ok(points.every(p => p.timestamp < end && p.currentA === 6 && p.phases === 1));
+    assert.ok(points.some(p => eqv.some(other => other.timestamp === p.timestamp)));
+    const wh = points.reduce((sum, p) => sum + p.valueW / 4, 0);
+    assert.ok(Math.abs(wh - 3230 / 0.9) < 1, String(wh));
+    await h.replayAt(start + 1000, [['DP_WB0_SOC', 40]]);
+    await h.advance(90);
+    assert.equal(h.physical().miiPowerW, 1380, h.diagnostic());
+    await h.replayAt(date('2026-11-30T04:00'), [['DP_WB0_SOC', 40]]);
+    await h.advance(120);
+    assert.ok(h.physical().miiPowerW > 1380, h.diagnostic());
+    await h.replayAt(h.now() + 1000, [['DP_WB0_SOC', 50]]);
+    await h.advance(45);
+    assert.equal(h.physical().miiPowerW, 0, h.diagnostic());
+});
 
 for (const parallel of [false, true]) test('Hamburg departure uses Modul 3 with the optional switch off, parallel=' + parallel, async () => {
     const start = date('2026-11-29T22:40');

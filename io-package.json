@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.346",
+    "version": "0.17.0-alpha.347",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.347": {
+        "en": "The daily 06:00 EV minimum uses the lowest whole-amp charging current that fits the cheapest available tariff window.",
+        "de": "Für den täglichen Mindest-SoC um 06:00 Uhr wählt das EMS den kleinsten Ladestrom in ganzen Ampere, mit dem die Ladung ins günstigste verfügbare Zeitfenster passt.",
+        "es": "Para alcanzar la carga mínima a las 06:00, el vehículo utiliza la menor corriente en amperios enteros que permite completar la carga en el periodo más barato.",
+        "fr": "Pour atteindre le minimum à 06:00, le véhicule utilise le plus faible courant en ampères entiers qui permet de terminer la recharge pendant la plage la moins chère.",
+        "it": "Per raggiungere la carica minima alle 06:00, il veicolo usa la corrente più bassa in ampere interi che consente di completare la ricarica nella fascia più economica.",
+        "nl": "Voor het dagelijkse laadminimum om 06:00 gebruikt de auto de laagste stroom in hele ampères waarmee hij binnen het goedkoopste tijdvak kan laden.",
+        "pl": "Aby osiągnąć minimalny poziom naładowania o 06:00, pojazd używa najmniejszego prądu w pełnych amperach, który pozwala zakończyć ładowanie w najtańszym przedziale.",
+        "pt": "Para atingir a carga mínima às 06:00, o veículo usa a menor corrente em amperes inteiros que permite concluir a carga no período mais barato.",
+        "ru": "Чтобы достичь минимального заряда к 06:00, автомобиль использует наименьший ток в целых амперах, позволяющий завершить зарядку в самый дешёвый период.",
+        "uk": "Щоб досягти мінімального заряду до 06:00, автомобіль використовує найменший струм у цілих амперах, що дає змогу завершити заряджання в найдешевший період.",
+        "zh-cn": "为在每天 06:00 前达到最低电量，系统选择能在最低电价时段内完成充电的最小整数安培电流。"
+      },
       "0.17.0-alpha.346": {
         "en": "Pace booked departures using metered wallbox energy. Optionally hold stored energy throughout the low grid tariff and charge for forecast demand alongside a mandatory EV charge.",
         "de": "Terminladungen nutzen die gemessenen Wallbox-kWh. Im Niedertarif kann der Speicher seine Energie halten und parallel zur Fahrzeugpflichtladung prognosegeführt nachladen.",
@@ -81,19 +94,6 @@
         "ru": "При прогнозируемом спаде солнечной генерации уже заряжающийся EQV может поддерживать ток 6 А за счёт домашней батареи с лимитом 0,5 кВт·ч.",
         "uk": "Під час прогнозованого спаду сонячної генерації EQV, що вже заряджається, може підтримувати струм 6 А, використовуючи до 0,5 кВт·год із домашньої батареї.",
         "zh-cn": "已在充电的 EQV 可在预计的光伏发电低谷期间维持 6 A，每次最多使用 0.5 kWh 家庭储能。"
-      },
-      "0.17.0-alpha.340": {
-        "en": "After a daily battery target has been reached, the forecast stores surplus PV left by the car and house, even if the battery has since discharged.",
-        "de": "Nach Erreichen eines Tagesziels plant das EMS freien PV-Überschuss für den Speicher ein, auch wenn sein Ladestand inzwischen gesunken ist.",
-        "es": "Tras alcanzar el objetivo diario de la batería, la previsión asigna a la batería el excedente solar que dejan la vivienda y el coche, incluso si se ha descargado después.",
-        "fr": "Une fois la cible du jour atteinte, la prévision affecte à la batterie le surplus solaire restant après la maison et la voiture, même si la batterie s’est déchargée depuis.",
-        "it": "Dopo il raggiungimento di un obiettivo giornaliero, la previsione assegna alla batteria il surplus fotovoltaico rimasto dopo casa e auto, anche se nel frattempo si è scaricata.",
-        "nl": "Na het bereiken van een dagdoel plant het EMS het zonneoverschot van huis en auto in voor de accu, ook als de laadtoestand intussen is gedaald.",
-        "pl": "Po osiągnięciu dziennego celu prognoza przeznacza na ładowanie magazynu nadwyżkę PV pozostałą po zasileniu domu i auta, nawet po późniejszym rozładowaniu magazynu.",
-        "pt": "Após atingir uma meta diária, a previsão destina à bateria o excedente solar disponível após o consumo da casa e do carro, mesmo que a bateria entretanto se tenha descarregado.",
-        "ru": "После достижения дневной цели прогноз направляет оставшийся после потребления дома и автомобиля избыток солнечной энергии в аккумулятор, даже если он успел разрядиться.",
-        "uk": "Після досягнення денної цілі прогноз спрямовує залишок сонячної енергії після споживання будинку й автомобіля до акумулятора, навіть якщо він уже частково розрядився.",
-        "zh-cn": "达到当天的电池充电目标后，即使电池随后放电，预测仍会安排电池吸收家庭和电动车用电后的剩余光伏电力。"
       }
     },
     "titleLang": {

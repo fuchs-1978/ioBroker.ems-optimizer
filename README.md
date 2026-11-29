@@ -96,6 +96,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.347 (2026-11-29)
+
+- Spread charging for the daily 06:00 minimum across the cheapest tariff window at the lowest feasible whole-amp current. The forecast and wallbox use the same current and adjust to the remaining charge. [Release notes](docs/release-0.17.0-alpha.347.md)
+
 ### 0.17.0-alpha.346 (2026-11-28)
 
 - Pace dated EV charging with metered AC energy and spread equal-price purchases in the last feasible tariff window. An optional Modul 3 discharge block lets the battery hold its charge throughout the low tariff and buy forecast demand alongside a charging vehicle. [Release notes](docs/release-0.17.0-alpha.346.md)
