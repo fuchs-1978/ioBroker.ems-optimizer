@@ -1,0 +1,5 @@
+# Alpha 348 – Ladestrom für den verbleibenden Weg zum Morgenminimum
+
+Unterhalb der Mobilitätsreserve beginnt das Fahrzeug sofort zu laden. Erreicht die Prognose den vorsorglich berechneten spätesten Start für 06:00 Uhr, berücksichtigt sie den bis dahin erwarteten Ladestand. Die Wallbox verwendet bei ihrer Entscheidung den aktuellen Ladestand. Beide berechnen den benötigten Strom in ganzen Ampere aus dem Restbedarf, dem Ladewirkungsgrad und der verfügbaren Zeit. Die Berechnung berücksichtigt die Anlaufzeit, den Puffer vor 06:00 Uhr und die geringere Ladeleistung bei hohem SoC. Beim Laden mehrerer Fahrzeuge nacheinander berücksichtigt sie deren Anteil an der Ladezeit.
+
+Am 29. November stand der EQE um 18:24 Uhr bei 38,3 %. Mobilitätsreserve und Morgenminimum waren beide auf 50 % eingestellt. Um 01:15 Uhr fehlten im Fahrplan noch rund 2,35 kWh an der Wallbox. Mit einphasig 6 A erreicht er das Ziel in diesem Beispiel gegen 02:57 Uhr. Geht Ladezeit verloren, kann die Wallbox den Strom bis zur verfügbaren Grenze erhöhen.

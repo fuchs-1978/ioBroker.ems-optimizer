@@ -242,6 +242,67 @@ function forecastTrip(h, solar = () => 0, revise = () => {}, wb = 2) {
     return JSON.parse(h.value(`Plan.Wallbox${wb}_48h_JSON`));
 }
 
+test('the EQE can finish its 50% reserve at 6 A past the original latest start and catches up after lost charging time', async () => {
+    const h = await morningPlant({start: date('2026-11-29T18:24'), soc: 38.3, reserve: 50, cheap: true});
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90.6);
+    h.own('Config.VehicleChargingEfficiency_pct', 90);
+    h.own('Config.WallboxStartDelay_s', 300);
+    // The three connected cars on 29 November left 15 whole amps for the EQE.
+    h.config.wb2CommissioningMaxA = 15;
+    await h.advance(3);
+    const latest = plan(h).morning.latestStart;
+    assert.equal(latest, date('2026-11-30T01:15'));
+    assert.deepEqual(plan(h).morning.windows, []);
+
+    const charging = forecastTrip(h).filter(p => p.valueW > 0);
+    assert.ok(charging.some(p => p.timestamp >= latest));
+    assert.ok(charging.every(p => p.phases === 1 && p.currentA === 6), 'reserve charging stays at 6 A across the fallback');
+    const energy = charging.reduce((kWh, p) => kWh + p.chargingMinutes / 60 * p.currentA * 0.230, 0);
+    assert.ok(Math.abs(energy - (50 - 38.3) / 100 * 90.6 / 0.9) < 0.002, String(energy));
+    const last = charging.at(-1);
+    const finish = last.timestamp + last.chargingMinutes * 60000;
+    assert.ok(finish >= date('2026-11-30T02:55') && finish <= date('2026-11-30T03:00'));
+
+    await at(h, latest + 1000, 47.7);
+    await h.advance(90);
+    assert.equal(h.physical().wbPowerW, 1380, h.diagnostic());
+    await at(h, date('2026-11-30T04:50'), 47.9);
+    await h.advance(100);
+    assert.ok(h.physical().wbPowerW > 1380 && h.physical().wbPowerW < 3450, h.diagnostic());
+    await at(h, date('2026-11-30T05:35'), 47.9);
+    await h.advance(90);
+    assert.equal(h.physical().wbPowerW, 3450, h.diagnostic());
+    await at(h, h.now() + 1000, 50);
+    assert.equal(h.physical().wbPowerW, 0, h.diagnostic());
+});
+
+test('the morning reserve allows for sequential peers and the slower final charging stage', async () => {
+    const h = await morningPlant({soc: 47, reserve: 50, parallel: false});
+    h.config.wb0MinimumSocByDepartureEnabled = true;
+    h.config.wb2TaperEnabled = true;
+    h.config.wb2Taper1DeltaPct = 1;
+    h.config.wb2Taper1MaxA = 6;
+    h.config.wb2Taper2DeltaPct = 0;
+    h.put('DP_WB2_TARGET', 50);
+    h.put('DP_WB0_MIN_SOC', 50);
+    h.own('Vehicles.Wallbox0.Connected', true);
+    h.own('Vehicles.Wallbox0.SoCValid', true);
+    h.own('Vehicles.Wallbox0.SoC_pct', 40);
+    const now = localMorning - 75 * 60000; // An hour of charging time before the finish reserve.
+    const v = h.run('vehicleState(2)');
+    const {datedWallboxChargePlan, departureMinimumPower} = h.engineContext;
+    v.datedTrip = datedWallboxChargePlan(2, now, 47);
+    assert.equal(v.datedTrip.morning.sequentialVehicles, 2);
+    assert.ok(v.datedTrip.morning.latestStart <= now);
+    // The final 1% needs 24 minutes at 6 A. Half the hour is shared with the other car.
+    assert.equal(departureMinimumPower(v, now, 230), 20 * 230);
+    h.own(root + 'DeparturePlan_JSON', JSON.stringify(v.datedTrip));
+    h.own('Config.WallboxParallelChargingEnabled', true);
+    v.datedTrip = datedWallboxChargePlan(2, now, 47);
+    assert.ok(v.datedTrip.morning.latestStart <= now);
+    assert.equal(departureMinimumPower(v, now, 230), 9 * 230);
+});
+
 test('the 29 November Mii morning minimum uses 6 A alongside the booked EQV and catches up after a missed start', async () => {
     const night = [1, 2, 3, 4].flatMap(quarter => [
         {quarter, from: '00:00', to: '05:00', level: 'low'},

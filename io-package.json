@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.347",
+    "version": "0.17.0-alpha.348",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.348": {
+        "en": "The 06:00 minimum uses the remaining charge and time to set the current. An EV already charging towards its reserve stays at low current while it can still reach the goal.",
+        "de": "Für den Mindest-SoC um 06:00 Uhr zählt die verbleibende Ladezeit. Ein Fahrzeug, das bereits bis zur Reserve lädt, behält den niedrigen Strom bei, solange es das Ziel rechtzeitig erreicht.",
+        "es": "Para llegar al mínimo de las 06:00 se tienen en cuenta la energía y el tiempo restantes. Si el vehículo ya está cargando hasta la reserva, mantiene una corriente baja mientras pueda alcanzar el objetivo a tiempo.",
+        "fr": "La recharge minimale de 06:00 tient compte de l’énergie et du temps restants. Un véhicule en charge pour atteindre sa réserve conserve un courant faible tant que le délai le permet.",
+        "it": "Per il minimo delle 06:00 si considerano l’energia e il tempo residui. Un veicolo già in carica verso la riserva mantiene una corrente bassa finché può raggiungere l’obiettivo in tempo.",
+        "nl": "Voor het laadminimum om 06:00 tellen de resterende energie en tijd. Een auto die al tot de reserve laadt, houdt de laadstroom laag zolang hij het doel op tijd kan halen.",
+        "pl": "Prąd ładowania do minimum na godz. 06:00 zależy od brakującej energii i pozostałego czasu. Samochód uzupełniający rezerwę zachowuje niski prąd, jeśli wystarczy on do osiągnięcia celu na czas.",
+        "pt": "A corrente para atingir o mínimo às 06:00 depende da energia e do tempo restantes. Um veículo que já está a carregar até à reserva mantém uma corrente baixa enquanto puder alcançar o objetivo a tempo.",
+        "ru": "Ток для достижения минимума к 06:00 рассчитывается по оставшимся энергии и времени. Автомобиль, уже заряжающийся до резерва, сохраняет малый ток, пока его хватает для достижения цели.",
+        "uk": "Струм для досягнення мінімуму до 06:00 залежить від решти енергії та часу. Автомобіль, який уже поповнює резерв, зберігає малий струм, доки його вистачає для вчасного досягнення цілі.",
+        "zh-cn": "系统根据剩余电量需求和时间计算达到 06:00 最低电量所需的电流。正在补充储备电量的车辆会保持低电流，只要能按时达到目标。"
+      },
       "0.17.0-alpha.347": {
         "en": "The daily 06:00 EV minimum uses the lowest whole-amp charging current that fits the cheapest available tariff window.",
         "de": "Für den täglichen Mindest-SoC um 06:00 Uhr wählt das EMS den kleinsten Ladestrom in ganzen Ampere, mit dem die Ladung ins günstigste verfügbare Zeitfenster passt.",
@@ -81,19 +94,6 @@
         "ru": "Домашний аккумулятор принимает измеренный избыток солнечной мощности во время задержки запуска зарядной станции. Электромобиль начинает зарядку, когда счётчик подтверждает доступную мощность.",
         "uk": "Домашній акумулятор приймає виміряний надлишок сонячної потужності під час затримки запуску зарядної станції. Автомобіль починає заряджатися, коли лічильник підтверджує доступну потужність.",
         "zh-cn": "在充电桩等待启动期间，家庭电池吸收实测的光伏余电。电表确认可用功率后，车辆开始充电。"
-      },
-      "0.17.0-alpha.341": {
-        "en": "Keep an already charging EQV at 6 A across a forecast PV dip using up to 0.5 kWh from the home battery.",
-        "de": "Ein bereits ladender EQV kann eine prognostizierte PV-Lücke bei 6 A mit bis zu 0,5 kWh aus dem Hausspeicher überbrücken.",
-        "es": "Un EQV que ya está cargando puede mantener 6 A durante una bajada de producción solar con hasta 0,5 kWh de la batería doméstica.",
-        "fr": "Un EQV en charge peut rester à 6 A pendant une baisse de production solaire grâce à un maximum de 0,5 kWh de la batterie domestique.",
-        "it": "Un EQV già in carica può mantenere 6 A durante un calo della produzione fotovoltaica usando fino a 0,5 kWh dalla batteria domestica.",
-        "nl": "Een ladende EQV kan bij een voorspelde daling van het PV-vermogen op 6 A blijven laden met maximaal 0,5 kWh uit de thuisaccu.",
-        "pl": "Ładujący się EQV może utrzymać 6 A przy prognozowanym spadku produkcji PV, pobierając do 0,5 kWh z domowego magazynu energii.",
-        "pt": "Um EQV em carregamento pode manter 6 A durante uma queda prevista na produção solar com até 0,5 kWh da bateria doméstica.",
-        "ru": "При прогнозируемом спаде солнечной генерации уже заряжающийся EQV может поддерживать ток 6 А за счёт домашней батареи с лимитом 0,5 кВт·ч.",
-        "uk": "Під час прогнозованого спаду сонячної генерації EQV, що вже заряджається, може підтримувати струм 6 А, використовуючи до 0,5 кВт·год із домашньої батареї.",
-        "zh-cn": "已在充电的 EQV 可在预计的光伏发电低谷期间维持 6 A，每次最多使用 0.5 kWh 家庭储能。"
       }
     },
     "titleLang": {
