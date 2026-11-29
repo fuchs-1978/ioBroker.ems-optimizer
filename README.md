@@ -96,6 +96,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.348 (2026-11-29)
+
+- When the latest start for the daily minimum is reached, the forecast and wallbox calculate the current from the remaining energy and time. A reserve charge can continue at 6 A and catch up after a delay. [Release notes](docs/release-0.17.0-alpha.348.md)
+
 ### 0.17.0-alpha.347 (2026-11-29)
 
 - Spread charging for the daily 06:00 minimum across the cheapest tariff window at the lowest feasible whole-amp current. The forecast and wallbox use the same current and adjust to the remaining charge. [Release notes](docs/release-0.17.0-alpha.347.md)
