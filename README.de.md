@@ -180,7 +180,7 @@ Unter **Wallboxen allgemein → Zeitpunkt für den geplanten Mindest-SoC** ist *
 | Ladeziel | Verhalten |
 | --- | --- |
 | Mobilitätsreserve | Sobald das freigegebene Fahrzeug angeschlossen ist und unter der Reserve liegt, fordert es Ladeleistung an. |
-| Mindest-SoC | Bis zum nächsten Morgen um 06:00 Uhr Ortszeit. Das EMS nutzt verfügbaren PV-Überschuss und bevorzugt günstige Tarifviertelstunden, einschließlich Modul 3. Ohne verwertbaren Preisunterschied beginnt die Nachladung rechtzeitig anhand des verbleibenden Energiebedarfs. |
+| Mindest-SoC | Bis 06:00 Uhr Ortszeit nutzt das EMS verfügbaren PV-Überschuss und günstige Tarifviertelstunden, einschließlich Modul 3. Passt der Restbedarf in die günstigsten Zeitfenster, wählt es dafür den kleinsten ausreichenden Ladestrom in ganzen Ampere. Fehlen gültige Tarifdaten, richtet sich der Start nach der verbleibenden Ladezeit. [Beispiel zur Morgenladung](docs/release-0.17.0-alpha.347.md) |
 | Maximal-SoC | Bis zu dieser Grenze kann das Fahrzeug überschüssigen Eigenstrom laden, etwa aus der PV oder beim Mii auch aus dem BHKW. Günstigen Netzstrom darf das EMS oberhalb des Minimums einplanen, wenn die Preisladung für diese Wallbox eingeschaltet ist. |
 | Abfahrts-SoC | Ein eigenes einmaliges Ziel mit Datum und Uhrzeit. Die Buchung bleibt beim Abstecken erhalten. Mit Netzfreigabe rechnet das EMS eingeplanten PV-Überschuss an und verteilt den Rest auf günstige Viertelstunden vor der Abfahrt. Bei gleichem Preis bevorzugt er das spätere Fenster und glättet den Ladestrom. Das funktioniert auch bei ausgeschalteter freiwilliger Preisladung. [Terminladung](docs/release-0.17.0-alpha.345.md) |
 
