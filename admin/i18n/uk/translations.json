@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Визначати фази приладів під час роботи",
   "Detected appliance grid phases": "Визначені фази приладів",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Фази визначаються за повторюваними виміряними змінами потужності під час увімкнення та вимкнення. Зміни накопичувача, сонячної генерації або інших вимірюваних навантажень роблять спостереження недійсним. Малі або неоднозначні зміни залишаються без призначення. Визначення пасивне й не залежить від автоматизації програм. Укажіть потужність приладу та правильну одиницю; результати зберігаються для кожного лічильника.",
-  "Finish by (HH:mm) or start within (+hours)": "Завершити до (HH:mm) або почати протягом (+годин)"
+  "Finish by (HH:mm) or start within (+hours)": "Завершити до (HH:mm) або почати протягом (+годин)",
+  "Set up system": "Налаштувати установку",
+  "Grid meter at the connection point": "Лічильник у точці приєднання до мережі",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Поточна потужність споживання з мережі у Вт. Виберіть окремий показник споживання, нульовий або додатний.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Поточна потужність віддачі в мережу у Вт. Виберіть окремий показник віддачі з того самого лічильника, нульовий або додатний.",
+  "PV generation": "Сонячна генерація",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Сумарна виміряна потужність усіх сонячних інверторів, наприклад 3200 Вт. Добовий виробіток у кВт·год і прогноз обліковуються окремо.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Якщо використовуєте лише головний лічильник, залиште ці поля порожніми. Додаючи інші лічильники, перевірте, які навантаження вже враховує кожен із них.",
+  "Optional temperature measurements": "Додаткові вимірювання температури"
 }

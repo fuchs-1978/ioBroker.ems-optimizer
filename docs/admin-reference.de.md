@@ -124,11 +124,27 @@ Die konkrete Konfiguration, Bilanzfelder und Grenzen beschreibt [die Integration
 
 Aktuelle Leistung ist die Echtzeitbasis, Energiezähler sind die Basis für belastbare Energieunterschiede. Gesamt-/Teil-/Phasenmessung nicht verwechseln. SMA-Gesamt- und Phasen-Netzquellen werden derzeit mit einer operativen 30-s-Frist geprüft; Diagnose-Gap-Schwellen ändern diese Frist nicht.
 
-### Erforderliche aktuelle Messwerte
+### Netzzähler am Hausanschluss
+
+| Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
+| --- | --- | --- |
+| Netzbezugsleistung (erforderlich)<br>`gridImportId` | leer | Aktuelle gesamte Bezugsleistung am Netzanschlusspunkt in W, als nichtnegative getrennte Bezugsgröße. Beispiel einer Adapterstruktur: meter.0.pregard. Kein Bezugsenergiezähler. Zusammen mit Einspeisung ergibt sich Netzleistung = Bezug − Einspeisung. |
+| Netzeinspeiseleistung (erforderlich)<br>`gridExportId` | leer | Aktuelle gesamte Einspeiseleistung am selben Netzanschlusspunkt in W, als nichtnegative getrennte Einspeisegröße. Beispiel: meter.0.psurplus. Nicht einen bereits vorzeichenbehafteten Nettoleistungswert unverändert in beide Felder eintragen. |
+
+### PV-Erzeugung
 
 | Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
 | --- | --- | --- |
 | PV-Erzeugungsleistung (erforderlich)<br>`pvPowerId` | leer | Aktuelle gesamte PV-Erzeugungsleistung in W, also Summe der passenden Wechselrichter. Kein Energiezähler und kein Einspeisewert. Andere Erzeuger wie BHKW getrennt halten. Die aktuelle Leistung ergänzt die Prognose, ersetzt sie aber nicht. |
+
+### Optionale Haus- und Unterzähler
+
+| Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
+| --- | --- | --- |
+| Zähler Haus 1<br>`house1PowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
+| Zähler Haus 2<br>`house2PowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
+| Zähler Diele<br>`hallPowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
+| Zähler Wohnung<br>`apartmentPowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
 
 ### Optionale BHKW-Erzeugung (nur Messung)
 
@@ -140,18 +156,12 @@ Aktuelle Leistung ist die Echtzeitbasis, Energiezähler sind die Basis für bela
 | Energieeinheit der BHKW-Quelle<br>`bhkwEnergyUnit` | kWh | Tatsächliche Einheit des Quellzählers: kWh, Wh oder J. Nur den richtigen Quellmaßstab wählen, keine zusätzliche Umrechnung im vorgeschalteten Skript und danach nochmals im EMS. Auswahl: `kWh` = kWh, `Wh` = Wh, `J` = J. |
 | Maximales Alter der BHKW-Leistungsmessung (s)<br>`bhkwPowerMaxAgeS` | 120 | Maximal zulässiges Quellenalter in Sekunden für die jeweilige BHKW-Messung. Leistung muss zeitnah sein, ein kumulativer Zähler kann langsamer kommen. Fehlend/veraltet bleibt unbekannt; die Frist erzeugt keine fehlende Historie. |
 | Maximales Alter des BHKW-Zählerstands (s)<br>`bhkwEnergyMaxAgeS` | 86400 | Maximal zulässiges Quellenalter in Sekunden für die jeweilige BHKW-Messung. Leistung muss zeitnah sein, ein kumulativer Zähler kann langsamer kommen. Fehlend/veraltet bleibt unbekannt; die Frist erzeugt keine fehlende Historie. |
-| Netzbezugsleistung (erforderlich)<br>`gridImportId` | leer | Aktuelle gesamte Bezugsleistung am Netzanschlusspunkt in W, als nichtnegative getrennte Bezugsgröße. Beispiel einer Adapterstruktur: meter.0.pregard. Kein Bezugsenergiezähler. Zusammen mit Einspeisung ergibt sich Netzleistung = Bezug − Einspeisung. |
-| Netzeinspeiseleistung (erforderlich)<br>`gridExportId` | leer | Aktuelle gesamte Einspeiseleistung am selben Netzanschlusspunkt in W, als nichtnegative getrennte Einspeisegröße. Beispiel: meter.0.psurplus. Nicht einen bereits vorzeichenbehafteten Nettoleistungswert unverändert in beide Felder eintragen. |
-| Außentemperatur (optional, °C)<br>`outsideTemperatureId` | leer | Aktuelle Außentemperatur in °C. Unterstützt thermische Planung; kein Sollwert. Bei fehlendem/ungültigem Wert arbeitet die Planung mit ihrem konservativen Ersatz, nicht mit einer behaupteten 0 °C-Messung. |
 
-### Optionale Haus- und Unterzähler
+### Optionale Temperaturmessungen
 
 | Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
 | --- | --- | --- |
-| Zähler Haus 1<br>`house1PowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
-| Zähler Haus 2<br>`house2PowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
-| Zähler Diele<br>`hallPowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
-| Zähler Wohnung<br>`apartmentPowerId` | leer | Optionale aktuelle elektrische Bereichsleistung in W für getrennte Lastprofile und Diagnose. Je Feld den betreffenden Bereich zuordnen, keine kWh-Zähler. Überlappende Zähler nicht als zusätzliche unabhängige Hauslast zählen; der NVP-Zähler bleibt die Bilanzbasis. |
+| Außentemperatur (optional, °C)<br>`outsideTemperatureId` | leer | Aktuelle Außentemperatur in °C. Unterstützt thermische Planung; kein Sollwert. Bei fehlendem/ungültigem Wert arbeitet die Planung mit ihrem konservativen Ersatz, nicht mit einer behaupteten 0 °C-Messung. |
 | Optionale zusammengefasste Warmwassertemperatur<br>`dhwTemperatureId` | leer | Optionaler zusammengefasster Warmwasser-Temperaturwert in °C für die allgemeine Datenbasis. Ersetzt nicht automatisch die vier produktiven Speicherfühler im Reiter Warmwasser-Heizstab. |
 
 ### Optionale Phasenmesswerte für den Hausanschlussschutz

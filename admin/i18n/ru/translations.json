@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Определять фазы приборов во время работы",
   "Detected appliance grid phases": "Определённые фазы приборов",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Фазы определяются по повторяющимся измеренным изменениям мощности при включении и выключении. Изменения накопителя, солнечной генерации или других измеряемых нагрузок делают наблюдение недействительным. Малые или неоднозначные изменения остаются без назначения. Определение пассивно и не зависит от автоматизации программ. Укажите мощность прибора и правильную единицу; результаты сохраняются для каждого счётчика.",
-  "Finish by (HH:mm) or start within (+hours)": "Завершить к (HH:mm) или начать в течение (+часов)"
+  "Finish by (HH:mm) or start within (+hours)": "Завершить к (HH:mm) или начать в течение (+часов)",
+  "Set up system": "Настроить установку",
+  "Grid meter at the connection point": "Счётчик в точке подключения к сети",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Текущая мощность потребления из сети в Вт. Выберите отдельное показание потребления, равное нулю или положительное.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Текущая мощность отдачи в сеть в Вт. Выберите отдельное показание отдачи с того же счётчика, равное нулю или положительное.",
+  "PV generation": "Солнечная генерация",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Суммарная измеренная мощность всех солнечных инверторов, например 3200 Вт. Суточная выработка в кВт·ч и прогноз учитываются отдельно.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Если используется только основной счётчик, оставьте эти поля пустыми. При добавлении других счётчиков проверьте, какие нагрузки уже учитывает каждый из них.",
+  "Optional temperature measurements": "Дополнительные измерения температуры"
 }

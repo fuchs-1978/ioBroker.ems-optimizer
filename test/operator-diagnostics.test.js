@@ -339,10 +339,26 @@ test('publisher reads retained SoC warning states with ACK, quality and source-t
     assert.ok([...writes.keys()].every(id => id.startsWith('Diagnostics.')));
     p.stop();
 });
+test('setup readings stay available with outputs off and distinguish real zero from an invalid source', () => {
+    const s = snapshot();
+    s.system.RealOutputsEnabled = false;
+    s.control.Enabled = false;
+    s.measurements = {gridImport: {valid: true, val: '630'}, gridExport: {valid: true, val: 0},
+        pv: {valid: true, val: 3200, ack: false}};
+    const overview = () => buildReport(s, quality(healthy()), daily(), now).display.Overview;
+    assert.match(overview(), /Bezug 630 W · Einspeisung 0 W · PV-Erzeugung 3200 W/);
+    s.measurements.gridImport.valid = false;
+    s.measurements.gridExport.val = 450;
+    delete s.measurements.pv;
+    assert.match(overview(), /Bezug unbekannt · Einspeisung 450 W · PV-Erzeugung unbekannt/);
+    delete s.measurements;
+    assert.match(overview(), /Bezug unbekannt · Einspeisung unbekannt · PV-Erzeugung unbekannt/);
+});
+
 test('Admin overview preserves every original read-only detail under native collapsable panels', () => {
     const fs = require('node:fs'), path = require('node:path');
     const items = JSON.parse(fs.readFileSync(path.join(__dirname, '../admin/jsonConfig.json'))).items.diagnosticsTab.items;
-    assert.deepEqual(Object.keys(items).slice(0, 3), ['_Overview', '_Attention', '_Devices']);
+    assert.deepEqual(Object.keys(items).slice(0, 4), ['_setupMeasurements', '_Overview', '_Attention', '_Devices']);
     const details = [];
     for (const key of ['_planning', '_balances', '_technical']) {
         assert.equal(items[key].type, 'panel'); assert.equal(items[key].collapsable, true);

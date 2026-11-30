@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Detectar las fases de los electrodomésticos durante el funcionamiento",
   "Detected appliance grid phases": "Fases detectadas de los electrodomésticos",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Las fases se detectan mediante cambios repetidos de potencia medida al encender y apagar. Los cambios del almacenamiento, la generación fotovoltaica u otras cargas medidas invalidan la observación. Los cambios pequeños o ambiguos no se asignan. La detección es pasiva e independiente de la automatización de programas. Configure la potencia del aparato y su unidad correcta; los resultados se guardan por contador.",
-  "Finish by (HH:mm) or start within (+hours)": "Terminar antes de (HH:mm) o iniciar dentro de (+horas)"
+  "Finish by (HH:mm) or start within (+hours)": "Terminar antes de (HH:mm) o iniciar dentro de (+horas)",
+  "Set up system": "Configurar instalación",
+  "Grid meter at the connection point": "Contador en el punto de conexión a la red",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Potencia que se toma ahora de la red en W. Usa la lectura separada de consumo del contador, que debe ser cero o positiva.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Potencia que se vierte ahora a la red en W. Usa la lectura separada de vertido del mismo contador, que debe ser cero o positiva.",
+  "PV generation": "Generación fotovoltaica",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Potencia medida de todos los inversores solares juntos, por ejemplo 3200 W. La producción diaria en kWh y la previsión son valores distintos.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Deja estos campos vacíos si solo usas el contador principal. Si añades contadores de consumo, comprueba qué cargas mide ya cada uno.",
+  "Optional temperature measurements": "Mediciones opcionales de temperatura"
 }

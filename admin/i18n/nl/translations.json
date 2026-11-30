@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Netfasen van apparaten tijdens gebruik herkennen",
   "Detected appliance grid phases": "Herkende netfasen van apparaten",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Netfasen worden herkend uit herhaalde gemeten vermogensveranderingen bij in- en uitschakelen. Veranderingen in opslag, zonnestroom of andere gemeten belastingen maken de waarneming ongeldig. Kleine of onduidelijke veranderingen krijgen geen toewijzing. De herkenning is passief en onafhankelijk van programma-automatisering. Stel het apparaatvermogen en de juiste eenheid in; resultaten worden per meter opgeslagen.",
-  "Finish by (HH:mm) or start within (+hours)": "Klaar om (HH:mm) of starten binnen (+uren)"
+  "Finish by (HH:mm) or start within (+hours)": "Klaar om (HH:mm) of starten binnen (+uren)",
+  "Set up system": "Installatie instellen",
+  "Grid meter at the connection point": "Netmeter op de huisaansluiting",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Huidige afname van het net in W. Gebruik de afzonderlijke afnamewaarde van de meter. Die is nul of positief.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Huidige teruglevering aan het net in W. Gebruik de afzonderlijke terugleverwaarde van dezelfde meter. Die is nul of positief.",
+  "PV generation": "Opwekking door zonnepanelen",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Gemeten vermogen van alle PV-omvormers samen, bijvoorbeeld 3200 W. De dagopbrengst in kWh en de prognose zijn aparte waarden.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Laat deze velden leeg als je alleen de hoofdmeter gebruikt. Controleer bij elke extra verbruiksmeter welke verbruikers die al meet.",
+  "Optional temperature measurements": "Optionele temperatuurmetingen"
 }

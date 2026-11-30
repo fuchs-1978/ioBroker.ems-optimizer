@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "在设备运行时识别其电网相位",
   "Detected appliance grid phases": "已识别的设备电网相位",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "根据设备启动和停止时反复测得的功率变化识别电网相位。储能、光伏或其他被测负载发生变化时，本次观测无效。较小或不明确的变化不予分配相位。识别过程是被动的，并且独立于程序自动运行功能。请配置设备功率及正确单位；识别结果按电表保存。",
-  "Finish by (HH:mm) or start within (+hours)": "完成时间 (HH:mm) 或在指定小时内启动 (+小时)"
+  "Finish by (HH:mm) or start within (+hours)": "完成时间 (HH:mm) 或在指定小时内启动 (+小时)",
+  "Set up system": "配置系统",
+  "Grid meter at the connection point": "并网点电表",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "当前从电网取电的功率，单位为 W。请选择电表独立的取电功率读数，其值为零或正数。",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "当前向电网送电的功率，单位为 W。请选择同一电表独立的送电功率读数，其值为零或正数。",
+  "PV generation": "光伏发电",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "所有光伏逆变器当前实测输出功率之和，例如 3200 W。以 kWh 计的日发电量和预测值另行记录。",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "如果只用总电表，请将这些字段留空。添加分表时，请核对各分表已计入哪些负载。",
+  "Optional temperature measurements": "可选温度测量"
 }
