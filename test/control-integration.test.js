@@ -1148,6 +1148,11 @@ test('price plans wait at an expensive dark hour then drive real EV and battery 
     assert.ok(h.trace.every(row => row.batteryW >= 0), 'battery must not supply imported EV charging');
     assert.ok(h.writes.some(row => row.id === 'goe.allow' && row.val === 1));
     assert.ok(h.writes.some(row => row.id === h.config.batterySetpointId && row.val === -1200));
+    h.setSurplus(208);
+    await h.advance(24);
+    assert.equal(h.physical().wbPowerW, 2300, h.diagnostic());
+    assert.equal(h.physical().batteryW, 1200, 'only the separate storage purchase can fund charging here');
+    assert.equal(h.trace.at(-1).gridW, 2300 + 1200 - 208);
 });
 
 test('price expiry stops an already running EV despite minimum runtime and stops battery grid charging', async () => {

@@ -382,6 +382,65 @@ async function bookedEqvStart(parallel, phaseBiasW = [0, 0, 0], phaseResponseDel
     return {h, start: booked.timestamp, booked};
 }
 
+for (const mode of ['single-head', 'sunenergy-heads']) test('booked EQV uses local generation before storage, ' + mode, async () => {
+    const h = await plant({initialTime: date('2026-11-30T23:00'), initialSurplusW: 208, startDelayS: 0,
+        battery: true, split: false, wallboxIndex: 1, sourceQuality: 0, initialWallboxPhaseMode: 2,
+        phaseResponseDelayMs: 12000, nativeConfig: {batteryDispatchMode: mode, batteryPvPriorityEnabled: true,
+            dhwControlEnabled: false, wallboxParallelChargingEnabled: true, wb1DeadlineEnabled: true,
+            wb1MinimumSocByDepartureEnabled: true, wb1CommissioningMaxA: 6, wb1MaxCurrent3pA: 16,
+            gridFeeSource: 'schedule', gridTariffYear: 2026, gridTariffBasis: 'gross', gridTariffRules: nightTariff,
+            gridTariffLowCt: 1, gridTariffStandardCt: 12, gridTariffHighCt: 20}});
+    h.own('Control.TargetGridPower_W', 0);
+    h.own('Config.BatteryPriceChargingEnabled', false);
+    h.own('Config.BatteryFineStep_W', 1000);
+    h.own('Config.Wallbox1PriceChargingEnabled', false);
+    h.own('Config.Wallbox1VehicleCapacity_kWh', 90);
+    h.own('Config.Wallbox1MaxPower_W', 11000);
+    h.own('Vehicles.Wallbox1.MaxCurrent3P_A', 16);
+    h.own('Vehicles.Wallbox1.MobilityReserve_pct', 20);
+    h.own('Vehicles.Wallbox1.DepartureTrip_JSON', JSON.stringify({date: '2026-12-01', time: '14:00', soc: 50, allowGrid: true}));
+    h.put('DP_WB1_SOC', 24.1);
+    h.put('DP_WB1_MIN_SOC', 30);
+    h.put(h.mapping.DP_BATTERY_SOC, 35);
+    h.run("CFG.dp.dynamicEnergyPriceEnabled=''; CFG.dp.dynamicGridFeeEnabled=''");
+    h.own('Config.DynamicEnergyPriceEnabled', false);
+    h.own('Config.DynamicGridFeeEnabled', true);
+    const purchase = forecastTrip(h, undefined, undefined, 1).find(p => p.bookedPurchase);
+    assert.ok(purchase);
+    await h.replayAt(purchase.timestamp);
+    await h.advance(75);
+    assert.equal(h.value('Vehicles.Wallbox1.MustCharge'), false);
+    assert.equal(h.physical().wbPowerW, 4140, h.diagnostic());
+    assert.ok(h.value('Control.Wallbox1PriceGridCharge_W') > 0);
+    assert.equal(h.value('Control.Targets.Battery_W'), 0, h.diagnostic());
+    assert.equal(h.physical().batteryW, 0);
+    assert.equal(h.trace.at(-1).gridW, 3932);
+
+    h.setSurplus(4540);
+    await h.advance(70);
+    assert.equal(h.physical().wbPowerW, 4140);
+    assert.equal(h.physical().batteryW, 400, h.diagnostic());
+    assert.equal(h.trace.at(-1).gridW, 0);
+    h.setSurplus(208);
+    await h.replayAt(h.now() + 1, [], {allocate: false, output: false});
+    assert.equal(h.value('Control.Targets.Battery_W'), 400);
+    assert.equal(h.run('checkQueuedElectricalOutput("Battery", -400).allowed'), false);
+    if (mode === 'sunenergy-heads') {
+        assert.equal(h.run('batteryHeadsBudget(batteryHeadsRegulationState()).targetW'), 0);
+        h.own('Control.Targets.Battery_W', -100);
+        assert.equal(h.run('batteryHeadsBudget(batteryHeadsRegulationState(), 400).code'), 'BATTERY_LIVE_REPLAN');
+    }
+    await h.advance(25);
+    assert.equal(h.physical().batteryW, 0);
+    assert.equal(h.physical().wbPowerW, 4140);
+    h.put('DP_WB1_CAR', 1);
+    h.setWallboxPowerAcceptance(false);
+    await h.advance(45);
+    assert.equal(h.physical().wbPowerW, 0);
+    assert.equal(h.run('priceChargingAuthorization("Wallbox1").allowed'), false);
+    assert.equal(h.physical().batteryW, 208, 'storage can take the available generation after the car unplugs');
+});
+
 for (const parallel of [false, true]) test('booked EQV starts at 3 x 6 A as soon as its phase is acknowledged, parallel=' + parallel, async () => {
     const {h, start, booked} = await bookedEqvStart(parallel);
     assert.equal(start, date('2026-11-29T23:15'));
