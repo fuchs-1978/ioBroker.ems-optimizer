@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.352",
+    "version": "0.17.0-alpha.353",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.353": {
+        "en": "Keep the available PV surplus for storage while a mandatory EV charge waits for fresh electrical samples during PV-rise qualification.",
+        "de": "Der PV-Restüberschuss bleibt beim Speicher, wenn die Fahrzeug-Pflichtladung während der PV-Anstiegsqualifikation auf frische elektrische Messwerte wartet.",
+        "es": "El excedente fotovoltaico sigue disponible para la batería mientras la carga obligatoria del vehículo espera nuevas mediciones.",
+        "fr": "Le surplus photovoltaïque reste disponible pour la batterie pendant que la recharge obligatoire attend de nouvelles mesures.",
+        "it": "Il surplus fotovoltaico resta disponibile per la batteria mentre la ricarica obbligatoria attende nuove misure.",
+        "nl": "Het PV-overschot blijft beschikbaar voor de accu terwijl verplicht laden op nieuwe metingen wacht.",
+        "pl": "Nadwyżka PV pozostaje dostępna dla magazynu, gdy obowiązkowe ładowanie pojazdu czeka na nowe pomiary.",
+        "pt": "O excedente fotovoltaico permanece disponível para a bateria enquanto a carga obrigatória aguarda novas medições.",
+        "ru": "Излишек солнечной энергии остаётся доступным для аккумулятора, пока обязательная зарядка автомобиля ожидает новых измерений.",
+        "uk": "Надлишок сонячної енергії залишається доступним для акумулятора, поки обов’язкове заряджання автомобіля очікує нових вимірювань.",
+        "zh-cn": "车辆必需充电等待新的电气测量值时，光伏剩余功率仍可供储能使用。"
+      },
       "0.17.0-alpha.352": {
         "en": "Open measurement setup from the EMS overview. Select grid import, grid export and total PV power once and check their live readings in the overview.",
         "de": "Die EMS-Übersicht führt direkt zu den Messwerten. Netzbezug, Einspeisung und gesamte PV-Leistung lassen sich dort einmal zuordnen und in der Übersicht als Livewerte prüfen.",
@@ -81,19 +94,6 @@
         "ru": "Чтобы достичь минимального заряда к 06:00, автомобиль использует наименьший ток в целых амперах, позволяющий завершить зарядку в самый дешёвый период.",
         "uk": "Щоб досягти мінімального заряду до 06:00, автомобіль використовує найменший струм у цілих амперах, що дає змогу завершити заряджання в найдешевший період.",
         "zh-cn": "为在每天 06:00 前达到最低电量，系统选择能在最低电价时段内完成充电的最小整数安培电流。"
-      },
-      "0.17.0-alpha.346": {
-        "en": "Pace booked departures using metered wallbox energy. Optionally hold stored energy throughout the low grid tariff and charge for forecast demand alongside a mandatory EV charge.",
-        "de": "Terminladungen nutzen die gemessenen Wallbox-kWh. Im Niedertarif kann der Speicher seine Energie halten und parallel zur Fahrzeugpflichtladung prognosegeführt nachladen.",
-        "es": "La carga antes de la salida utiliza la energía medida. Durante la tarifa de red baja, la batería puede conservar su energía y cargarse según la previsión mientras carga el vehículo.",
-        "fr": "La recharge avant départ utilise l’énergie mesurée à la borne. Au tarif réseau réduit, la batterie peut conserver son énergie et se recharger selon la prévision en parallèle du véhicule.",
-        "it": "La ricarica prima della partenza usa l’energia misurata. Con la tariffa di rete ridotta, la batteria può conservare l’energia e caricarsi secondo le previsioni insieme al veicolo.",
-        "nl": "Laden voor vertrek gebruikt de gemeten energie van de laadpaal. Tijdens het lage nettarief kan de accu energie vasthouden en volgens de prognose samen met het voertuig laden.",
-        "pl": "Ładowanie przed wyjazdem wykorzystuje energię zmierzoną przez ładowarkę. Przy niskiej taryfie sieciowej magazyn może zachować energię i ładować się według prognozy równolegle z pojazdem.",
-        "pt": "A carga antes da partida utiliza a energia medida no carregador. Durante a tarifa de rede reduzida, a bateria pode conservar energia e carregar com base na previsão em paralelo com o veículo.",
-        "ru": "Для зарядки к отъезду учитывается энергия по счётчику станции. При низком сетевом тарифе аккумулятор может сохранять энергию и заряжаться по прогнозу одновременно с автомобилем.",
-        "uk": "Заряджання до від’їзду враховує енергію за лічильником станції. За низького мережевого тарифу акумулятор може зберігати енергію й заряджатися за прогнозом одночасно з автомобілем.",
-        "zh-cn": "预约出发充电按充电桩实测电量调节。低电网费时段可禁止储能放电，并按预测需求与必须充电的车辆同时充电。"
       }
     },
     "titleLang": {
