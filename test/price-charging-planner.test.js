@@ -541,6 +541,11 @@ test('Monday EQV uses the later identical tariff evenly and starts higher when i
         && p.currentA === (i < 17 ? 6 : 7)));
     assert.ok(Math.abs(normal[0].chargingMinutes - 15) < 1e-8);
     assert.ok(normal.at(-1).priceChargeUntil > sundayNight + (6 * 60 - 3) * 60000);
+    // At this capacity and efficiency 1 AC kWh adds one percentage point.
+    const penultimate = normal.at(-2), final = normal.at(-1);
+    assert.ok(Math.abs(penultimate.bookedTariff.gridCeilingSoc - penultimate.bookedTariff.ceilingSoc
+        - final.plannedGridEnergyKWh) < 1e-7);
+    assert.equal(final.bookedTariff.gridCeilingSoc, undefined);
     const higher = calculate(data, 0, 64);
     assert.equal(higher.length, 24);
     assert.ok(higher.every((p, i) => p.timestamp === sundayNight + i * 900000 && p.phases === 3
@@ -555,10 +560,20 @@ test('Monday EQV uses the later identical tariff evenly and starts higher when i
     assert.ok(twoNights.every(p => p.priceLimitCt === 23.56));
     const cheaperFirst = data.map(s => ({...s, price: s.timestamp >= sundayNight && s.price === 23.56 ? 24 : s.price}));
     assert.ok(calculate(cheaperFirst).every(p => p.timestamp < sundayNight));
+    const end = monday - 900000;
+    for (const gap of [0, 900000]) {
+        const first = end - 1800000 - gap, second = end - 900000;
+        const limited = data.map(s => ({...s, price: s.timestamp === first ? 20
+            : s.timestamp === second ? (gap ? 20 : 23) : 35}));
+        const pair = calculate(limited, 0, 97);
+        assert.deepEqual(pair.map(p => p.timestamp), [first, second]);
+        assert.equal(pair[0].bookedTariff.gridCeilingSoc, undefined, 'respect a tariff change or idle quarter');
+    }
     Object.assign(h.context.nativeConfig, {wb1TaperEnabled: true, wb1Taper1DeltaPct: 5, wb1Taper1MaxA: 6,
         wb1Taper2DeltaPct: 2, wb1Taper2MaxA: 6});
     const tapered = calculate(data);
     assert.ok(tapered.some(p => p.currentA === 7));
-    assert.ok(tapered.filter(p => p.currentA > 6).every(p => p.bookedTariff.ceilingSoc <= 95.000001));
+    assert.ok(tapered.filter(p => p.currentA > 6).every(p =>
+        (p.bookedTariff.gridCeilingSoc ?? p.bookedTariff.ceilingSoc) <= 95.000001));
     assert.equal(tapered.at(-1).currentA, 6);
 });

@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.350",
+    "version": "0.17.0-alpha.351",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.351": {
+        "en": "Booked EV charging continues across adjacent quarters at the same price. A running car keeps its current while the rest of the tariff window still needs it.",
+        "de": "Eine gebuchte Ladung läuft über aufeinanderfolgende Viertelstunden zum gleichen Preis weiter. Das Fahrzeug hält den Ladestrom, solange es ihn im verbleibenden Tariffenster noch braucht.",
+        "es": "Una carga programada continúa entre cuartos de hora consecutivos al mismo precio. El vehículo mantiene la corriente mientras la necesite durante el resto de la franja tarifaria.",
+        "fr": "Une recharge programmée se poursuit entre deux quarts d’heure consécutifs au même tarif. Le véhicule maintient son courant tant que celui-ci reste nécessaire pour le reste de la plage tarifaire.",
+        "it": "La ricarica programmata prosegue tra quarti d’ora consecutivi con la stessa tariffa. Il veicolo mantiene la corrente finché serve per il resto della fascia tariffaria.",
+        "nl": "Een geplande laadbeurt loopt door bij de overgang tussen kwartieren met dezelfde prijs. De auto houdt de laadstroom aan zolang die voor de rest van het tariefvenster nodig is.",
+        "pl": "Zaplanowane ładowanie trwa bez przerw między kolejnymi kwadransami w tej samej cenie. Pojazd utrzymuje prąd, dopóki jest on potrzebny w pozostałej części okna taryfowego.",
+        "pt": "Uma carga programada continua entre quartos de hora consecutivos com o mesmo preço. O veículo mantém a corrente enquanto ela for necessária no restante período tarifário.",
+        "ru": "Плановая зарядка продолжается на стыке соседних четвертей часа с одинаковым тарифом. Автомобиль сохраняет ток, пока он нужен для зарядки за оставшееся время.",
+        "uk": "Заплановане заряджання триває на межі сусідніх чвертей години з однаковим тарифом. Автомобіль зберігає струм, доки він потрібен для заряджання протягом решти тарифного періоду.",
+        "zh-cn": "预约充电可在价格相同的相邻 15 分钟时段之间持续进行。只要剩余低价时段仍需要当前电流，车辆就会保持这个电流。"
+      },
       "0.17.0-alpha.350": {
         "en": "An authorized tariff charge starts as soon as the wallbox is ready. For a booked departure, the EMS spreads the required energy across the cheap window using whole-amp steps.",
         "de": "Eine freigegebene Tarifladung startet, sobald die Wallbox bereit ist. Für eine gebuchte Abfahrt verteilt das EMS die benötigte Energie mit ganzen Ampere möglichst gleichmäßig über das günstige Fenster.",
@@ -81,19 +94,6 @@
         "ru": "Для запланированной поездки EMS учитывает доступную солнечную энергию и покупает недостающую энергию в самые дешёвые доступные интервалы до выезда.",
         "uk": "Для запланованої поїздки EMS враховує доступну сонячну енергію та купує решту в найдешевші доступні проміжки часу до виїзду.",
         "zh-cn": "预约出发时间后，EMS 会先计入可用的光伏电量，再在出发前电价最低的可用时段补充剩余电量。"
-      },
-      "0.17.0-alpha.344": {
-        "en": "Set each vehicle’s immediate reserve in the dashboard. Schedule its daily minimum by 06:00 using lower tariffs and set a separate charge target for a booked trip.",
-        "de": "Die Mobilitätsreserve je Fahrzeug im Dashboard einstellen. Das EMS plant den Mindest-SoC täglich bis 06:00 Uhr mit günstigen Tarifzeiten und den Abfahrts-SoC zum gebuchten Termin.",
-        "es": "Configura la reserva inmediata de cada vehículo en el panel. El EMS planifica el mínimo diario para las 06:00 según las tarifas y el objetivo de cada viaje por separado.",
-        "fr": "Réglez la réserve immédiate de chaque véhicule dans le tableau de bord. Le minimum quotidien est prévu pour 06:00 selon les tarifs et chaque trajet garde son propre objectif.",
-        "it": "Imposta la riserva immediata di ogni veicolo nel pannello. Il minimo giornaliero è pianificato entro le 06:00 secondo le tariffe, con un obiettivo separato per i viaggi.",
-        "nl": "Stel de directe reserve per voertuig in op het dashboard. Het EMS plant het dagelijkse minimum vóór 06:00 met voordelige tarieven en houdt het vertrekdoel apart.",
-        "pl": "Ustaw rezerwę każdego pojazdu na pulpicie. EMS planuje minimum na 06:00 z uwzględnieniem tańszych taryf oraz osobny poziom na zaplanowany wyjazd.",
-        "pt": "Defina a reserva imediata de cada veículo no painel. O EMS planeia o mínimo diário até às 06:00 com tarifas mais baixas e um objetivo próprio para cada viagem.",
-        "ru": "Задайте резерв каждого автомобиля на панели. EMS планирует ежедневный минимум к 06:00 с учётом дешёвых тарифов и отдельную цель к поездке.",
-        "uk": "Задайте резерв кожного автомобіля на панелі. EMS планує щоденний мінімум до 06:00 з урахуванням дешевих тарифів і окрему ціль для поїздки.",
-        "zh-cn": "可在仪表板上调整每辆车的即时储备电量。EMS 利用低价时段在每天 06:00 前达到最低电量，并为预约出行设置独立目标。"
       }
     },
     "titleLang": {
