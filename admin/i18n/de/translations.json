@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Netzphasen der Hausgeräte im Betrieb erkennen",
   "Detected appliance grid phases": "Erkannte Netzphasen der Hausgeräte",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Die Netzphase wird aus mehreren gemessenen Lastwechseln beim Ein- und Ausschalten erkannt. Wechselnde Speicher-, PV- oder andere gemessene Lasten verwerfen die Beobachtung. Kleine oder uneindeutige Änderungen bleiben ohne Zuordnung. Die Erkennung beobachtet unabhängig von der Programmautomatik. Leistungsobjekt und korrekte Einheit eintragen; Ergebnisse werden je Messpunkt gespeichert.",
-  "Finish by (HH:mm) or start within (+hours)": "Fertig bis (HH:mm) oder starten innerhalb (+Stunden)"
+  "Finish by (HH:mm) or start within (+hours)": "Fertig bis (HH:mm) oder starten innerhalb (+Stunden)",
+  "Set up system": "Anlage einrichten",
+  "Grid meter at the connection point": "Netzzähler am Hausanschluss",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Aktueller Bezug aus dem öffentlichen Netz in W. Verwende den getrennten Bezugswert des Netzzählers. Er ist null oder positiv.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Aktuelle Einspeisung ins öffentliche Netz in W. Verwende den getrennten Einspeisewert desselben Zählers. Er ist null oder positiv.",
+  "PV generation": "PV-Erzeugung",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Was erzeugen alle PV-Wechselrichter zusammen gerade? Beispiel 3200 W. Tagesertrag in kWh und Prognose sind eigene Werte.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Wenn du nur den Hauptzähler nutzt, lass diese Felder leer. Prüfe bei zusätzlichen Verbrauchszählern, welche Verbraucher jeder Zähler bereits erfasst.",
+  "Optional temperature measurements": "Optionale Temperaturmessungen"
 }

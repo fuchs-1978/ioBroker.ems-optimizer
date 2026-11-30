@@ -52,6 +52,42 @@ test('AP2 admin exposes the shared source and house-connection fields', () => {
         'wallboxPriorityId']) assert.ok(allFields[field], `missing Admin field ${field}`);
 });
 
+test('measurement setup links to the only editors for the existing grid and PV mappings', () => {
+    const link = tabs.diagnosticsTab.items._setupMeasurements;
+    assert.equal(link.type, 'staticLink');
+    assert.equal(link.button, true);
+    assert.equal(link.target, '_self');
+    const resolveHref = new Function('window', 'return `' + link.href + '`');
+    for (const instance of [0, 2]) {
+        const base = `#tab-instances/config/system.adapter.ems-optimizer.${instance}`;
+        for (const hash of [base, `${base}/diagnosticsTab`, `${base}/0`]) {
+            assert.equal(resolveHref({location: {hash}}), `${base}/measurementsTab`);
+        }
+    }
+    const items = tabs.measurementsTab.items;
+    const sources = ['gridImportId', 'gridExportId', 'pvPowerId'];
+    assert.deepEqual(Object.keys(items).filter(key => Object.hasOwn(ioPackage.native, key)).slice(0, 3), sources);
+
+    function editorLocations(panel, key, parents = []) {
+        return Object.entries(panel.items || {}).flatMap(([name, child]) => {
+            if (name === key) return [[...parents, name]];
+            return child.type === 'panel' ? editorLocations(child, key, [...parents, name]) : [];
+        });
+    }
+    for (const key of sources) {
+        assert.deepEqual(editorLocations(admin, key), [['measurementsTab', key]]);
+        assert.equal(items[key].type, 'objectId');
+        assert.equal(items[key].types, 'state');
+        assert.equal(items[key].default, ioPackage.native[key]);
+    }
+    assert.ok(Object.keys(items).indexOf('_partialMetersHeader') < Object.keys(items).indexOf('bhkwHeader'));
+    for (const [key, field] of Object.entries(items)) {
+        if (key.startsWith('bhkw') && !['bhkwHeader', 'bhkwPresent'].includes(key)) {
+            assert.equal(field.hidden, '!data.bhkwPresent', key);
+        }
+    }
+});
+
 test('the PV correction tab exposes one neutral factor per calendar month and area', () => {
     const tab = tabs.pvCorrectionTab;
     const table = tab.items.pvMonthlyCorrections;
@@ -125,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests publish the same alpha version', () => {
-    assert.equal(packageJson.version, '0.17.0-alpha.351');
+    assert.equal(packageJson.version, '0.17.0-alpha.352');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');

@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Learn appliance grid phases while running",
   "Detected appliance grid phases": "Detected appliance grid phases",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.",
-  "Finish by (HH:mm) or start within (+hours)": "Finish by (HH:mm) or start within (+hours)"
+  "Finish by (HH:mm) or start within (+hours)": "Finish by (HH:mm) or start within (+hours)",
+  "Set up system": "Set up system",
+  "Grid meter at the connection point": "Grid meter at the connection point",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Power drawn from the grid now in W. Use the separate import reading, zero or positive.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.",
+  "PV generation": "PV generation",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.",
+  "Optional temperature measurements": "Optional temperature measurements"
 }

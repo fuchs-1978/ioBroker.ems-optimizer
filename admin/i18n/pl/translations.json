@@ -698,5 +698,13 @@
   "Learn appliance grid phases while running": "Rozpoznawaj fazy urządzeń podczas pracy",
   "Detected appliance grid phases": "Rozpoznane fazy urządzeń",
   "Grid phases are learned from repeated measured load changes, including switching on and off. Changing storage, PV or other measured loads invalidates the observation. Small or unclear changes remain unassigned. Learning is passive and independent of program automation. Configure appliance power and its correct unit; results are saved per meter.": "Fazy są rozpoznawane na podstawie powtarzających się zmierzonych zmian mocy przy włączaniu i wyłączaniu. Zmiany magazynu energii, fotowoltaiki lub innych mierzonych obciążeń unieważniają obserwację. Małe lub niejednoznaczne zmiany pozostają bez przypisania. Rozpoznawanie jest pasywne i niezależne od automatyzacji programów. Skonfiguruj moc urządzenia i właściwą jednostkę; wyniki są zapisywane dla każdego miernika.",
-  "Finish by (HH:mm) or start within (+hours)": "Zakończ do (HH:mm) lub rozpocznij w ciągu (+godzin)"
+  "Finish by (HH:mm) or start within (+hours)": "Zakończ do (HH:mm) lub rozpocznij w ciągu (+godzin)",
+  "Set up system": "Skonfiguruj instalację",
+  "Grid meter at the connection point": "Licznik w punkcie przyłączenia do sieci",
+  "Power drawn from the grid now in W. Use the separate import reading, zero or positive.": "Bieżąca moc pobierana z sieci w W. Wybierz osobny odczyt poboru z licznika. Wartość jest zerowa lub dodatnia.",
+  "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.": "Bieżąca moc oddawana do sieci w W. Wybierz osobny odczyt oddawania z tego samego licznika. Wartość jest zerowa lub dodatnia.",
+  "PV generation": "Produkcja fotowoltaiczna",
+  "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.": "Łączna zmierzona moc wszystkich falowników PV, na przykład 3200 W. Dzienny uzysk w kWh i prognoza to osobne wartości.",
+  "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.": "Jeśli używasz tylko licznika głównego, pozostaw te pola puste. Dodając podliczniki, sprawdź, które odbiorniki każdy z nich już mierzy.",
+  "Optional temperature measurements": "Opcjonalne pomiary temperatury"
 }

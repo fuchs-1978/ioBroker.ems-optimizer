@@ -14,8 +14,8 @@ Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin a
 
 1. Öffne im ioBroker-Admin unter **Adapter** im Expertenmodus den Installationsdialog und wähle **Benutzerdefiniert**. Trage `iobroker.ems-optimizer@alpha` ein. Für eine bestimmte Fassung verwende die vollständige Version, zum Beispiel `iobroker.ems-optimizer@0.17.0-alpha.344`. Lege bei der Erstinstallation eine Instanz an, falls der Dialog das nicht bereits erledigt hat.
 2. Öffne **Instanzen → ems-optimizer.0 → Einstellungen**. Bei einer weiteren Instanz lautet die Nummer entsprechend anders.
-3. Beginne bei **Allgemein**, **Netzanschluss / §14a / EEBUS** und **Messwerte**. Lass die Master-Freigabe beim Einrichten aus. Schalte in den jeweiligen Reitern **vorhanden** für Geräte aus, die deine Anlage nicht hat.
-4. Ergänze **Historie und Prognose** sowie **Preise & Tarife**, wenn du einen Fahrplan nutzen willst. Richte anschließend einen realen Ausgang ein, etwa eine Wallbox mit einer bewusst niedrigen Inbetriebnahmegrenze.
+3. Öffne **EMS-Übersicht → Anlage einrichten**. Wähle unter **Messwerte** zuerst Netzbezug und Einspeisung am Hausanschluss und anschließend die gemessene Gesamtleistung deiner PV-Anlage. Alle drei Werte sind Leistungen in W. Bei einer PV-Anlage ohne BHKW bleibt **BHKW vorhanden** ausgeschaltet. Lass die Master-Freigabe beim Einrichten aus.
+4. Prüfe unter **Netzanschluss / §14a / EEBUS** die Hausanschlussgrenzen und lege in den Gerätereitern fest, welche Geräte vorhanden sind. Ergänze **Historie und Prognose** sowie **Preise & Tarife**, wenn du einen Fahrplan nutzen willst. Richte anschließend einen realen Ausgang ein, etwa eine Wallbox mit einer bewusst niedrigen Inbetriebnahmegrenze.
 5. Speichere und prüfe unter **EMS-Übersicht** die Messwerte, Hinweise und Gerätezuordnung. Erst danach folgt die [Freigabe des einzelnen Ausgangs](#admin-allgemein).
 6. Prüfe nach einem Update `ems-optimizer.0.System.Version` und die wirksamen Einstellungen. Zeigt der Prozess noch die alte Version, starte die Instanz neu und prüfe erneut. [Laufzeitvoraussetzungen](docs/runtime-requirements.md)
 
@@ -99,7 +99,7 @@ Trage bei **Physische Hausanschlusssicherung je Phase** den Anlagenwert ein. Die
 
 ## Admin: Messwerte
 
-Ordne zuerst **PV-Erzeugungsleistung**, **Netzbezugsleistung** und **Netzeinspeiseleistung** in W zu. Für die getrennten Netzfelder verwendest du positive oder null betragende Werte. Liefert dein Zähler nur einen gemeinsamen Wert mit Vorzeichen, stelle passende getrennte Quellen bereit und prüfe die Zuordnung. Das EMS bildet aus diesen beiden Werten das Saldo Bezug minus Einspeisung.
+Über **Anlage einrichten** in der EMS-Übersicht kommst du zu den drei Pflichtfeldern. Wähle zuerst **Netzbezugsleistung** und **Netzeinspeiseleistung** am Hausanschluss. Unter **PV-Erzeugung** wählst du die aktuelle gemessene Leistung aller Wechselrichter zusammen, etwa 3200 W. Nach dem Speichern zeigt der **Betriebszustand** alle drei Messwerte. Eine fehlende oder veraltete Quelle erscheint als „unbekannt“. Für die getrennten Netzfelder verwendest du positive oder null betragende Werte. Liefert dein Zähler nur einen gemeinsamen Wert mit Vorzeichen, stelle passende getrennte Quellen bereit und prüfe die Zuordnung. Das EMS bildet aus diesen beiden Werten das Saldo Bezug minus Einspeisung.
 
 - Schalte einen bekannten Verbraucher im normalen Betrieb ein. Der Bezug sollte steigen oder die Einspeisung sinken. Prüfe bei PV-Überschuss die Gegenrichtung.
 - Ergänze Außentemperatur, Haus-/Unterzähler und BHKW je nach Anlage. Ein Unterzähler zählt für die Lastprognose nur mit seiner tatsächlichen Messgrenze. Ziehe beispielsweise eine Wallboxleistung aus der gemessenen Hauslast nur ab, wenn der Hauszähler sie mitmisst. Das BHKW lässt sich separat anzeigen. Der Netzanschlusszähler enthält seine Wirkung bereits.

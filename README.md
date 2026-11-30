@@ -26,7 +26,7 @@ Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23 or 
 
 The published test channel is `iobroker.ems-optimizer@alpha`. In ioBroker Admin, open the custom installation dialog under **Adapters** and enter that package specifier. For a reproducible installation, use the full version, for example `iobroker.ems-optimizer@0.17.0-alpha.344`. Read `ems-optimizer.0.System.Version` to verify the running version. [German setup guide](README.de.md#installation-und-aktualisierung) · [GitHub releases](https://github.com/fuchs-1978/ioBroker.ems-optimizer/releases)
 
-1. Leave the master output release off while mapping measurements. At the grid connection, a running load should increase import or reduce export.
+1. Open **EMS overview → Set up system**. In **Measurements**, select grid import, grid export and the combined output of all PV inverters in W. Save and check their readings in the overview. Leave the master output release off while mapping measurements. At the grid connection, a running load should increase import or reduce export.
 2. Configure the devices present, their limits and feedback. Check the readings and plan in **EMS overview**.
 3. Commission one output at a time with a low limit and one controller per actuator. Verify the command, acknowledgement, measured power and stop. Each wallbox and configured battery head has a guided grid-phase test. After a conclusive measurement and confirmed return to normal output, the EMS automatically saves the detected phase, even if it differs from the configured one. An inconclusive test keeps the current assignment. [Output commissioning](README.de.md#admin-allgemein) · [Guided phase test](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/468)
 
@@ -95,6 +95,10 @@ npm run test:equivalence
 [Admin translations](docs/translations.md) · [Repository checker follow-up](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/316)
 
 ## Changelog
+
+### 0.17.0-alpha.352 (2026-11-30)
+
+- Set up the grid meter and PV in one place and check all three readings in the EMS overview. [Release notes](docs/release-0.17.0-alpha.352.md)
 
 ### 0.17.0-alpha.351 (2026-11-30)
 

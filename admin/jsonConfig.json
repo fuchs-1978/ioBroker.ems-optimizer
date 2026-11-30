@@ -6,6 +6,21 @@
       "type": "panel",
       "label": "EMS overview",
       "items": {
+        "_setupMeasurements": {
+          "type": "staticLink",
+          "label": "Set up system",
+          "href": "${window.location.hash.split('/').slice(0, 3).join('/')}/measurementsTab",
+          "button": true,
+          "variant": "contained",
+          "color": "primary",
+          "target": "_self",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true
+        },
         "_Overview": {
           "type": "state",
           "oid": "Diagnostics.Overview",
@@ -1010,22 +1025,44 @@
       "items": {
         "measurementHeader": {
           "type": "header",
-          "text": "Required live measurements",
+          "text": "Grid meter at the connection point",
           "size": 2,
           "newLine": true
         },
-        "measurementHelp": {
-          "type": "staticText",
-          "text": "Required for normal operation: PV power and either grid import/export or an equivalent mapped source. Values are expected in watts. Explicit fields override legacy JSON entries.",
+        "gridImportId": {
+          "type": "objectId",
+          "label": "Grid import power (required)",
+          "default": "",
+          "sm": 12,
           "newLine": true,
           "xs": 12,
-          "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "help": "Power drawn from the grid now in W. Use the separate import reading, zero or positive.",
+          "types": "state"
+        },
+        "gridExportId": {
+          "type": "objectId",
+          "label": "Grid export power (required)",
+          "default": "",
+          "sm": 12,
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "help": "Power fed into the grid now in W. Use the separate export reading from the same meter, zero or positive.",
+          "newLine": true,
+          "types": "state"
+        },
+        "_pvHeader": {
+          "type": "header",
+          "text": "PV generation",
+          "size": 2,
+          "newLine": true
         },
         "pvPowerId": {
-          "type": "text",
+          "type": "objectId",
           "label": "PV production power (required)",
           "default": "",
           "sm": 12,
@@ -1033,151 +1070,25 @@
           "xs": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "bhkwHeader": {
-          "type": "header",
-          "text": "Optional BHKW generation (measurement only)",
-          "size": 2,
-          "newLine": true
-        },
-        "bhkwPresent": {
-          "type": "checkbox",
-          "label": "BHKW present – disable after decommissioning",
-          "default": false,
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "bhkwPowerId": {
-          "type": "text",
-          "label": "BHKW electrical production power (W)",
-          "default": "",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "bhkwEnergyId": {
-          "type": "text",
-          "label": "BHKW cumulative electrical production energy",
-          "default": "",
-          "sm": 8,
-          "newLine": true,
-          "xs": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8
-        },
-        "bhkwEnergyUnit": {
-          "type": "select",
-          "label": "BHKW source energy unit",
-          "default": "kWh",
-          "options": [
-            {
-              "label": "kWh",
-              "value": "kWh"
-            },
-            {
-              "label": "Wh",
-              "value": "Wh"
-            },
-            {
-              "label": "J",
-              "value": "J"
-            }
-          ],
-          "sm": 4,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "bhkwPowerMaxAgeS": {
-          "type": "number",
-          "label": "Maximum BHKW power sample age (s)",
-          "default": 120,
-          "min": 1,
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "bhkwEnergyMaxAgeS": {
-          "type": "number",
-          "label": "Maximum BHKW counter sample age (s)",
-          "default": 86400,
-          "min": 1,
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "bhkwHelp": {
-          "type": "staticText",
-          "text": "BHKW is recorded separately from PV. The net meter already includes its power: no extra live budget or forecast generation is added. Missing, stale or unacknowledged values remain unknown. Daily energy requires valid counter differences. After decommissioning disable BHKW present.",
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "gridImportId": {
-          "type": "text",
-          "label": "Grid import power (required)",
-          "default": "",
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "gridExportId": {
-          "type": "text",
-          "label": "Grid export power (required)",
-          "default": "",
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "outsideTemperatureId": {
-          "type": "text",
-          "label": "Outside temperature (optional, °C)",
-          "default": "",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "outsideTemperatureHelp": {
-          "type": "staticText",
-          "text": "Expected unit: °C. Invalid or unavailable values are ignored; forecast calculations continue with their conservative fallback.",
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "help": "Measured output of all PV inverters combined, for example 3200 W. Daily yield in kWh and forecasts are separate values.",
+          "types": "state"
         },
         "_partialMetersHeader": {
           "type": "header",
           "text": "Optional house and partial meters",
           "size": 3,
           "newLine": true
+        },
+        "_partialMetersHelp": {
+          "type": "staticText",
+          "text": "Leave these inputs empty if you only use the main meter. When adding consumption meters, check which loads each one already includes.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "house1PowerId": {
           "type": "text",
@@ -1220,6 +1131,135 @@
           "md": 6,
           "lg": 6,
           "xl": 6
+        },
+        "bhkwHeader": {
+          "type": "header",
+          "text": "Optional BHKW generation (measurement only)",
+          "size": 3,
+          "newLine": true
+        },
+        "bhkwPresent": {
+          "type": "checkbox",
+          "label": "BHKW present – disable after decommissioning",
+          "default": false,
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "bhkwPowerId": {
+          "type": "text",
+          "label": "BHKW electrical production power (W)",
+          "default": "",
+          "sm": 12,
+          "newLine": true,
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.bhkwPresent"
+        },
+        "bhkwEnergyId": {
+          "type": "text",
+          "label": "BHKW cumulative electrical production energy",
+          "default": "",
+          "sm": 8,
+          "newLine": true,
+          "xs": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.bhkwPresent"
+        },
+        "bhkwEnergyUnit": {
+          "type": "select",
+          "label": "BHKW source energy unit",
+          "default": "kWh",
+          "options": [
+            {
+              "label": "kWh",
+              "value": "kWh"
+            },
+            {
+              "label": "Wh",
+              "value": "Wh"
+            },
+            {
+              "label": "J",
+              "value": "J"
+            }
+          ],
+          "sm": 4,
+          "xs": 12,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.bhkwPresent"
+        },
+        "bhkwPowerMaxAgeS": {
+          "type": "number",
+          "label": "Maximum BHKW power sample age (s)",
+          "default": 120,
+          "min": 1,
+          "sm": 6,
+          "newLine": true,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.bhkwPresent"
+        },
+        "bhkwEnergyMaxAgeS": {
+          "type": "number",
+          "label": "Maximum BHKW counter sample age (s)",
+          "default": 86400,
+          "min": 1,
+          "sm": 6,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.bhkwPresent"
+        },
+        "bhkwHelp": {
+          "type": "staticText",
+          "text": "BHKW is recorded separately from PV. The net meter already includes its power: no extra live budget or forecast generation is added. Missing, stale or unacknowledged values remain unknown. Daily energy requires valid counter differences. After decommissioning disable BHKW present.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.bhkwPresent"
+        },
+        "_temperaturesHeader": {
+          "type": "header",
+          "text": "Optional temperature measurements",
+          "size": 3,
+          "newLine": true
+        },
+        "outsideTemperatureId": {
+          "type": "text",
+          "label": "Outside temperature (optional, °C)",
+          "default": "",
+          "sm": 12,
+          "newLine": true,
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "outsideTemperatureHelp": {
+          "type": "staticText",
+          "text": "Expected unit: °C. Invalid or unavailable values are ignored; forecast calculations continue with their conservative fallback.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "dhwTemperatureId": {
           "type": "text",

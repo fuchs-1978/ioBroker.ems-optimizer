@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.351",
+    "version": "0.17.0-alpha.352",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.352": {
+        "en": "Open measurement setup from the EMS overview. Select grid import, grid export and total PV power once and check their live readings in the overview.",
+        "de": "Die EMS-Übersicht führt direkt zu den Messwerten. Netzbezug, Einspeisung und gesamte PV-Leistung lassen sich dort einmal zuordnen und in der Übersicht als Livewerte prüfen.",
+        "es": "La vista general del EMS abre la configuración de medidas. Asigna una sola vez el consumo de red, el vertido y la potencia fotovoltaica total y comprueba sus lecturas en la vista general.",
+        "fr": "La vue d’ensemble de l’EMS ouvre les mesures. Associez une seule fois le soutirage, l’injection et la puissance photovoltaïque totale, puis vérifiez les valeurs dans la vue d’ensemble.",
+        "it": "Dal riepilogo EMS si accede alle misure. Configura una sola volta prelievo, immissione e potenza fotovoltaica totale e verifica i valori nel riepilogo.",
+        "nl": "Open de meetinstellingen vanuit het EMS-overzicht. Koppel netafname, teruglevering en totaal PV-vermogen één keer en controleer de meetwaarden in het overzicht.",
+        "pl": "Z przeglądu EMS można przejść do konfiguracji pomiarów. Przypisz raz pobór z sieci, oddawanie do sieci i łączną moc PV, a następnie sprawdź bieżące wartości w przeglądzie.",
+        "pt": "O resumo do EMS dá acesso à configuração das medições. Associe apenas uma vez o consumo da rede, a injeção e a potência fotovoltaica total e confira as leituras no resumo.",
+        "ru": "Из обзора EMS можно открыть настройку измерений. Один раз укажите потребление из сети, отдачу и суммарную солнечную мощность и проверьте текущие показания в обзоре.",
+        "uk": "З огляду EMS можна перейти до налаштування вимірювань. Один раз виберіть споживання з мережі, віддачу та сумарну сонячну потужність і перевірте поточні показники в огляді.",
+        "zh-cn": "从 EMS 概览可直接打开测量设置。只需配置一次取电功率、送电功率和光伏总功率，即可在概览中查看实时读数。"
+      },
       "0.17.0-alpha.351": {
         "en": "Booked EV charging continues across adjacent quarters at the same price. A running car keeps its current while the rest of the tariff window still needs it.",
         "de": "Eine gebuchte Ladung läuft über aufeinanderfolgende Viertelstunden zum gleichen Preis weiter. Das Fahrzeug hält den Ladestrom, solange es ihn im verbleibenden Tariffenster noch braucht.",
@@ -81,19 +94,6 @@
         "ru": "Для зарядки к отъезду учитывается энергия по счётчику станции. При низком сетевом тарифе аккумулятор может сохранять энергию и заряжаться по прогнозу одновременно с автомобилем.",
         "uk": "Заряджання до від’їзду враховує енергію за лічильником станції. За низького мережевого тарифу акумулятор може зберігати енергію й заряджатися за прогнозом одночасно з автомобілем.",
         "zh-cn": "预约出发充电按充电桩实测电量调节。低电网费时段可禁止储能放电，并按预测需求与必须充电的车辆同时充电。"
-      },
-      "0.17.0-alpha.345": {
-        "en": "A booked departure credits available solar energy and buys the remaining charge in the lowest-priced feasible periods before departure.",
-        "de": "Für eine gebuchte Abfahrt rechnet das EMS nutzbaren PV-Strom an und lädt die fehlende Energie in den günstigsten verfügbaren Viertelstunden vor dem Termin.",
-        "es": "Para una salida programada, el EMS tiene en cuenta la energía solar disponible y compra la carga restante en los intervalos más baratos antes de salir.",
-        "fr": "Pour un départ programmé, l’EMS tient compte de l’énergie solaire disponible et achète le complément pendant les créneaux les moins chers avant le départ.",
-        "it": "Per una partenza programmata, l’EMS considera l’energia solare disponibile e acquista la carica rimanente nelle fasce più economiche prima della partenza.",
-        "nl": "Bij een geplande rit rekent het EMS de beschikbare zonnestroom mee en koopt het de resterende energie in de goedkoopste beschikbare kwartieren vóór vertrek.",
-        "pl": "Dla zaplanowanego wyjazdu EMS uwzględnia dostępną energię słoneczną i kupuje brakującą energię w najtańszych dostępnych przedziałach przed wyjazdem.",
-        "pt": "Para uma partida agendada, o EMS considera a energia solar disponível e compra a carga em falta nos períodos mais baratos antes da partida.",
-        "ru": "Для запланированной поездки EMS учитывает доступную солнечную энергию и покупает недостающую энергию в самые дешёвые доступные интервалы до выезда.",
-        "uk": "Для запланованої поїздки EMS враховує доступну сонячну енергію та купує решту в найдешевші доступні проміжки часу до виїзду.",
-        "zh-cn": "预约出发时间后，EMS 会先计入可用的光伏电量，再在出发前电价最低的可用时段补充剩余电量。"
       }
     },
     "titleLang": {
