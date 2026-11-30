@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.353",
+    "version": "0.17.0-alpha.354",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.354": {
+        "en": "During scheduled EV grid charging, local generation supplies the car first. The home battery can charge from the surplus measured at the grid connection.",
+        "de": "Bei geplanter Fahrzeug-Netzladung versorgt die eigene Erzeugung zuerst das Auto. Der Hausspeicher kann den am Netzanschluss gemessenen Restüberschuss laden.",
+        "es": "Durante la carga programada del vehículo desde la red, la generación local alimenta primero al vehículo. La batería doméstica puede almacenar el excedente medido en la conexión a la red.",
+        "fr": "Pendant une recharge du véhicule programmée sur le réseau, la production locale alimente d’abord le véhicule. La batterie domestique peut stocker le surplus mesuré au point de raccordement.",
+        "it": "Durante la ricarica programmata del veicolo dalla rete, la produzione locale alimenta prima il veicolo. La batteria domestica può accumulare il surplus misurato al punto di connessione.",
+        "nl": "Bij gepland laden van de auto uit het net gaat de eigen opwek eerst naar de auto. De thuisaccu kan het overschot op de netaansluiting opslaan.",
+        "pl": "Podczas zaplanowanego ładowania auta z sieci energia z własnej produkcji zasila najpierw auto. Domowy magazyn może ładować się nadwyżką zmierzoną na przyłączu.",
+        "pt": "Durante o carregamento programado do veículo pela rede, a produção local abastece primeiro o veículo. A bateria doméstica pode armazenar o excedente medido na ligação à rede.",
+        "ru": "Во время запланированной зарядки автомобиля от сети собственная генерация сначала питает автомобиль. Домашний аккумулятор может накапливать избыток, измеренный в точке подключения к сети.",
+        "uk": "Під час запланованого заряджання автомобіля від мережі власна генерація спочатку живить автомобіль. Домашній акумулятор може накопичувати надлишок, виміряний у точці приєднання до мережі.",
+        "zh-cn": "在计划从电网为电动汽车充电时，本地发电优先供给车辆。家庭电池可利用并网点测得的剩余功率充电。"
+      },
       "0.17.0-alpha.353": {
         "en": "Keep the available PV surplus for storage while a mandatory EV charge waits for fresh electrical samples during PV-rise qualification.",
         "de": "Der PV-Restüberschuss bleibt beim Speicher, wenn die Fahrzeug-Pflichtladung während der PV-Anstiegsqualifikation auf frische elektrische Messwerte wartet.",
@@ -81,19 +94,6 @@
         "ru": "Ток для достижения минимума к 06:00 рассчитывается по оставшимся энергии и времени. Автомобиль, уже заряжающийся до резерва, сохраняет малый ток, пока его хватает для достижения цели.",
         "uk": "Струм для досягнення мінімуму до 06:00 залежить від решти енергії та часу. Автомобіль, який уже поповнює резерв, зберігає малий струм, доки його вистачає для вчасного досягнення цілі.",
         "zh-cn": "系统根据剩余电量需求和时间计算达到 06:00 最低电量所需的电流。正在补充储备电量的车辆会保持低电流，只要能按时达到目标。"
-      },
-      "0.17.0-alpha.347": {
-        "en": "The daily 06:00 EV minimum uses the lowest whole-amp charging current that fits the cheapest available tariff window.",
-        "de": "Für den täglichen Mindest-SoC um 06:00 Uhr wählt das EMS den kleinsten Ladestrom in ganzen Ampere, mit dem die Ladung ins günstigste verfügbare Zeitfenster passt.",
-        "es": "Para alcanzar la carga mínima a las 06:00, el vehículo utiliza la menor corriente en amperios enteros que permite completar la carga en el periodo más barato.",
-        "fr": "Pour atteindre le minimum à 06:00, le véhicule utilise le plus faible courant en ampères entiers qui permet de terminer la recharge pendant la plage la moins chère.",
-        "it": "Per raggiungere la carica minima alle 06:00, il veicolo usa la corrente più bassa in ampere interi che consente di completare la ricarica nella fascia più economica.",
-        "nl": "Voor het dagelijkse laadminimum om 06:00 gebruikt de auto de laagste stroom in hele ampères waarmee hij binnen het goedkoopste tijdvak kan laden.",
-        "pl": "Aby osiągnąć minimalny poziom naładowania o 06:00, pojazd używa najmniejszego prądu w pełnych amperach, który pozwala zakończyć ładowanie w najtańszym przedziale.",
-        "pt": "Para atingir a carga mínima às 06:00, o veículo usa a menor corrente em amperes inteiros que permite concluir a carga no período mais barato.",
-        "ru": "Чтобы достичь минимального заряда к 06:00, автомобиль использует наименьший ток в целых амперах, позволяющий завершить зарядку в самый дешёвый период.",
-        "uk": "Щоб досягти мінімального заряду до 06:00, автомобіль використовує найменший струм у цілих амперах, що дає змогу завершити заряджання в найдешевший період.",
-        "zh-cn": "为在每天 06:00 前达到最低电量，系统选择能在最低电价时段内完成充电的最小整数安培电流。"
       }
     },
     "titleLang": {

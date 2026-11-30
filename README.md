@@ -98,6 +98,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.354 (2026-11-30)
+
+- Use local generation for scheduled EV grid charging first. Storage can absorb the surplus measured after the car draws power. [Release notes](docs/release-0.17.0-alpha.354.md)
+
 ### 0.17.0-alpha.353 (2026-11-30)
 
 - Avoid a transient additional EV ramp reservation on a repeated same-current ACK during mandatory PV-rise qualification. [Release notes](docs/release-0.17.0-alpha.353.md)
