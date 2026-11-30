@@ -19,6 +19,86 @@ Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin a
 5. Speichere und prüfe unter **EMS-Übersicht** die Messwerte, Hinweise und Gerätezuordnung. Erst danach folgt die [Freigabe des einzelnen Ausgangs](#admin-allgemein).
 6. Prüfe nach einem Update `ems-optimizer.0.System.Version` und die wirksamen Einstellungen. Zeigt der Prozess noch die alte Version, starte die Instanz neu und prüfe erneut. [Laufzeitvoraussetzungen](docs/runtime-requirements.md)
 
+## Schritt für Schritt: vom Netzanschluss zum ersten Gerät
+
+Diese Anleitung beginnt mit einer neuen Testinstanz ohne aktive EMS-Ausgänge. Nach jedem Schritt speicherst du und kontrollierst das Ergebnis in **EMS-Übersicht → Betriebszustand**. Erst wenn die jeweilige Kontrolle passt, gehst du weiter. Die Beispielwerte sind keine Vorgaben für deine Anlage.
+
+### Schritt 1: Nur den Netzanschluss einrichten
+
+**Zunächst die Häkchen entfernen:**
+
+| Reiter | Einstellung für den Einstieg |
+| --- | --- |
+| Allgemein | **Master-Freigabe für konfigurierte reale Ausgänge** und **ALPHA-Regelung für freigegebene Wallboxen und Warmwasser aktivieren …** aus |
+| Wallbox 0, 1 und 2 | Jeweils **Wallbox … vorhanden / in Planung berücksichtigen** und **Regelfreigabe Wallbox …** aus |
+| Warmwasser-Heizstab | **Warmwasser-Heizstab vorhanden / in Planung berücksichtigen** und **Regelfreigabe Warmwasser-Heizstab** aus |
+| Heizpuffer | **Heizpuffer-Heizstab vorhanden / in Planung berücksichtigen** und die Regelfreigabe aus |
+| Batteriespeicher | **Batteriespeicher vorhanden / in Planung berücksichtigen** und die Regelfreigabe aus |
+| Wärmepumpe | **Wärmepumpe vorhanden** und die Teilnahme an EMS-Empfehlungen aus |
+| Messwerte | **BHKW vorhanden** aus, wenn du kein BHKW hast |
+| Geräte | Noch keine Temperatur-Sollwertoptimierung einrichten; Programmzeilen leer lassen oder auf **Aus** stellen |
+
+Bei einer bereits laufenden EMS-Installation ist dies kein Verfahren zum Abschalten: zuerst die [Ausgänge kontrolliert außer Betrieb nehmen](#admin-allgemein) und deren tatsächlichen Stopp prüfen. Ein anderer vorhandener Anlagenregler darf beim reinen Einlesen weiterlaufen.
+
+Öffne **EMS-Übersicht → Anlage einrichten → Messwerte**:
+
+1. Wähle bei **Netzbezugsleistung** den aktuellen Bezug am Hausanschluss in **W**.
+2. Wähle bei **Netzeinspeiseleistung** die aktuelle Einspeisung desselben Zählers in **W**.
+3. Verwende getrennte, jeweils positive oder null betragende Leistungswerte. Tageszähler in kWh gehören hier nicht hinein. Liefert dein Zähler nur einen vorzeichenbehafteten Saldo, stelle daraus zuerst getrennte Quellen bereit: bei positivem Bezug etwa `Bezug = max(Saldo, 0)` und `Einspeisung = max(-Saldo, 0)`. Prüfe das tatsächliche Vorzeichen deines Zählers. Dieselbe Saldo-ID gehört nicht unverändert in beide Felder.
+4. Speichere und öffne die EMS-Übersicht.
+
+**Das solltest du jetzt sehen:** Bezug und Einspeisung entsprechen ungefähr den gleichzeitig abgelesenen Werten deines Zählers. Beispielsweise ergeben 800 W Bezug und 0 W Einspeisung einen Netzsaldo von +800 W. Eine noch fehlende PV-Quelle kann weiterhin **unbekannt** melden; auch der Fahrplan muss jetzt noch nicht gültig sein.
+
+**Gegenprobe:** Schalte einen bekannten Verbraucher im normalen Betrieb ein. Der Bezug muss steigen oder die Einspeisung sinken. Bleibt ein Netzfeld unbekannt, prüfe Objekt-ID, Einheit und regelmäßige Aktualisierung der Quelle. Erst bei plausiblen Netzmesswerten weiter zu Schritt 2.
+
+### Schritt 2: Die gemessene PV-Erzeugung ergänzen
+
+1. Wähle unter **Messwerte → PV-Erzeugung** die **aktuelle gemessene Gesamtleistung aller PV-Wechselrichter in W** (`pvPowerId`). Bei mehreren Wechselrichtern brauchst du einen passenden Summenwert.
+2. Keine PV-Prognose und keinen Tagesertrag in kWh auswählen. Die Prognose kommt erst in Schritt 5.
+3. Speichere und vergleiche die Anzeige mit den Wechselrichterwerten.
+
+**Das solltest du jetzt sehen:** Im Betriebszustand stehen drei aktuelle Werte: Netzbezug, Einspeisung und PV-Erzeugung. Nachts sind 0 W PV plausibel, **unbekannt** dagegen bedeutet keine bestätigte Null.
+
+**Rechenprobe:** Erzeugt die PV 3.000 W und werden 2.200 W eingespeist, bleiben ohne weitere Erzeuger 800 W für Verbraucher und gegebenenfalls Batterieladung im Haus. Bei einem vorhandenen Speicher kann sich dessen Lade-/Entladeleistung verändern. Deshalb ist die Differenz nicht automatisch der reine Haushaltsverbrauch.
+
+Wenn die drei Werte passen, weiter zu Schritt 3.
+
+### Schritt 3: Messgrenzen und zusätzliche Quellen prüfen
+
+1. Prüfe unter **Netzanschluss / §14a / EEBUS** die tatsächliche **Hausanschlusssicherung je Phase** und die vorgesehene Regelreserve. Übernimm keine Beispielgrenzen.
+2. Ordne unter **Messwerte** vorhandene Messungen für L1, L2 und L3 zu. Kontrolliere Einheit, Vorzeichen und Phasenzuordnung. Die Summenleistung ersetzt diese Prüfung nicht.
+3. Haus-/Unterzähler sind optional und unabhängig vom BHKW. Lasse sie zunächst leer, wenn ihre Messgrenze unklar ist. Notiere, ob sie etwa Wallbox oder Heizstab mitmessen, damit später keine Leistung doppelt abgezogen wird.
+4. Nur bei vorhandenem BHKW: **BHKW vorhanden** einschalten und seine gemessene Erzeugung zuordnen. Seine Wirkung steckt bereits im Netzanschlusszähler.
+
+**Das solltest du jetzt sehen:** Die ergänzten Werte passen zu den Quellen; nicht vorhandene Geräte werden nicht als eigene aktive Verbraucher eingeplant. Eine fehlende Prognose ist weiterhin ein eigener Hinweis und kein Beweis für einen fehlerhaften Netzanschluss.
+
+### Schritt 4: Ein einziges Gerät lesend hinzufügen
+
+Beginne beispielsweise mit einer Wallbox:
+
+1. Aktiviere nur bei dieser Wallbox **vorhanden / in Planung berücksichtigen**. **Regelfreigabe** und **Master-Freigabe** bleiben aus.
+2. Trage ihre Mess- und Statusquellen nach der [Wallbox-Anleitung](#admin-wallbox-0--miie-up) ein: insbesondere Ladeleistung, Phasenströme, Verbindungsstatus und Fahrzeug-SoC. Beachte: Die go-e-Ladeleistung wird dort in **kW**, Phasenströme werden in **A** zugeordnet.
+3. Prüfe Fahrzeugname, Kapazität, Ladegrenzen und tatsächliche Anschlussphase.
+4. Speichere und vergleiche die Geräteanzeige mit Wallbox und Fahrzeug.
+
+**Das solltest du jetzt sehen:** Genau dieses Gerät mit plausibler Leistung, Status und SoC. Es erhält durch diesen Schritt noch keine EMS-Stellfreigabe. Ein angezeigter Wunsch oder eine Simulation ist kein Nachweis eines real gesendeten Befehls. Bei einem anderen ersten Gerät verwendest du dessen eigenen Einrichtungsabschnitt und lässt ebenfalls die Ausgänge gesperrt.
+
+### Schritt 5: Erst jetzt Prognose und Preise ergänzen
+
+1. Unter **Historie und Prognose** die vorhandene Historien-/SQL-Instanz und unterstützte Wetter-/PV-Prognosebäume zuordnen. Beginne für die Haushaltslast mit **Median**. Eine neue Installation hat möglicherweise noch zu wenig Historie.
+2. Vergleiche Zeitstempel, Fläche und Einheit einer zukünftigen PV-Prognosestunde mit der Quelle.
+3. Unter **Preise & Tarife** deinen tatsächlichen Vertrag abbilden. Für den Einstieg genügt ein korrekt hinterlegter Festpreis. Dynamische Reihen erst hinzufügen, wenn Format, Zeitbezug und Preisbestandteile geprüft sind.
+4. Prüfe den Fahrplan und bei Preisen `Forecast.TotalPrice_48h_JSON`. Netzladen bleibt eine gesonderte Gerätefreigabe.
+
+**Das solltest du jetzt sehen:** Bei ausreichenden gültigen Quellen erscheint eine nachvollziehbare Vorschau. Fehlende Historie, unbekannte Preise oder Prognoselücken zunächst anhand der Hinweise beheben. Ein fehlender gültiger Fahrplan lässt sich nicht durch Einschalten der Master-Freigabe reparieren.
+
+### Schritt 6: Den ersten Ausgang kontrolliert freigeben
+
+Folge jetzt der [Ausgangsinbetriebnahme unter Allgemein](#admin-allgemein): konkurrierende Stellskripte dieses Ausgangs beenden, Geräte- und gegebenenfalls gemeinsame Freigaben gezielt setzen, eine niedrige Inbetriebnahmegrenze wählen und erst dann die Master-Freigabe aktivieren. Vorhandene Schutz- und Hilfsfunktionen entsprechend ihrer Aufgabe beibehalten.
+
+**Die Kontrolle ist erst vollständig, wenn du Auftrag, Gerätebestätigung, gemessene Wirkung und anschließenden Stopp geprüft hast.** Danach das nächste Gerät einzeln ergänzen. Die Wärmepumpenanbindung liefert derzeit Empfehlungen; sie ist keine externe SG-Ready-Stellfreigabe.
+
+
 ## Energiefluss-Dashboard
 
 1. Lade die HTML-Datei aus dem Paketordner `examples` im ioBroker-Admin unter **Dateien → 0_userdata.0** hoch. Ruf sie über deinen Webadapter unter `/0_userdata.0/ems-energiefluss.html` auf. Lokal geöffnete Dateien und die Option `?demo` zeigen Beispieldaten. [Dashboard-Datei](examples/ems-energiefluss.html)
