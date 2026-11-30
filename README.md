@@ -30,6 +30,8 @@ The published test channel is `iobroker.ems-optimizer@alpha`. In ioBroker Admin,
 2. Configure the devices present, their limits and feedback. Check the readings and plan in **EMS overview**.
 3. Commission one output at a time with a low limit and one controller per actuator. Verify the command, acknowledgement, measured power and stop. Each wallbox and configured battery head has a guided grid-phase test. After a conclusive measurement and confirmed return to normal output, the EMS automatically saves the detected phase, even if it differs from the configured one. An inconclusive test keeps the current assignment. [Output commissioning](README.de.md#admin-allgemein) · [Guided phase test](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/468)
 
+For a guided first installation, follow [Step by step: grid connection to the first device](README.de.md#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät). It lists the checkboxes to leave off, the expected readings after each step and checks before enabling an output.
+
 ## Integrations
 
 | Device | What you can configure and verify |
