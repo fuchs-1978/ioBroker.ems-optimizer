@@ -457,6 +457,70 @@ test('booked EQV keeps one phase when a different house phase has less than 6 A 
     assert.equal(h.trace.at(-1).physicalPhases, 1);
 });
 
+for (const parallel of [false, true]) test('an EQV reaching its quarter energy early keeps charging across 01:30, parallel=' + parallel, async () => {
+    const {h} = await bookedEqvStart(parallel);
+    await h.advance(45);
+    const start = date('2026-11-30T01:15'), boundary = start + 900000;
+    h.run("CFG.dp.wallboxSocEnergy[1] = 'eqv.kWh'");
+    const samples = seconds => {
+        const kWh = 4.18 * seconds / 3600;
+        return [['DP_WB1_SOC', Math.round(84 + kWh)], ['eqv.kWh', 42.68 + kWh]];
+    };
+    await h.replayAt(start, samples(0), {allocate: false, output: false});
+    const [quarter, following] = forecastTrip(h, undefined, undefined, 1);
+    assert.equal(quarter.priceChargeUntil, boundary);
+    assert.ok(following.bookedPurchase && following.timestamp === boundary);
+    assert.equal(h.physical().wbPowerW, 4140);
+    // The car reports whole percentages; the meter records 4.18 kW against
+    // a nominal 4.14 kW. Its reading at 01:29:56 crosses the slot milestone.
+    for (let seconds = 50; seconds < 890; seconds += 50)
+        await h.replayAt(start + seconds * 1000, samples(seconds));
+    await h.replayAt(boundary - 9000, samples(891));
+    await h.replayAt(boundary - 4000, samples(896));
+    assert.ok(JSON.parse(h.value('Vehicles.Wallbox1.DepartureMeter_JSON')).soc > quarter.bookedTariff.ceilingSoc);
+    assert.equal(h.run("priceChargingAuthorization('Wallbox1').allowed"), true);
+    h.config.gridTariffLowCt += 10;
+    assert.equal(h.run("priceChargingAuthorization('Wallbox1').allowed"), false);
+    h.config.gridTariffLowCt -= 10;
+    await h.advance(16);
+    assert.equal(h.physical().wbPowerW, 4140);
+    assert.ok(!h.writes.some(w => w.at >= boundary - 4000 && w.id === 'goe.allow' && w.val === 0));
+    // The next quarter still stops when the whole trip goal is reported.
+    await h.replayAt(h.now() + 1000, [['DP_WB1_SOC', 100]]);
+    await h.advance(12);
+    assert.equal(h.physical().allow, 0);
+});
+
+test('rolling EQV plans keep the running 7 A at 04:41 and 04:45 when the rest of the window still needs 7 A', async () => {
+    const {h} = await bookedEqvStart(true);
+    const start = date('2026-11-30T04:30');
+    await h.replayAt(start, [['DP_WB1_SOC', 97.59]], {allocate: false, output: false});
+    assert.equal(forecastTrip(h, undefined, undefined, 1)[0].currentA, 7);
+    await h.advance(45);
+    assert.equal(h.physical().wbPowerW, 4830);
+    for (const [clock, soc] of [['04:41:34', 98.56], ['04:44:56', 98.82], ['04:45:00', 98.84]]) {
+        await h.replayAt(date('2026-11-30T' + clock), [['DP_WB1_SOC', soc]], {allocate: false, output: false});
+        const plan = forecastTrip(h, undefined, undefined, 1);
+        assert.equal(plan[0].currentA, 7, clock);
+        assert.ok(plan.filter(p => p.bookedPurchase).every(p => p.priceChargeUntil <= date('2026-11-30T05:00')));
+        await h.advance(2);
+        assert.equal(h.physical().wbPowerW, 4830);
+    }
+    assert.ok(!h.writes.some(w => w.at >= start + 45000 && w.id === 'goe.cmd' && w.val < 7));
+    // A genuine reduction in remaining demand can finish on 6 A. The
+    // abbreviated last quarter expires even if no new car SoC has arrived.
+    await h.replayAt(date('2026-11-30T04:50'), [['DP_WB1_SOC', 99.55]], {allocate: false, output: false});
+    const last = forecastTrip(h, undefined, undefined, 1)[0];
+    assert.equal(last.currentA, 6);
+    assert.ok(last.priceChargeUntil < date('2026-11-30T05:00'));
+    await h.advance(15);
+    assert.equal(h.physical().wbPowerW, 4140);
+    await h.replayAt(last.priceChargeUntil);
+    assert.equal(h.run("priceChargingAuthorization('Wallbox1').allowed"), false);
+    await h.advance(12);
+    assert.equal(h.physical().allow, 0);
+});
+
 test('booked EQV checks the phase working limit including outstanding loads and requires fresh SMA data', async () => {
     const {h} = await bookedEqvStart(true, [0, 40 * 230, 0]);
     const fits = () => h.run('bookedThreePhaseStartFits(1, 6, 230, Date.now())');
@@ -564,7 +628,8 @@ test('a cheaper night leaves room for the following afternoon PV and ignores ene
     const bought = series.filter(p => p.bookedPurchase);
     const importKWh = bought.reduce((sum, p) => sum + p.plannedGridEnergyKWh, 0);
     assert.ok(solar > 1 && bought.length);
-    assert.ok(bought.every(p => p.timestamp < noon && p.bookedTariff.ceilingSoc <= 95 - solar + 0.01));
+    assert.ok(bought.every(p => p.timestamp < noon &&
+        (p.bookedTariff.gridCeilingSoc ?? p.bookedTariff.ceilingSoc) <= 95 - solar + 0.01));
     assert.ok(Math.abs(importKWh + solar - 21) < 0.01);
     assert.ok(series.every(p => p.timestamp < end || p.valueW === 0));
 

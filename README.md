@@ -96,6 +96,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.351 (2026-11-30)
+
+- Keep booked charging continuous across consecutive quarters with the same tariff. Rolling forecasts hold the confirmed current while later quarters still need it. [Release notes](docs/release-0.17.0-alpha.351.md)
+
 ### 0.17.0-alpha.350 (2026-11-29)
 
 - Authorized tariff charging starts as soon as the wallbox is ready. A booked departure uses the lowest feasible peak current and spreads the energy across the cheap window in whole-amp steps. The configured start delay still applies to solar surplus. [Release notes](docs/release-0.17.0-alpha.350.md)
