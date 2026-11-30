@@ -96,6 +96,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.353 (2026-11-30)
+
+- Avoid a transient additional EV ramp reservation on a repeated same-current ACK during mandatory PV-rise qualification. [Release notes](docs/release-0.17.0-alpha.353.md)
+
 ### 0.17.0-alpha.352 (2026-11-30)
 
 - Set up the grid meter and PV in one place and check all three readings in the EMS overview. [Release notes](docs/release-0.17.0-alpha.352.md)

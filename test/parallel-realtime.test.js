@@ -1325,6 +1325,39 @@ test('minimum PV rises require consecutive fresh meter readings after a held pai
     assert.equal(sample(198, 12), 6, 'a new pulse cannot reuse the earlier qualification');
 });
 
+test('a same-value ACK repoll during mandatory PV-rise qualification must not reclaim a fictitious ramp from storage', () => {
+    const h = engine({production: true, wb0LowSocStepsEnabled: false});
+    h.exclude(1); h.exclude(2);
+    h.put('DP_WB0_SOC', 42); h.put('DP_WB0_MIN_SOC', 50);
+    const base = 'ems.0.Devices.Wallbox0', now = Date.now(), sent = now - 120000, ack = sent + 1000;
+    h.run('wallboxHandoffSessionStartedAt=Date.now()-180000');
+    h.owned(0, 6, 1320);
+    for (const [key, value] of Object.entries({OutputLastWrite: sent, ResponseSentAt: sent,
+        ResponseAcknowledgedAt: ack, ResponseConfirmedAt: ack + 2000, ResponseCommand_A: 6,
+        ResponseState: 'confirmed', ResponsePending: false})) h.put(`${base}.${key}`, value);
+    const meter = {valid: true, held: false, sourceTs: [now, now], gridW: -500};
+    const coordination = {gridSample: meter, targetGridW: 0, heaterCapW: 0, consumptionBudgetW: 10000};
+    const diag = () => JSON.parse(h.states.get('ems.0.Control.Wallbox0.AllocationDiagnostics_JSON').val);
+    assert.equal(h.update(1380, Infinity, {valueW: 0}, coordination).amps[0], 6);
+    assert.equal(h.update(2835, Infinity, {valueW: 0}, coordination).amps[0], 6);
+    assert.equal(diag().reason, 'minimum-pv-rise-delay');
+    // Same 6-A echo arrives before the next physical power/current poll, just
+    // as in the 30 November 12:59:05 event. The hold cap must remain 6 A.
+    h.put('raw.amps0', 6, {ts: Date.now()});
+    h.put('DP_WB0_POWER', 1.32, {ts: now - 2});
+    h.put('DP_WB0_L1_A', 5.9, {ts: now - 2});
+    const t = h.update(2835, Infinity, {valueW: 0}, coordination);
+    assert.equal(t.amps[0], 6);
+    assert.equal(diag().maximumA, 6);
+    assert.equal(diag().rampClaimW ?? 0, 0, JSON.stringify(diag()));
+    assert.equal(h.run('slowTargets.wallboxPvReservedW'), 1380);
+    // A new physical poll allows the normal qualification to resume.
+    h.put('DP_WB0_POWER', 1.32); h.put('DP_WB0_L1_A', 5.9);
+    assert.equal(h.update(2835, Infinity, {valueW: 0}, coordination).amps[0], 6);
+    assert.equal(diag().reason, 'minimum-pv-rise-delay');
+    assert.equal(diag().rampClaimW ?? 0, 0);
+});
+
 // Live EQV signature: 1 A down/up at a nominal PV ceiling while below minimum SoC.
 test('mandatory charging holds a confirmed PV-funded current across the nominal ceiling', () => {
     for (const wb of [0, 1, 2]) {
