@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.355",
+    "version": "0.17.0-alpha.356",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.356": {
+        "en": "After a one-amp reduction during PV charging, the wallbox waits for sustained surplus before returning to the higher current.",
+        "de": "Nach einem Schritt um ein Ampere nach unten wartet die Wallbox beim PV-Laden auf anhaltenden Überschuss, bevor sie wieder hochregelt.",
+        "es": "Al cargar con excedente solar, tras reducir la corriente un amperio, el cargador espera a que el excedente se mantenga antes de volver a subirla.",
+        "fr": "Après une baisse d’un ampère pendant la recharge solaire, la borne attend un excédent durable avant de remonter le courant.",
+        "it": "Dopo una riduzione di un ampere durante la ricarica solare, la wallbox attende un surplus stabile prima di aumentare nuovamente la corrente.",
+        "nl": "Na een verlaging met één ampère tijdens het laden op zonnestroom wacht de laadpaal op een aanhoudend overschot voordat de stroom weer omhooggaat.",
+        "pl": "Po zmniejszeniu prądu o jeden amper podczas ładowania z fotowoltaiki ładowarka czeka na utrzymującą się nadwyżkę, zanim ponownie zwiększy prąd.",
+        "pt": "Após reduzir a corrente em um ampere durante a recarga solar, o carregador espera que o excedente se mantenha antes de voltar a aumentar a corrente.",
+        "ru": "После снижения тока на один ампер при зарядке от солнечных панелей станция ждёт устойчивого избытка мощности, прежде чем вернуть прежний ток.",
+        "uk": "Після зниження струму на один ампер під час заряджання від сонячних панелей станція чекає на стійкий надлишок потужності, перш ніж повернути попередній струм.",
+        "zh-cn": "光伏充电时，充电电流下调一安培后，充电桩会等待剩余功率持续充足，再恢复到原来的电流。"
+      },
       "0.17.0-alpha.355": {
         "en": "A delayed vehicle SoC report can no longer interrupt an estimate based on continuously metered charging energy.",
         "de": "Bei einer verspäteten Fahrzeugmeldung rechnet das EMS den Ladezustand mit der lückenlos gemessenen Ladeenergie weiter.",
@@ -81,19 +94,6 @@
         "ru": "Зарядка по разрешённому тарифу начинается, как только станция готова. К запланированному отъезду система распределяет нужную энергию по дешёвому интервалу, меняя ток с шагом в один ампер.",
         "uk": "Заряджання за дозволеним тарифом починається, щойно станція готова. До запланованого від’їзду система розподіляє потрібну енергію в дешевому інтервалі, змінюючи струм із кроком в один ампер.",
         "zh-cn": "按电价计划授权的充电会在充电桩就绪后立即开始。对于预约出发，能源管理系统以一安培为步长调整电流，在低价时段内尽量均匀地充入所需电量。"
-      },
-      "0.17.0-alpha.349": {
-        "en": "At the start of a booked departure tariff window, the wallbox requests the planned three phases when each house phase has room for the minimum current.",
-        "de": "Beim Start einer gebuchten Abfahrtsladung im Tarifzeitfenster fordert die Wallbox die geplanten drei Phasen an, wenn auf jeder Hausphase der Mindeststrom frei ist.",
-        "es": "Al iniciar una carga programada para la salida en una franja tarifaria, el cargador solicita las tres fases previstas si cada fase de la vivienda dispone de la corriente mínima.",
-        "fr": "Au début d’une recharge programmée pour un départ sur une plage tarifaire, la borne demande les trois phases prévues si chaque phase du logement dispose du courant minimal.",
-        "it": "All’avvio di una ricarica programmata per la partenza in una fascia tariffaria, la wallbox richiede le tre fasi previste se su ogni fase di casa è disponibile la corrente minima.",
-        "nl": "Bij de start van een voor vertrek geplande laadbeurt in een tariefvenster vraagt de laadpaal de drie geplande fasen aan als op elke huisfase de minimale laadstroom beschikbaar is.",
-        "pl": "Na początku okna taryfowego ładowania zaplanowanego przed wyjazdem ładowarka żąda trzech zaplanowanych faz, jeśli na każdej fazie przyłącza dostępny jest minimalny prąd.",
-        "pt": "Ao iniciar um carregamento programado para a partida numa janela tarifária, o posto solicita as três fases previstas se cada fase da instalação dispuser da corrente mínima.",
-        "ru": "При начале запланированной к отъезду зарядки в тарифном окне станция запрашивает три фазы по плану, если на каждой фазе ввода доступен минимальный ток.",
-        "uk": "На початку запланованого до від’їзду заряджання в тарифному вікні станція запитує три фази за планом, якщо на кожній фазі вводу доступний мінімальний струм.",
-        "zh-cn": "按出发计划在指定电价时段开始充电时，如果住宅进线的每一相都能提供最低充电电流，充电桩将请求使用计划中的三相充电。"
       }
     },
     "titleLang": {
