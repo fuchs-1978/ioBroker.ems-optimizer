@@ -98,6 +98,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.356 (2026-12-01)
+
+- After a one-amp PV charging reduction, require three grid readings over at least ten seconds before returning to the higher current. [Release notes](docs/release-0.17.0-alpha.356.md)
+
 ### 0.17.0-alpha.355 (2026-12-01)
 
 - Keep estimating vehicle SoC from continuously metered charging energy when a delayed vehicle report predates the retained counter samples. [Release notes](docs/release-0.17.0-alpha.355.md)
