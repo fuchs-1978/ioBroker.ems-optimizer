@@ -20,6 +20,70 @@ function harness(extra = {}) {
     }, input: () => input};
 }
 
+test('a late Mii report cannot freeze a continuously metered charge out of reach of the counter history', () => {
+    const minute = 60000, step = 5000;
+    const h = harness({reported: state(55), capacityKWh: 32.3});
+    const arrival = T + 85 * minute;
+    const lateReport = state(60, arrival - 75 * minute);
+    const firstGain = (60.5 - 55) * 32.3 / 90;
+    let before = h.run();
+    for (let at = T + step; at <= arrival; at += step) {
+        before = h.run({now: at, counter: state(10 + firstGain * (at - T) / (arrival - T), at)});
+    }
+    assert.ok(Math.abs(before.value - 60.5) < 1e-9);
+    assert.ok(before.ledger.samples[0][0] > lateReport.ts + minute);
+
+    const saved = h.input();
+    const deferred = h.run({reported: lateReport});
+    assert.equal(deferred.value, before.value);
+    assert.equal(deferred.reported, 60);
+    assert.equal(deferred.reason, 'energy-estimate-pending-report');
+    assert.deepEqual(deferred.observation, {value: 55, timestamp: T});
+    assert.deepEqual(deferred.ledger.latestReport, {value: 60, ts: lateReport.ts});
+    assert.equal(estimateSoc(h.input()).value, deferred.value, 'restart or replay adds no energy');
+
+    // Alpha 354 could already have displayed the late report while retaining its continuous meter basis.
+    const old = JSON.parse(saved.ledgerText);
+    old.latestReport = {value: 60, ts: lateReport.ts};
+    old.latestSoc = {source: 'reported', at: lateReport.ts, observedValue: 60,
+        value: 60, valueAt: lateReport.ts, estimated: false};
+    const upgraded = estimateSoc({...saved, reported: lateReport, ledgerText: JSON.stringify(old)});
+    assert.equal(upgraded.value, before.value);
+    assert.deepEqual(upgraded.observation, deferred.observation);
+
+    let charged;
+    for (let at = arrival + step; at <= arrival + 60 * minute; at += step) {
+        charged = h.run({now: at, counter: state(10 + firstGain + 1.57 * (at - arrival) / (60 * minute), at)});
+    }
+    assert.ok(Math.abs(charged.value - (60.5 + 1.57 * 90 / 32.3)) < 1e-9);
+    assert.equal(charged.ledger.basis.reportTs, T);
+    assert.equal(charged.ledger.lastEstimate.reportTs, T);
+    const corrected = h.run({reported: state(64, h.input().now)});
+    assert.equal(corrected.value, 64, 'a newer aligned measurement can correct the estimate downwards');
+    assert.equal(corrected.observation.timestamp, h.input().now);
+
+    const afterGap = estimateSoc({...saved, now: arrival + 2 * minute, reported: lateReport,
+        counter: state(10 + firstGain + 0.1, arrival + 2 * minute)});
+    assert.equal(afterGap.estimated, false);
+    assert.equal(afterGap.value, 60);
+    assert.equal(afterGap.ledger.basis.continuous, false);
+});
+
+test('a late measurement that supersedes a manual correction cannot revive the older automatic anchor', () => {
+    const h = harness();
+    h.run();
+    h.correct(75);
+    for (let seconds = 1; seconds <= 400; seconds++) {
+        const at = T + seconds * 1000;
+        h.run({now: at, counter: state(10 + seconds / 3600, at)});
+    }
+    const measured = h.run({reported: state(60, T + 10000)});
+    assert.equal(measured.manualCleared, true);
+    assert.equal(measured.value, 60);
+    assert.equal(measured.ledger.basis, null);
+    assert.equal(estimateSoc(h.input()).value, 60);
+});
+
 test('native ts protects a manual observation and measured charge from a 40-hour-old import', () => {
     const old = T - 40 * 3600000;
     const h = harness({reported: state(91, old)});

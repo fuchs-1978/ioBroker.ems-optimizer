@@ -98,6 +98,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.355 (2026-12-01)
+
+- Keep estimating vehicle SoC from continuously metered charging energy when a delayed vehicle report predates the retained counter samples. [Release notes](docs/release-0.17.0-alpha.355.md)
+
 ### 0.17.0-alpha.354 (2026-11-30)
 
 - Use local generation for scheduled EV grid charging first. Storage can absorb the surplus measured after the car draws power. [Release notes](docs/release-0.17.0-alpha.354.md)

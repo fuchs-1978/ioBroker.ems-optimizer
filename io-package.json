@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.354",
+    "version": "0.17.0-alpha.355",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.355": {
+        "en": "A delayed vehicle SoC report can no longer interrupt an estimate based on continuously metered charging energy.",
+        "de": "Bei einer verspäteten Fahrzeugmeldung rechnet das EMS den Ladezustand mit der lückenlos gemessenen Ladeenergie weiter.",
+        "es": "Si el vehículo comunica tarde su nivel de carga, el EMS continúa calculándolo con la energía de carga medida sin interrupciones.",
+        "fr": "Lorsque le véhicule transmet son niveau de charge en retard, l’EMS poursuit son estimation avec l’énergie de recharge mesurée en continu.",
+        "it": "Se il veicolo comunica in ritardo il livello di carica, l’EMS continua a stimarlo con l’energia di ricarica misurata senza interruzioni.",
+        "nl": "Bij een vertraagde melding van de laadstatus blijft het EMS rekenen met de onafgebroken gemeten laadenergie.",
+        "pl": "Gdy pojazd zgłosi stan naładowania z opóźnieniem, EMS kontynuuje obliczenia na podstawie energii ładowania mierzonej bez przerw.",
+        "pt": "Quando o veículo comunica o estado de carga com atraso, o EMS continua a estimá-lo com a energia de carregamento medida continuamente.",
+        "ru": "Если данные о заряде автомобиля поступают с задержкой, EMS продолжает расчёт по непрерывным измерениям энергии зарядки.",
+        "uk": "Якщо дані про заряд автомобіля надходять із запізненням, EMS продовжує розрахунок за безперервними вимірюваннями енергії заряджання.",
+        "zh-cn": "当车辆延迟上报电量时，EMS 会根据连续测得的充电电量继续估算荷电状态。"
+      },
       "0.17.0-alpha.354": {
         "en": "During scheduled EV grid charging, local generation supplies the car first. The home battery can charge from the surplus measured at the grid connection.",
         "de": "Bei geplanter Fahrzeug-Netzladung versorgt die eigene Erzeugung zuerst das Auto. Der Hausspeicher kann den am Netzanschluss gemessenen Restüberschuss laden.",
@@ -81,19 +94,6 @@
         "ru": "При начале запланированной к отъезду зарядки в тарифном окне станция запрашивает три фазы по плану, если на каждой фазе ввода доступен минимальный ток.",
         "uk": "На початку запланованого до від’їзду заряджання в тарифному вікні станція запитує три фази за планом, якщо на кожній фазі вводу доступний мінімальний струм.",
         "zh-cn": "按出发计划在指定电价时段开始充电时，如果住宅进线的每一相都能提供最低充电电流，充电桩将请求使用计划中的三相充电。"
-      },
-      "0.17.0-alpha.348": {
-        "en": "The 06:00 minimum uses the remaining charge and time to set the current. An EV already charging towards its reserve stays at low current while it can still reach the goal.",
-        "de": "Für den Mindest-SoC um 06:00 Uhr zählt die verbleibende Ladezeit. Ein Fahrzeug, das bereits bis zur Reserve lädt, behält den niedrigen Strom bei, solange es das Ziel rechtzeitig erreicht.",
-        "es": "Para llegar al mínimo de las 06:00 se tienen en cuenta la energía y el tiempo restantes. Si el vehículo ya está cargando hasta la reserva, mantiene una corriente baja mientras pueda alcanzar el objetivo a tiempo.",
-        "fr": "La recharge minimale de 06:00 tient compte de l’énergie et du temps restants. Un véhicule en charge pour atteindre sa réserve conserve un courant faible tant que le délai le permet.",
-        "it": "Per il minimo delle 06:00 si considerano l’energia e il tempo residui. Un veicolo già in carica verso la riserva mantiene una corrente bassa finché può raggiungere l’obiettivo in tempo.",
-        "nl": "Voor het laadminimum om 06:00 tellen de resterende energie en tijd. Een auto die al tot de reserve laadt, houdt de laadstroom laag zolang hij het doel op tijd kan halen.",
-        "pl": "Prąd ładowania do minimum na godz. 06:00 zależy od brakującej energii i pozostałego czasu. Samochód uzupełniający rezerwę zachowuje niski prąd, jeśli wystarczy on do osiągnięcia celu na czas.",
-        "pt": "A corrente para atingir o mínimo às 06:00 depende da energia e do tempo restantes. Um veículo que já está a carregar até à reserva mantém uma corrente baixa enquanto puder alcançar o objetivo a tempo.",
-        "ru": "Ток для достижения минимума к 06:00 рассчитывается по оставшимся энергии и времени. Автомобиль, уже заряжающийся до резерва, сохраняет малый ток, пока его хватает для достижения цели.",
-        "uk": "Струм для досягнення мінімуму до 06:00 залежить від решти енергії та часу. Автомобіль, який уже поповнює резерв, зберігає малий струм, доки його вистачає для вчасного досягнення цілі.",
-        "zh-cn": "系统根据剩余电量需求和时间计算达到 06:00 最低电量所需的电流。正在补充储备电量的车辆会保持低电流，只要能按时达到目标。"
       }
     },
     "titleLang": {
