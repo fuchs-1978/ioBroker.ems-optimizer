@@ -333,8 +333,14 @@ test('same-process bounded retry restores an entire retained checkpoint chain be
     for (const entry of entries.slice(0, 2)) await journal.confirmStored(entry.id, {kind: 'independent-history-match',
         recordSession: entry.recordSession, recordSequence: entry.recordSequence, sha256: entry.sha256});
     assert.deepEqual((await journal.readBatch()).map(entry => entry.id), [entries[2].id]);
+    journal.markPublished(entries[0].id);
+    journal.markPublished(entries[2].id);
+    assert.equal(journal.health().publishedRecords, 2);
     const prepared = await journal.prepareReplay(entries[2].id);
     assert.deepEqual(prepared.ids, entries.map(entry => entry.id));
+    assert.equal(journal.health().publishedRecords, 0);
+    await journal.prepareReplay(entries[2].id);
+    assert.equal(journal.health().publishedRecords, 0);
     assert.equal(journal.health().confirmedRetainedRecords, 0);
     const replay = await journal.readBatch();
     assert.deepEqual(replay.map(entry => entry.payload), originals);

@@ -157,6 +157,23 @@ test('shadow uses identical production modules and decisions while master remain
     assert.match(h.value('Snapshot_JSON'), /virtueller Befehlsbestaetigung/);
 });
 
+test('shadow string states keep private wrappers and nested metadata on snapshot and read', async () => {
+    const h = await fixture();
+    const id = 'foreign.chart';
+    const original = {val: '[{"ts":123,"val":10}]', ack: true, extra: {source: ['a']}};
+    h.states.set(id, original);
+    await h.tick();
+    const captured = h.shadow.states.get(id);
+    original.val = 'updated';
+    original.extra.source.push('b');
+    const read = h.shadow.context.getState(id);
+    read.val = 'changed';
+    read.extra.source.push('c');
+    assert.equal(captured.val, '[{"ts":123,"val":10}]');
+    assert.deepEqual(captured.extra.source, ['a']);
+    assert.deepEqual(original.extra.source, ['a', 'b']);
+});
+
 test('storage plus both heaters use real coordination and cooling blocks heating only', async () => {
     const h = await fixture({battery: true, heating: true, wallbox: false, surplusW: 9000});
     await h.tick();
@@ -342,6 +359,7 @@ test('master enabled, stale source/plan data and disable invalidate and clear pr
         assert.equal(h.value('Targets.MyPV_DHW_W'), 0);
         assert.equal(h.value('Targets.Wallbox0_A'), 0);
         assert.equal(h.value('Actuals.Grid_W'), null);
+        assert.equal(h.shadow.states.size, 0);
     }
 });
 

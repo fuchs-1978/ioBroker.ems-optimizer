@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.357",
+    "version": "0.17.0-alpha.358",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.358": {
+        "en": "Reduce memory use in forecast inputs, history profiles, the recorder journal and the shadow controller.",
+        "de": "Prognoseeingänge, Historienprofile, Aufzeichnungsjournal und Schattenregler benötigen weniger Arbeitsspeicher.",
+        "es": "Se reduce el uso de memoria de las entradas de previsión, los perfiles históricos, el diario de registro y el controlador en modo sombra.",
+        "fr": "Les entrées de prévision, les profils historiques, le journal et le régulateur en mode simulation utilisent moins de mémoire.",
+        "it": "Gli ingressi di previsione, i profili storici, il registro e il regolatore in modalità simulazione usano meno memoria.",
+        "nl": "Prognosegegevens, historische profielen, het opnamelogboek en de schaduwregelaar gebruiken minder geheugen.",
+        "pl": "Dane wejściowe prognoz, profile historyczne, dziennik rejestracji i regulator w trybie symulacji zużywają mniej pamięci.",
+        "pt": "As entradas de previsão, os perfis históricos, o diário de registo e o controlador em modo de simulação usam menos memória.",
+        "ru": "Снижено потребление памяти при обработке прогнозов и исторических профилей, ведении журнала и работе теневого регулятора.",
+        "uk": "Зменшено споживання пам’яті під час обробки прогнозів та історичних профілів, ведення журналу і роботи тіньового регулятора.",
+        "zh-cn": "减少了预测输入、历史曲线、记录日志和影子控制器的内存占用。"
+      },
       "0.17.0-alpha.357": {
         "en": "Morning charging uses the full vehicle SoC. Running appliances use their remaining time and measured power in the forecast.",
         "de": "Die Morgenladung nutzt den ungerundeten Fahrzeug-SoC. Laufende Haushaltsgeräte gehen mit Restzeit und gemessener Leistung in die Prognose ein.",
@@ -81,19 +94,6 @@
         "ru": "Из обзора EMS можно открыть настройку измерений. Один раз укажите потребление из сети, отдачу и суммарную солнечную мощность и проверьте текущие показания в обзоре.",
         "uk": "З огляду EMS можна перейти до налаштування вимірювань. Один раз виберіть споживання з мережі, віддачу та сумарну сонячну потужність і перевірте поточні показники в огляді.",
         "zh-cn": "从 EMS 概览可直接打开测量设置。只需配置一次取电功率、送电功率和光伏总功率，即可在概览中查看实时读数。"
-      },
-      "0.17.0-alpha.351": {
-        "en": "Booked EV charging continues across adjacent quarters at the same price. A running car keeps its current while the rest of the tariff window still needs it.",
-        "de": "Eine gebuchte Ladung läuft über aufeinanderfolgende Viertelstunden zum gleichen Preis weiter. Das Fahrzeug hält den Ladestrom, solange es ihn im verbleibenden Tariffenster noch braucht.",
-        "es": "Una carga programada continúa entre cuartos de hora consecutivos al mismo precio. El vehículo mantiene la corriente mientras la necesite durante el resto de la franja tarifaria.",
-        "fr": "Une recharge programmée se poursuit entre deux quarts d’heure consécutifs au même tarif. Le véhicule maintient son courant tant que celui-ci reste nécessaire pour le reste de la plage tarifaire.",
-        "it": "La ricarica programmata prosegue tra quarti d’ora consecutivi con la stessa tariffa. Il veicolo mantiene la corrente finché serve per il resto della fascia tariffaria.",
-        "nl": "Een geplande laadbeurt loopt door bij de overgang tussen kwartieren met dezelfde prijs. De auto houdt de laadstroom aan zolang die voor de rest van het tariefvenster nodig is.",
-        "pl": "Zaplanowane ładowanie trwa bez przerw między kolejnymi kwadransami w tej samej cenie. Pojazd utrzymuje prąd, dopóki jest on potrzebny w pozostałej części okna taryfowego.",
-        "pt": "Uma carga programada continua entre quartos de hora consecutivos com o mesmo preço. O veículo mantém a corrente enquanto ela for necessária no restante período tarifário.",
-        "ru": "Плановая зарядка продолжается на стыке соседних четвертей часа с одинаковым тарифом. Автомобиль сохраняет ток, пока он нужен для зарядки за оставшееся время.",
-        "uk": "Заплановане заряджання триває на межі сусідніх чвертей години з однаковим тарифом. Автомобіль зберігає струм, доки він потрібен для заряджання протягом решти тарифного періоду.",
-        "zh-cn": "预约充电可在价格相同的相邻 15 分钟时段之间持续进行。只要剩余低价时段仍需要当前电流，车辆就会保持这个电流。"
       }
     },
     "titleLang": {

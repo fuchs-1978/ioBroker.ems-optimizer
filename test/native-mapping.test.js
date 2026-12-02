@@ -1,7 +1,14 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {buildNativeMapping, houseConnectionSettings} = require('../lib/native-mapping');
+const {buildNativeMapping, mappedInputPatterns, houseConnectionSettings} = require('../lib/native-mapping');
+
+test('alias forecast trees subscribe once per branch and scalar aliases use their exact ID', () => {
+    const mapping = {DP_PV_FORECAST_BASE: 'alias.0.pv', DP_WEATHER_HOURLY_BASE: 'alias.0.weather.hourly',
+        DP_WEATHER_QUARTER_HOUR_BASE: 'alias.0.weather.15min', DP_PV_POWER: 'alias.0.meter'};
+    assert.deepEqual(mappedInputPatterns(mapping), ['alias.0.pv.*', 'alias.0.weather.hourly.*',
+        'alias.0.weather.15min.*', 'alias.0.meter']);
+});
 
 test('the weather quarter-hour branch follows the selected hourly location', () => {
     const legacy = 'open-meteo-weather.0.first.weather.forecast.hourly.next_hours';

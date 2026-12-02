@@ -85,6 +85,36 @@ function readBuiltForecast(h) {
     return {pv: series('PV'), weather: series('Weather'), heat: series('HeatDemandIndex')};
 }
 
+test('preloaded forecast fields reproduce the full 48-hour output including the Carport fallback', () => {
+    const {mappedInputPatterns} = require('../lib/native-mapping');
+    for (const pvBase of [meteoPv, 'custom.pv']) {
+        const h = weatherFixture(pvBase);
+        addQuarterForecast(h);
+        h.run("CFG.pvAreas=[{name:'Roof'}]");
+        h.put('wx.hour19.temperature_2m', null);
+        h.put(`${pvBase}.Carport.hourly-forecast.hour19.temperature_2m`, 17);
+        h.put('wx.hour19.cloud_cover', 77);
+        h.put('wx.15min.3.cloud_cover', 25);
+        h.put(`${pvBase}.Roof.daily-forecast.day0.unused`, 12);
+        const before = readBuiltForecast(h);
+        const mapping = {DP_PV_FORECAST_BASE: pvBase, PV_AREA1_NAME: 'Roof', PV_AREA1_KWP: '10',
+            DP_WEATHER_HOURLY_BASE: 'wx', DP_WEATHER_QUARTER_HOUR_BASE: 'wx.15min',
+            DP_SQL_INSTANCE: 'sql.0', DP_GRID_IMPORT: 'meter.import'};
+        const selected = mappedInputPatterns(mapping);
+        const match = id => selected.some(pattern => {
+            const parts = pattern.split('*').map(part => part.replaceAll('.', '\\.'));
+            return new RegExp(`^${parts.join('.*')}$`).test(id);
+        });
+        assert.ok(match('meter.import'));
+        for (const id of ['meter.import.child', 'sql.0.info.connection', 'Roof', '10',
+            `${pvBase}.Roof.daily-forecast.day0.unused`, `${pvBase}.Spare.hourly-forecast.hour1.unix_time_stamp`])
+            assert.equal(match(id), false, id);
+        for (const id of h.states.keys())
+            if (!id.startsWith('ems.0.') && !match(id)) h.states.delete(id);
+        assert.deepEqual(readBuiltForecast(h), before);
+    }
+});
+
 test('the next four hours use exact weather and preceding-interval PV on the plan quarter-hour grid', () => {
     const h = weatherFixture(meteoPv); addQuarterForecast(h);
     const {pv, weather, heat} = readBuiltForecast(h);

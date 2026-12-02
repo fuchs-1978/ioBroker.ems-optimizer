@@ -4,15 +4,23 @@
 
 **Entwicklungs-Alpha für Testinstallationen.** Zum Einstieg kannst du bei ausgeschalteten Stellfreigaben die Messwerte und den Fahrplan deiner Anlage prüfen.
 
-EMS Optimizer hilft, den eigenen Strom für Hausbatterie, E-Autos und elektrische Heizstäbe zu nutzen. Mit angeschlossenen Preis- und Prognosequellen kann er bestimmte Verbräuche in günstige Zeitfenster verschieben. Du entscheidest je Gerät, ob es in der Planung auftaucht und ob das EMS es steuern darf.
+EMS Optimizer verteilt PV- und optionalen BHKW-Strom auf Hausbatterie, bis zu drei Wallboxen und die Heizstäbe für Warmwasser und Heizpuffer. Der Fahrplan berücksichtigt auch Haushaltsprogramme und Strompreise. Für Wärmepumpen stellt der Adapter Messwerte und SG-Ready-Empfehlungen bereit. Du legst je Gerät fest, ob es eingeplant wird und welche Ausgänge das EMS bedienen darf.
 
 Der **Fahrplan** rechnet für die nächsten 48 Stunden in Viertelstunden. Die **Echtzeitregelung** prüft laufend, was an der Anlage gerade möglich ist. Zieht eine Wolke vor die PV-Anlage, begrenzen die aktuellen Messwerte die Leistung auch bei einem sonnigen Fahrplan. Die beiden Ebenen findest du in der EMS-Übersicht.
 
+[Erste Inbetriebnahme](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Alle 19 Admin-Reiter](#die-admin-reiter-in-bildschirmreihenfolge) · [Warum wartet mein Auto?](#start-stopp-übergabe-und-phasenwechsel) · [Geräteprogramme und Fernstart](#programmplanung-für-haushaltsgeräte) · [Fehlersuche](#typische-einrichtung-und-fehlersuche)
+
 ## Installation und Aktualisierung
 
-Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23. Der veröffentlichte Testkanal heißt `iobroker.ems-optimizer@alpha`. Die dort verfügbare Version steht auf npm, die Änderungen auf `main` im Changelog. [Veröffentlichte npm-Versionen](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changelog](README.md#changelog)
+Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-1. Öffne im ioBroker-Admin unter **Adapter** im Expertenmodus den Installationsdialog und wähle **Benutzerdefiniert**. Trage `iobroker.ems-optimizer@alpha` ein. Für eine bestimmte Fassung verwende die vollständige Version, zum Beispiel `iobroker.ems-optimizer@0.17.0-alpha.344`. Lege bei der Erstinstallation eine Instanz an, falls der Dialog das nicht bereits erledigt hat.
+| Gewünschter Stand | Wo du die Version findest |
+| --- | --- |
+| Veröffentlichte Testversion | Der npm-Kanal `alpha` zeigt auf das zuletzt für diesen Kanal veröffentlichte Paket. [Veröffentlichte Versionen](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) |
+| Entwicklung auf GitHub | Die Paketversion auf `main` kann dem npm-Kanal voraus sein. Die Versionshinweise beschreiben die Änderungen dieses Stands. [Paketversion](package.json) · [Changelog](README.md#changelog) |
+| Auf deiner Anlage aktiv | Unter **Objekte → ems-optimizer.0 → System → Version** steht die Version des zuletzt gestarteten Adapters. Prüfe dazu den aktuellen Instanzstatus und das Startprotokoll. |
+
+1. Öffne im ioBroker-Admin unter **Adapter** im Expertenmodus den Installationsdialog und wähle **Benutzerdefiniert**. Trage `iobroker.ems-optimizer@alpha` ein. Für eine bestimmte Fassung ersetze `alpha` durch die exakte Versionsnummer aus der Liste der veröffentlichten Pakete. Lege bei der Erstinstallation eine Instanz an, falls der Dialog das nicht bereits erledigt hat.
 2. Öffne **Instanzen → ems-optimizer.0 → Einstellungen**. Bei einer weiteren Instanz lautet die Nummer entsprechend anders.
 3. Öffne **EMS-Übersicht → Anlage einrichten**. Wähle unter **Messwerte** zuerst Netzbezug und Einspeisung am Hausanschluss und anschließend die gemessene Gesamtleistung deiner PV-Anlage. Alle drei Werte sind Leistungen in W. Bei einer PV-Anlage ohne BHKW bleibt **BHKW vorhanden** ausgeschaltet. Lass die Master-Freigabe beim Einrichten aus.
 4. Prüfe unter **Netzanschluss / §14a / EEBUS** die Hausanschlussgrenzen und lege in den Gerätereitern fest, welche Geräte vorhanden sind. Ergänze **Historie und Prognose** sowie **Preise & Tarife**, wenn du einen Fahrplan nutzen willst. Richte anschließend einen realen Ausgang ein, etwa eine Wallbox mit einer bewusst niedrigen Inbetriebnahmegrenze.
@@ -247,7 +255,7 @@ Wähle bei **Quelle der SoC-Grenzen**, ob die Werte im Admin stehen oder aus zug
 
 Bei eingetragener Abfahrt kann das EMS einen Teil der Ladung für die erwartete PV-Erzeugung freihalten. Entfällt ein PV-Fenster nach Erreichen des Zwischen-SoC, zeigt der Fahrzeugstatus den abgesicherten Beginn der Nachladung an. [Rechenbeispiel](docs/release-0.17.0-alpha.315.md)
 
-Bei verzögerten Fahrzeugmeldungen kann **SoC aus gemessener Ladeenergie schätzen** den Ladestand zwischen zwei Fahrzeugmessungen fortschreiben. Dafür braucht das EMS einen echten Fahrzeug-SoC, die nutzbare Akkukapazität und einen zugeordneten AC-Ladeenergiezähler in kWh. Unter `Vehicles.WallboxN` zeigt `ReportedSoC_pct` den eingegangenen Fahrzeugwert, `EstimatedSoC_pct` die Schätzung und `SoC_pct` den wirksamen Ladestand.
+Bei verzögerten Fahrzeugmeldungen kann **SoC aus gemessener Ladeenergie schätzen** den Ladestand zwischen zwei Fahrzeugmessungen fortschreiben. Dafür braucht das EMS einen echten Fahrzeug-SoC, die nutzbare Akkukapazität und einen zugeordneten AC-Ladeenergiezähler in kWh. Unter `Vehicles.WallboxN` zeigt `ReportedSoC_pct` den eingegangenen Fahrzeugwert, `EstimatedSoC_pct` die Schätzung und `SoC_pct` den wirksamen Ladestand. Beginnt die gespeicherte Zählerhistorie erst nach dem Messzeitpunkt einer verspäteten Fahrzeugmeldung, kann das EMS während derselben lückenlos gemessenen Ladung die Schätzung fortschreiben. In `SocEstimateStatus` steht dann `energy-estimate-pending-report`. Eine zeitlich zuordenbare neuere Fahrzeugmessung kann die Schätzung auch nach unten korrigieren. [Beispiel mit verspätetem SoC](docs/release-0.17.0-alpha.355.md)
 
 Für Fahrzeugmeldung und manuelle Korrektur zählt der **Messzeitpunkt**. Ohne separates Messzeitobjekt verwendet das EMS das native `ts` der SoC-Quelle. Der Treiber muss dort die Fahrzeugmesszeit liefern. Bei gleicher Zeit hat die manuelle Korrektur Vorrang. Ein neuerer Fahrzeugwert kann sie auch mit niedrigerem SoC ablösen. Abstecken beendet die Fortschreibung aus der bisherigen Ladeenergie. Der letzte maßgebliche SoC bleibt über Abstecken und Neustart hinweg vor älteren Meldungen geschützt. [Zeitstempel, Zähler und manuelle Korrektur](docs/admin-reference.de.md#optionale-soc-schätzung-aus-ladeenergie-alle-drei-fahrzeuge)
 
@@ -266,6 +274,8 @@ Unter **Wallboxen allgemein → Zeitpunkt für den geplanten Mindest-SoC** ist *
 
 Kommt ein Fahrzeug mit 25 % zurück, fordert es bei 30 % Reserve sofort die ersten fünf Prozentpunkte an. Bei 50 % Minimum lassen sich die weiteren 20 Prozentpunkte bis 06:00 Uhr einplanen, auch bei ausgeschalteter optionaler Preisladung. Stehen Reserve und Minimum beide auf 50 %, fordert das Fahrzeug den gesamten Bedarf bis 50 % sofort an. Bleibt es über 06:00 Uhr angeschlossen, holt es einen offenen Mindestbedarf nach. [Beispiele und Einstellungen](docs/release-0.17.0-alpha.344.md)
 
+Während einer laufenden Morgenladung rechnet das EMS mit dem ungerundeten wirksamen SoC. Im günstigen Tarifblock senkt es den Ladestrom bei langsam sinkendem Bedarf erst, wenn die kleinere ganze Ampere-Stufe mindestens eine Minute Reserve bis zum Ende des Ladefensters lässt. Zusätzlicher Bedarf und wirksame Anschlussgrenzen können den Strom im selben Zyklus ändern. [Morgenladung im Niedertarif](docs/release-0.17.0-alpha.357.md)
+
 ### Alternative mit eingestellter Abfahrtszeit
 
 Die folgenden Einstellungen gelten bei **Zeitpunkt für den geplanten Mindest-SoC → Eingestellte Abfahrtszeit**.
@@ -281,6 +291,14 @@ Ab Alpha 331 beendet der erreichte Mindest-SoC die reguläre Abfahrtsladung. Bei
 Mit **Mindest-SoC des Fahrzeugs einplanen** kannst du die Ladung oberhalb der Mobilitätsreserve bis zur Abfahrt verschieben. Dafür braucht das EMS eine aktive Abfahrtsfreigabe, eine Uhrzeit in `Vehicles.WallboxN.DepartureTime` und eine positive `MobilityReserve_pct` unter dem Mindest-SoC. Bei ausgeschalteter Preisladung bekommt ein Auto ohne Termin bis zu seinem Minimum zuerst Leistung. Das Auto mit Termin kann übrigen PV-Überschuss nutzen. Der Fahrplan reserviert genug Zeit, um seinen Mindest-SoC auch ohne Sonne zu erreichen. Bei eingeschalteter Preisladung plant das EMS den Mindestbedarf in geeigneten Preisfenstern. [Einstellungen und Rückfallbedingungen](docs/admin-reference.de.md#mobilitätsreserve-und-vorhandene-abfahrtszeit)
 
 ### Start, Stopp, Übergabe und Phasenwechsel
+
+**Die Batterie lädt mit 1,9 kW und das Auto wartet.** Prüfe zuerst, wie viel Leistung nach dem reservierten Speicheranteil für einen Fahrzeugstart übrig bleibt. Bei 230 V und 6 A braucht eine einphasige Wallbox 1.380 W. Sind 150 W zusätzliche Startreserve eingestellt, beginnt die normale PV-Startwartezeit ab 1.530 W. Während des Countdowns genügen 1.380 W. Fällt das Budget darunter, beginnt die Prüfung erneut. Solange die Batterie mit PV-Vorrang ihre aktuelle Zielstufe anstrebt, kann sie einen Teil des Überschusses binden. Auch Hausanschlussphasen und andere freigegebene Verbraucher können den Start begrenzen.
+
+1. Vergleiche die Istleistung am Netzanschluss mit `Control.BatteryPVReserve_W` und dem aktuellen Viertelstunden-Ziel in `Plan.BatteryTargetSoC_48h_JSON`.
+2. Lies unter `Control.WallboxN.AllocationDiagnostics_JSON` den Startgrund und unter `Vehicles.WallboxN.StartDelayRemaining_s` die Restzeit. `N` steht hier für 0, 1 oder 2. `Devices.WallboxN.OutputStatus` zeigt, worauf der Ausgang wartet.
+3. Bei einem einzelnen SunEnergy-Kopf gibt es eine zusätzliche Übergabe an die bevorzugte PV-Wallbox. Dafür muss der Speicher zwei Minuten innerhalb von 50 W seiner verfügbaren Ladegrenze arbeiten. Hinzu kommen gemessene Einspeisung oberhalb des Speichertotbands sowie ausreichend Leistung für Mindeststrom und Startreserve. [Bedingungen und Leistungsbeispiele](docs/release-0.17.0-alpha.279.md)
+
+Nach einer Reduktion um 1 A braucht die laufende PV-Ladung für die Rückkehr zur vorherigen Stromstufe drei neue Messwertpaare für Bezug und Einspeisung über mindestens zehn Sekunden. Den Grund `await-stable-pv-step` findest du in `Devices.WallboxN.IncreaseBudget_JSON`. [Rückkehr zur höheren Stromstufe](docs/release-0.17.0-alpha.356.md)
 
 Lädt im Parallelbetrieb ein Auto allein bis zum Mindest-SoC und schwankt der verfügbare Strom um mehrere Ampere, braucht jede zusätzliche PV-Stufe nach einem Rückgang 45 Sekunden durchgehenden Überschuss. Bei sinkendem Überschuss kann das EMS den Strom sofort wieder senken. [Prüffall EQE](docs/release-0.17.0-alpha.337.md)
 
@@ -334,7 +352,9 @@ Die **Heizpuffer-Sperre** und der gemeinsame [Kühlstatus](#admin-wärmestrategi
 | Mindest-SoC am SunEnergy-Gerät (`SI`) | Eigene Entladegrenze des Speichers. Die Kopfverteilung berücksichtigt sie zusätzlich. Die Gerätehysterese `SI1` beeinflusst, bei welchem SoC ein Kopf nach einem Stopp wieder entladen darf. |
 | **Temperaturprognose für den Mindest-SoC verwenden** | Optional. Mit gültiger Wetterquelle wählt das EMS den eingestellten Mindestwert des passenden Temperaturbereichs für seine Tagesperiode ab 20:00 Uhr. |
 | Prognosereserve | Bei mehr als sechs zusammenhängenden Stunden erwarteten Füllstands unter 20 % hebt das EMS die wirksame Grenze auf mindestens 20 %. Maßgeblich ist die 48-Stunden-Prognose vor der zusätzlichen Reserve. |
-| Fahrzeug unter Mindest-SoC | Die Pflichtladung hat Vorrang. Sobald die Fahrzeuge nachweislich laden, kann der Speicher den am Netzzähler gemessenen Restüberschuss aufnehmen. Ausstehende Leistungsanstiege bleiben für die Verbraucher reserviert. Die Entladung für die Pflichtladung bleibt gesperrt. Die optionale Speicherhilfe außerhalb der Pflichtladung setzt mindestens 80 % Speicher-SoC und die Geräte- und Leistungsfreigaben voraus. [Beispiel und Messbedingungen](docs/release-0.17.0-alpha.316.md) |
+| Aktive Fahrzeug-Pflichtladung | Die Pflichtladung hat Vorrang. Sobald die Fahrzeuge nachweislich laden, kann der Speicher den am Netzzähler gemessenen Restüberschuss aufnehmen. Ausstehende Leistungsanstiege bleiben für die Verbraucher reserviert. Die Entladung für die Pflichtladung bleibt gesperrt. Die optionale Speicherhilfe außerhalb der Pflichtladung setzt mindestens 80 % Speicher-SoC und die Geräte- und Leistungsfreigaben voraus. [Beispiel und Messbedingungen](docs/release-0.17.0-alpha.316.md) |
+
+Auch bei geplanter Fahrzeug-Netzladung decken PV und BHKW zuerst die aktuelle Last einschließlich Fahrzeug. Beispiel bei 4.140 W tatsächlicher Fahrzeugladung und 208 W freiem Eigenstrom nach Hausverbrauch: Es bleiben 3.932 W Netzbezug. Bei stattdessen 4.540 W freiem Eigenstrom sind noch 400 W Speicherladung möglich. Ausstehende Lastanstiege und eine separat freigegebene Speicher-Netzladung berücksichtigt das EMS zusätzlich. [Verteilung bei geplanter Netzladung](docs/release-0.17.0-alpha.354.md)
 
 Beispiel mit **10 %** am Speicher und einem EMS-Grundwert von **10 %**. Bei aktiver Prognosereserve beendet das EMS die Entladung bei **20 %** über den Leistungssollwert. Die 10 % sind als Gerätegrenze in `SI` hinterlegt. Den wirksamen EMS-Wert siehst du in `Devices.Battery.EffectiveMinimumSoC_pct`. Ein einzelner Kopf kann durch seine eigene Geräte- oder Wiederanlaufgrenze früher gesperrt sein.
 
@@ -422,6 +442,8 @@ Für ein Diagramm liefert `Plan.Appliances_48h_JSON` je Gerät den stabilen `dev
 
 Startest du ein Programm direkt am Gerät, übernimmt der 48-Stunden-Fahrplan sein Restprofil mit der gemeldeten Startzeit. So berechnen Speicher, Wallboxen und Warmwasser den verfügbaren PV-Überschuss neu. Unter `Plan.Allocation_48h_JSON` zeigt `applianceW` den bereits in `baseW` enthaltenen Programmanteil. Misst ein konfigurierter Haus-Unterzähler das Gerät mit, kannst du das in der Programmzeile bestätigen. Dann zieht das EMS vollständig gemessene Programmlast beim Lernen der Grundlast ab. [Rechenbeispiel und Messzuordnung](docs/release-0.17.0-alpha.318.md)
 
+Meldet das laufende Gerät eine Restlaufzeit, endet seine Prognose zur gemeldeten Endzeit. Für die Dauer des gelernten Profils verwendet das EMS dessen Leistungen. Für zusätzliche Minuten nutzt es die geglättete Leistung des Gerätesteckers oder, bei fehlender frischer Messung, die mittlere Profilleistung. Bei den unterstützten Statuspfaden von AEG/Electrolux und Home Connect erkennt es die Restzeitquelle automatisch. Für andere Quellen trägst du die Restlaufzeit in **Sekunden** in der Programmzeile ein. Die Fertigmeldung beendet die Reservierung für das laufende Programm. [Beispiel mit 35 Minuten Restlaufzeit](docs/release-0.17.0-alpha.357.md)
+
 <a name="einzelne-geräteprognosen-in-echarts-alpha323"></a>
 
 ### Geräteprognosen in ECharts
@@ -440,9 +462,23 @@ Ordne die aktuelle Temperatur und den **beschreibbaren Sollwert** eines geeignet
 | Ein Gerät steht im Fahrplan und bleibt aus | **Allgemein** und Gerätereiter, dann Geräte-, Benutzer- oder Fernstartfreigabe, aktuelle Begrenzungen und vorhandene Leistung prüfen. |
 | Das Auto lädt aus dem Netz, obwohl wenig PV da ist | Fahrzeug-SoC mit der Sofortreserve vergleichen. Danach Morgenminimum, Freigabe für den gebuchten Termin, manuelle Stromvorgabe und Preisladung prüfen. [Ladeziele](#mobilitätsreserve-morgenminimum-und-abfahrts-soc) |
 | Der Speicher entlädt nicht | **Batteriespeicher** und `Devices.Battery.EffectiveMinimumSoC_pct` prüfen. Dazu kommen eine mögliche Fahrzeug-Pflichtladung, Geräte-SoC, Wiederanlaufgrenze und Rückmeldung. |
-| Die passende Ladung beginnt später | Überschuss, Startwartezeit, priorisierte Geräte, bestehende Leistung und mögliche Tarif-/SoC-Ziele in der Übersicht prüfen. |
+| Der Speicher lädt und eine PV-Wallbox wartet | Vergleiche Speicherreserve, freie Startleistung und Restwartezeit desselben Regelzyklus. [Beispiel mit 1,9 kW Speicherladung](#start-stopp-übergabe-und-phasenwechsel) |
+| Das Hausgerät läuft länger als im gelernten Programm | Vergleiche die Restzeit des Geräts in Sekunden, die aktuelle Leistung und die Endzeit in `Plan.Appliances_48h_JSON`. [Geräteprognose](#programmplanung-für-haushaltsgeräte) |
+| In der Tagesauswertung fehlen Daten | Kontrolliere Zeitabdeckung, Verlustzähler und unabhängige SQL-Bestätigung. Ein lokaler Eintrag in `Debug.Shadow.RecordJournalStatus` kann noch auf SQL warten. `Debug.Shadow.RecordSQLPending` zeigt den Rückstand und `Debug.Shadow.RecordSQLLastError` den letzten Fehler. [Aufzeichnung und SQL](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) |
 
 Bei einem Störungsbericht helfen laufende Version, Uhrzeit mit Zeitzone, Gerät, erwartetes Verhalten und ein kleiner passender Ausschnitt von Auftrag, Bestätigung und Messwert. [Diagnose und SQL](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) · [Support](SUPPORT.md)
+
+### Arbeitsspeicher der Instanz vergleichen
+
+Öffne unter **Objekte → system.adapter.ems-optimizer.0** die folgenden ioBroker-Zustände. Bei einer anderen Instanz ersetzt du die `0` durch ihre Nummer.
+
+| Datenpunkt | Bedeutung |
+| --- | --- |
+| `memRss` (MB) | Vom Prozess im Arbeitsspeicher belegte Seiten, einschließlich V8, Code und nativer Speicherbereiche. Im Kompaktmodus teilen sich mehrere Adapter einen Prozess. |
+| `memHeapUsed` und `memHeapTotal` (MB) | Von JavaScript-Objekten belegter Heap und von V8 aktuell bereitgestellter Heap. Der belegte Heap ist Teil des bereitgestellten Heaps. Für den Vergleich mit RSS betrachte die Werte einzeln. |
+| `uptime` (s), `compactMode` | Laufzeit seit dem letzten Start und Information darüber, ob der Adapter in einem gemeinsamen Prozess läuft. |
+
+Für einen Versionsvergleich erfasse mehrere Messungen unter ähnlichen Bedingungen, etwa nach abgeschlossenem Historienaufbau bei vergleichbarer Wallboxaktivität. Ein Neustart unterbricht die Messreihe. Für einen Rückblick brauchst du bereits aufgezeichnete Prozesswerte. Die Byte-Angaben in `ems-optimizer.0.Debug.Shadow.RecordJournalStatus` beschreiben die Journaldateien auf dem Datenträger. [Historienaufbau und Recorder-Diagnose](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) · [Speichervergleich für Alpha 358](docs/release-0.17.0-alpha.358.md)
 
 ## Aktuelle Änderungen
 
