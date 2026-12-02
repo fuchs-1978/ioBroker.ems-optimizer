@@ -6,80 +6,79 @@
 
 **[Deutsche Anleitung und Einrichtung](README.de.md)** · [Admin field reference (German)](docs/admin-reference.de.md) · [Changelog](#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
-**Development alpha for test installations.** Start with actuator outputs disabled and check the live measurements before commissioning a device. [Published versions on npm](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions)
-
-This ioBroker adapter uses PV forecasts, household demand and electricity prices to plan when to charge a battery or car, heat water, or start an appliance. During operation it allocates power from measurements at the grid connection and each participating device.
+EMS Optimizer plans how to use local generation for the home battery, electric vehicles, hot water and appliances. **Development alpha for test installations.** You can inspect the plan and all three grid/PV readings with actuator outputs disabled.
 
 ## How it works
 
-| Question | What the adapter uses |
-| --- | --- |
-| When should a device run? | A rolling 48-hour plan in 15-minute slots. It considers PV, household load, vehicle departures, stored energy and the gross electricity price including applicable grid charges. |
-| How much power is available now? | Grid import and export, per-phase limits, operator limits, device feedback, temperatures and state of charge (SoC). With fresh measurements, ordinary live allocation can continue through a forecast outage. Price-based charging and heating require a valid plan. |
-| What did the device actually do? | **EMS overview** shows requests and reasons. Compare the device acknowledgement with measured current or AC power to confirm a start, power change or stop. |
+The rolling 48-hour plan combines PV and household demand forecasts, vehicle deadlines and electricity prices in 15-minute slots. The live controller reads the grid meter and device feedback to decide how much power each device can use now. The EMS overview shows the request and its reason. Measured power or current shows how the device responded.
 
 ## Requirements
 
-Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23 or newer. The adapter needs PV and grid measurements in watts. Connect history, forecast and tariff sources for the planning features you use. [Runtime requirements](docs/runtime-requirements.md) · [Measurement inputs](README.de.md#admin-messwerte)
+Use Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23 or newer. For a first check, have separate import and export readings from the grid connection and the measured total power of the PV inverters, all in watts. Add the forecast, history and tariff sources as you configure planning. [Runtime requirements](docs/runtime-requirements.md)
 
 ## Installation and setup
 
-The published test channel is `iobroker.ems-optimizer@alpha`. In ioBroker Admin, open the custom installation dialog under **Adapters** and enter that package specifier. For a reproducible installation, use the full version, for example `iobroker.ems-optimizer@0.17.0-alpha.344`. Read `ems-optimizer.0.System.Version` to verify the running version. [German setup guide](README.de.md#installation-und-aktualisierung) · [GitHub releases](https://github.com/fuchs-1978/ioBroker.ems-optimizer/releases)
+In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the published test channel, enter `iobroker.ems-optimizer@alpha`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
 
-1. Open **EMS overview → Set up system**. In **Measurements**, select grid import, grid export and the combined output of all PV inverters in W. Save and check their readings in the overview. Leave the master output release off while mapping measurements. At the grid connection, a running load should increase import or reduce export.
-2. Configure the devices present, their limits and feedback. Check the readings and plan in **EMS overview**.
-3. Commission one output at a time with a low limit and one controller per actuator. Verify the command, acknowledgement, measured power and stop. Each wallbox and configured battery head has a guided grid-phase test. After a conclusive measurement and confirmed return to normal output, the EMS automatically saves the detected phase, even if it differs from the configured one. An inconclusive test keeps the current assignment. [Output commissioning](README.de.md#admin-allgemein) · [Guided phase test](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/468)
+Create an instance on first installation. After an install or update, check `ems-optimizer.0.System.Version` in **Objects**. In the rest of this guide, state names are relative to `ems-optimizer.0` unless a full ID is shown. Replace `0` with your instance number. [German setup guide](README.de.md#installation-und-aktualisierung)
 
-For a guided first installation, follow [Step by step: grid connection to the first device](README.de.md#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät). It lists the checkboxes to leave off, the expected readings after each step and checks before enabling an output.
+## From the grid meter to the first device
+
+1. In the instance settings, keep the master output release off. Open **EMS overview → Set up system**. Under **Measurements**, set grid import and export to two separate, non-negative *power* readings from the same meter. If your meter publishes a signed balance, split it into import and export using its documented sign convention. Save and return to **EMS overview → Operating status**. Turning on a load should increase import or reduce export.
+2. In **Measurements**, add the current combined PV inverter output. Compare the three readings with the meter and inverters. At night, 0 W is a valid PV reading. An unknown value calls for checking the ID, unit and timestamp. Configure measured CHP output separately if present.
+3. Set the actual grid-connection limits per phase and map the phase readings. Add one device with its control release off, including its measured power and feedback. For go-e, the charging power input uses **kW** and the three current inputs use **A**. Check **Devices at a glance** against the physical device.
+4. Add the history adapter and the forecast and tariff sources you use. Check `History.Status`, `Plan.Valid` and **Planning and battery preview**. With current measurements, `Control.PlanFallbackActive` can keep ordinary surplus allocation running through a plan outage. Price-based charging and heating wait for a valid plan.
+5. Commission one output at a time. Stop competing controllers for that actuator, set a suitable commissioning limit and enable its required device and master releases. Check the command, acknowledgement, measured power and subsequent stop. Each wallbox and configured battery head has a guided grid-phase test. A conclusive test saves the detected phase after the output returns to normal. [Step-by-step setup with expected readings](README.de.md#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Output commissioning](README.de.md#admin-allgemein)
 
 ## Integrations
 
-| Device | What you can configure and verify |
+| Device | Inputs and control |
 | --- | --- |
-| Grid and generation | Map import, export and phase measurements from a meter such as the SMA Energy Meter. Map PV inverter output and optional CHP generation separately. Monthly PV correction factors apply per array. [Grid and operator limits](README.de.md#admin-netzanschluss--14a--eebus) · [PV correction](README.de.md#admin-pv-korrektur) |
-| Up to three go-e wallboxes | Immediate mobility reserve, a scheduled morning minimum, flexible PV charging and one-off departure targets. Several cars can charge in parallel within the available power. Map go-e charging power in **kW** and phase currents in **A**. Dynamic phase switching requires a separately installed phase script. [Wallbox setup](README.de.md#admin-wallboxen-allgemein) · [Phase follower](docs/phase-follower-v2.md) |
-| SunEnergy XT500 | Charge and discharge control with one to three heads. Each head reports its setpoint (`GS`) and measured AC power (`GP`). At the grid connection you can check the resulting change. [Battery setup and limits](README.de.md#admin-batteriespeicher) |
-| my-PV heaters | Domestic hot water and a separate heating buffer each use their own power command and feedback. Tank temperatures, available power and releases determine whether a planned heating slot can run. [Hot water](README.de.md#admin-warmwasser-heizstab) · [Heating buffer](README.de.md#admin-heizpuffer) |
-| Heat pump | Map electrical power, temperatures and actual SG Ready status from a compatible integration, for example Stiebel Eltron WPM/ISG. The EMS publishes recommendations for comparison with the heat pump's own controller. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
-| Household appliances | Siemens dishwasher and AEG dryer runs have supplied measured program profiles. Remote start requires a suitable device interface and release. A refrigerator with a writable temperature setpoint and feedback can use a PV or low-price window. [Device setup](README.de.md#admin-geräte) · [Measured runs](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/445) |
+| Grid and generation | Map grid import, export and phase measurements from a meter such as the SMA Energy Meter. Add measured PV inverter output, optional CHP and operator limits. Monthly PV correction factors apply separately to each forecast array. [Grid and operator limits](README.de.md#admin-netzanschluss--14a--eebus) · [PV correction](README.de.md#admin-pv-korrektur) |
+| Up to three go-e wallboxes | Configure connection state, current, power, SoC, charging limits and feedback for each car. Several cars can charge in parallel within the available power and phase limits. Dynamic phase switching uses a separately installed follower script. [Wallbox setup](README.de.md#admin-wallboxen-allgemein) · [Phase follower](docs/phase-follower-v2.md) |
+| SunEnergy XT500 battery | Charge and discharge one to three heads. Each head reports a setpoint (`GS`) and measured AC power (`GP`). The EMS can reserve energy for a high-price window, charge during an authorized cheap window or share PV with a vehicle according to the current storage target. [Battery setup and limits](README.de.md#admin-batteriespeicher) |
+| my-PV heaters | Domestic hot water and the heating buffer each use a separate power command and feedback. Check tank temperatures, available power and releases before commissioning the heaters. [Hot water](README.de.md#admin-warmwasser-heizstab) · [Heating buffer](README.de.md#admin-heizpuffer) |
+| Heat pump | Map electrical power, temperatures and measured SG Ready status, for example from Stiebel Eltron WPM/ISG. The EMS publishes recommendations. The heat pump's existing controller operates its actuators. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
+| Household appliances | Schedule dishwasher and dryer programs with remote start, status and a metered power profile. A compatible refrigerator with a writable temperature setpoint and feedback can pre-cool during surplus or a cheap window. [Device setup](README.de.md#admin-geräte) |
 
 ## Energy dashboard and vehicle charging
 
-The standalone dashboard shows live power flows and opens each vehicle’s settings from its card. Set the next trip at the top and keep everyday charge limits below it. Opening the HTML file locally shows sample data. For live use, serve it from the ioBroker web adapter and check its instance and object mappings. [Dashboard file](examples/ems-energiefluss.html) · [Setup and data access](README.de.md#energiefluss-dashboard)
+The standalone dashboard shows live power flows and opens each vehicle’s settings from its card. Upload the example to `0_userdata.0` under **Files** in Admin and open `/0_userdata.0/ems-energiefluss.html` through the ioBroker web adapter. Check the instance and source IDs for your installation. Opening the HTML file locally or adding `?demo` uses sample data. [Dashboard file](examples/ems-energiefluss.html) · [Setup and data access](README.de.md#energiefluss-dashboard)
 
 | Vehicle setting | When it charges |
 | --- | --- |
 | Mobility reserve | A connected, enabled car below its reserve requests power immediately. |
-| Minimum SoC | With morning scheduling enabled for that wallbox, the EMS aims for 06:00 local time. It can use PV or cheaper tariff intervals, including time-dependent grid charges. |
-| Maximum SoC | The upper limit for charging from surplus generation. The Mii can also use measured CHP surplus. Above the minimum, the EMS can buy power in low-price periods when price-based grid charging is enabled for that wallbox. |
-| Departure SoC | A one-off target for the booked date and time. The booking survives unplugging. Its grid-charging option allows a top-up to the trip target, which can exceed the everyday maximum. |
+| Minimum SoC | With morning scheduling enabled for the wallbox, the EMS aims for 06:00 local time. It can spread the required energy across the cheapest feasible slots and use local generation. |
+| Maximum SoC | The upper target for ordinary surplus charging. The Mii can also use measured CHP surplus. Above the minimum, buying power in low-price periods requires the wallbox's permission for price-based charging. |
+| Departure SoC | A one-off target for a booked date and time. The booking survives unplugging. Its own grid permission allows a top-up to the trip target, which can exceed the everyday maximum. |
 
-A car arriving at 25% with a 30% reserve, 50% minimum and 80% maximum requests the first five percentage points immediately. It can schedule the next twenty before morning. Equal reserve and minimum make the whole minimum immediate. [Schedule settings and example](docs/release-0.17.0-alpha.344.md)
+For example, a car arriving at 25% with a 30% reserve and a 50% minimum requests five percentage points immediately, then has twenty points left to schedule before morning. During a scheduled grid charge, local generation covers the running load first. The battery can absorb the surplus left at the meter. [Vehicle charging settings](README.de.md#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Power allocation example](docs/release-0.17.0-alpha.354.md)
 
 ## Household appliances
 
-Start in **Observe** with a metered program run. The EMS learns the quarter-hour profile from a complete run. A new program can use the average of known profiles from the same appliance until it has its own measurements. In **Automatic**, running and dispatched programs reserve their remaining load before waiting devices are scheduled. The EMS checks remote-start permission, readiness and program selection before dispatch. The configured running status confirms the start. If the appliance still reports ready and the window remains open, the EMS can retry after 15 and 30 minutes. Five minutes after an unconfirmed third attempt it records an error in the `startAttempt` field of the `Devices.Programs.N` JSON. [Start confirmation](docs/release-0.17.0-alpha.335.md)
+Start in **Observe** with a metered program run. The EMS learns a quarter-hour profile from a complete run. A new program can use the average of known profiles for that appliance. In **Automatic**, the EMS reserves the load of running and dispatched programs before scheduling waiting devices. A manual start also reserves its remaining profile. When the reported time remaining extends past the learned profile, the forecast uses recent measured average power for the extra minutes, falling back to the profile average. [Remaining-time example](docs/release-0.17.0-alpha.357.md)
 
-A manual start reserves the remaining program profile at the actual start time. The central plan includes this demand when allocating PV, storage and flexible loads.
+Use `06:00` for **finish by 06:00** or `+4` for **start within four hours** of enabling remote start. Before dispatch, the EMS checks remote-start permission, readiness and program selection. The configured running status confirms the start. If the device stays ready and its window remains open, the EMS can retry after 15 and 30 minutes. Five minutes after an unconfirmed third attempt it records an error in the `startAttempt` field of `Devices.Programs.N`. [Start confirmation](docs/release-0.17.0-alpha.335.md)
 
-Use `06:00` for a **finish time** or `+4` to **start within four hours** of enabling remote start. The `Devices.Programs.N` JSON contains the scheduled start. For ECharts, use `Chart.DeviceProgramN_48h_json_chart`, where N is the one-based device row. The shared plan is in `Plan.Appliances_48h_JSON`. [Setup](README.de.md#programmplanung-für-haushaltsgeräte) · [ECharts settings](README.de.md#geräteprognosen-in-echarts)
+Check `Plan.Appliances_48h_JSON` for the shared plan and `Devices.Programs.N` for an individual scheduled start. In ECharts, select a JSON series such as `Chart.DeviceProgram1_48h_json_chart` for the first row and use watts with a factor of 1. [Program setup](README.de.md#programmplanung-für-haushaltsgeräte) · [ECharts settings](README.de.md#geräteprognosen-in-echarts)
 
 ## Configuration
 
-The German guide follows all 19 Admin tabs in screen order. The reference lists object IDs, units and defaults. [Admin tabs](README.de.md#die-admin-reiter-in-bildschirmreihenfolge) · [Field reference](docs/admin-reference.de.md)
+For household demand, start with the historical median per weekday and quarter-hour. To compare it with Lasso, enable forecast comparison. Selecting the **50/50 median–Lasso blend** uses a matching stored forecast pair where available and the median for other slots. The `source` field in `Forecast.Baseload_48h_JSON` identifies the method used. [History and forecast](README.de.md#admin-historie-und-prognose)
 
-For the household load forecast, choose the historical median or enable the forecast comparison and select the 50/50 median–Lasso blend. With the blend selected, each quarter-hour uses a matching stored forecast pair when available and the median otherwise. [History and forecast](README.de.md#admin-historie-und-prognose) · [Prices and tariffs](README.de.md#admin-preise-und-tarife)
+Energy prices and grid charges can each be fixed or time-dependent. Configure the energy tariff and any applicable grid-fee windows, then inspect `Forecast.TotalPrice_48h_JSON` in gross ct/kWh. `Forecast.PriceStatus` explains missing price intervals. Each device has its own permission for buying power. [Tariff inputs and calculation](docs/prices-and-tariffs.md) · [All Admin tabs](README.de.md#die-admin-reiter-in-bildschirmreihenfolge) · [Field reference](docs/admin-reference.de.md)
 
 ## Diagnostics
 
-State names below are relative to the instance, for example `ems-optimizer.0`.
+In the wallbox state paths below, replace `N` with `0`, `1` or `2`.
 
-| When you see this | Where to look |
+| Observation | What to check |
 | --- | --- |
-| A device is planned but idle | `Plan.Valid`, `Control.Valid`, **EMS overview** and the relevant `Devices.*` status show plan validity, live allocation and release conditions. |
-| A car charges before the expected PV window | Compare the current SoC with the immediate reserve, the morning deadline and the booked trip’s grid permission. Also check manual current and low-SoC steps. The effective trip is in `Vehicles.WallboxN.DeparturePlan_JSON`. [Vehicle charge settings](README.de.md#mobilitätsreserve-morgenminimum-und-abfahrts-soc) |
-| A battery stops after a setpoint conflict | Compare the sent command, each head's fresh `GS` and `GP`, and `Devices.Battery.OutputStatus`. [Battery feedback and restart](docs/admin-reference.de.md#live-regelung-des-speichers) |
-| A daily total looks incomplete | Check the covered time and gaps. Recorder capture, exact SQL confirmation and external retrieval have separate diagnostic states. [Data quality](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) |
+| Power flows into the house battery while a connected car waits | Check the current battery target and priority, then `Control.WallboxN.AllocationDiagnostics_JSON` and `Vehicles.WallboxN.StartDelayRemaining_s`. At 230 V a car drawing 6 A on one phase needs 1,380 W. To begin the ordinary PV start countdown, the budget must also cover the configured start reserve. Once the timer runs, the physical minimum is sufficient. The diagnostics show the limiting condition. [Storage priority](README.de.md#kleine-leistungen-pv-vorrang-und-netzladen) |
+| A car charges before the expected PV window | Compare its SoC with the immediate reserve, morning minimum and booked trip. Check manual current and low-SoC settings. The effective trip is in `Vehicles.WallboxN.DeparturePlan_JSON`. For a delayed vehicle report, compare `ReportedSoC_pct`, `EstimatedSoC_pct` and `SocEstimateStatus` under the same vehicle. [SoC estimation](docs/release-0.17.0-alpha.355.md) |
+| A device is planned but idle | Compare `Plan.Valid`, `Control.Valid`, `Control.Status` and the device's output status. For a battery setpoint conflict, check each head's fresh `GS` and `GP` and `Devices.Battery.OutputStatus`. [Battery feedback and restart](docs/admin-reference.de.md#live-regelung-des-speichers) |
+| A daily total is incomplete or SQL confirmation lags | Check time coverage and gaps. Under `Debug.Shadow`, `RecordJournalStatus` reports local storage, `RecordSQLPending` counts records awaiting confirmation and `RecordSQLLastError` reports the latest SQL error. `RecordDeliveryStatus` describes transport and independent readback. [Data quality](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) |
+| The adapter process uses more RAM than expected | In **Objects**, compare `system.adapter.ems-optimizer.0.memRss` (resident process memory), `memHeapUsed` (used JavaScript heap) and `memHeapTotal` (allocated heap) over similar intervals. Record the version, uptime, `History.Building` and device activity alongside the readings. Compare startup with startup and steady operation with steady operation. [Memory benchmarks](docs/release-0.17.0-alpha.358.md) |
 
 ## Development
 
@@ -92,11 +91,16 @@ npm test
 npm run test:package
 npm run test:artifact
 npm run test:equivalence
+npm run test:integration
 ```
 
-[Admin translations](docs/translations.md) · [Repository checker follow-up](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/316)
+Run the equivalence checks in a checkout with the historical comparison commits available. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-alpha.358 (2026-12-02)
+
+- Reduce the number of subscribed forecast states and the memory needed for historical load profiles, recorder recovery and shadow previews. [Memory benchmarks and release notes](docs/release-0.17.0-alpha.358.md)
 
 ### 0.17.0-alpha.357 (2026-12-02)
 

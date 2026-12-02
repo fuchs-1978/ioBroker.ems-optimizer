@@ -6,20 +6,40 @@ const {GridMeasurement} = require('../lib/grid-measurement');
 const sample = (val, ts, extra = {}) => ({val, ts, ack: true, q: 0, lc: 1, ...extra});
 function fixture() {
     let now = 100000;
-    const cache = new Map(), receipts = new Map(), logs = [];
-    const input = new InputStateCache(cache, receipts, {now: () => now, log: s => logs.push(s)});
-    return {cache, receipts, logs, input, advance: ms => {now += ms;}};
+    const cache = new Map(), logs = [];
+    const input = new InputStateCache(cache, {now: () => now, log: s => logs.push(s)});
+    return {cache, logs, input, advance: ms => {now += ms;}};
 }
 test('foreign cache rejects reversed source time without dispatch evidence or receipt renewal', () => {
     const h = fixture();
     h.input.accept('meter', sample(20, 90000));
-    const receipt = h.receipts.get('meter'); h.advance(1000);
+    const receipt = h.input.getReceipt('meter'); h.advance(1000);
     assert.equal(h.input.accept('meter', sample(10, 80000, {lc: 99999})), false);
     assert.equal(h.cache.get('meter').val, 20);
-    assert.equal(h.receipts.get('meter'), receipt);
+    assert.deepEqual(h.input.getReceipt('meter'), receipt);
     for (let i = 0; i < 100; i++) h.input.accept('meter', sample(10, 80000));
     assert.equal(h.logs.length, 1);
     assert.equal(h.input.report().rejected, 101);
+});
+test('receipt snapshots survive updates and deletions while state retains its shallow-copy semantics', () => {
+    const h = fixture();
+    const value = {nested: [1, null]}, original = sample(value, 90000);
+    assert.equal(h.input.getReceipt('meter'), null);
+    h.input.accept('meter', original, 'initial-read');
+    const first = h.input.getReceipt('meter');
+    assert.deepEqual(first, {receivedAt: 100000, via: 'initial-read'});
+    assert.notEqual(h.cache.get('meter'), original);
+    assert.equal(h.cache.get('meter').val, value);
+    original.ack = false;
+    assert.equal(h.cache.get('meter').ack, true);
+    h.advance(1000);
+    h.input.accept('meter', sample(3, 90000));
+    assert.deepEqual(h.input.getReceipt('meter'), {receivedAt: 101000, via: 'stateChange'});
+    h.input.accept('meter', null);
+    assert.equal(h.input.getReceipt('meter'), null);
+    assert.equal(h.input.accept('meter', sample(4, 89999)), false);
+    assert.equal(h.input.getReceipt('meter'), null);
+    assert.deepEqual(first, {receivedAt: 100000, via: 'initial-read'});
 });
 test('late initial read cannot replace a subsequent event, including equal timestamp and deletion', () => {
     for (const state of [sample(2, 90000), null]) {

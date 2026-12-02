@@ -22,7 +22,7 @@ const {AppliancePhases, appliancePowerSourceIds} = require("./lib/appliance-phas
 const {historyCorrections} = require("./lib/appliance-load");
 const {createEngineContext} = require("./lib/engine-loader");
 const gridConstraints = require("./lib/grid-constraints");
-const {buildNativeMapping, houseConnectionSettings, FIELD_TO_MAPPING,
+const {buildNativeMapping, mappedInputPatterns, houseConnectionSettings, FIELD_TO_MAPPING,
     WALLBOX_FIELDS} = require("./lib/native-mapping");
 const {shouldPreserveWallboxOnUnload} = require("./lib/unload-policy");
 const {EXTENSION_SETTINGS} = require("./lib/extension-settings");
@@ -54,8 +54,7 @@ class EmsOptimizer extends utils.Adapter {
     constructor(options = {}) {
         super({...options, name: "ems-optimizer"});
         this.stateCache = new Map();
-        this.stateReceiptCache = new Map();
-        this.inputStates = new InputStateCache(this.stateCache, this.stateReceiptCache, {log: message => this.log.debug(message)});
+        this.inputStates = new InputStateCache(this.stateCache, {log: message => this.log.debug(message)});
         this.gridMeasurement = new GridMeasurement();
         this.knownObjects = new Set();
         this.objectPromises = new Map();
@@ -379,14 +378,13 @@ class EmsOptimizer extends utils.Adapter {
 
     async preloadStates() {
         const mapping = this.readMapping();
-        const configured = [...Object.values(mapping), this.config.batteryTemperatureForecastId]
-            .filter(value => typeof value === "string" && value.trim()).map(value => value.trim());
+        const batteryTemperature = this.config.batteryTemperatureForecastId;
         const diagnosticIds = buildDiagnosticSourceContract({namespace: this.namespace, config: this.config, mapping})
             .map(source => source.id).filter(id => !id.startsWith(`${this.namespace}.`));
         const patterns = [...new Set([
             `${this.namespace}.*`,
-            ...configured,
-            ...configured.map(id => `${id}.*`),
+            ...mappedInputPatterns(mapping),
+            ...(typeof batteryTemperature === "string" && batteryTemperature.trim() ? [batteryTemperature.trim()] : []),
             ...diagnosticIds,
             ...appliancePowerSourceIds(this.config),
             ...this.batteryHeadSourceIds()
@@ -695,13 +693,12 @@ class EmsOptimizer extends utils.Adapter {
 
     acceptInputState(id, state, via = 'stateChange', readRevision = null) {
         this.inputStates.cache = this.stateCache;
-        this.inputStates.receipts = this.stateReceiptCache;
         return this.inputStates.accept(id, state, via, readRevision,
             via === 'stateChange' && this.ownRelative(id) !== null && state?.ack === false);
     }
 
     getCachedStateReceipt(id) {
-        return this.stateReceiptCache?.get(id) || null;
+        return this.inputStates.getReceipt(id);
     }
 
     getCachedState(id) {

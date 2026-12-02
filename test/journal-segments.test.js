@@ -143,6 +143,24 @@ test('corrupt segment checksum yields no prefix; restart retains all bytes and i
     assert.equal(r.health().integrityValid, false); assert.equal((await fs.stat(file)).size, Buffer.byteLength(before)); await r.close();
 });
 
+test('a valid segment checksum cannot mask an invalid original identity in a later member', async t => {
+    const j = await journal(t);
+    await j.appendBatch(frames(4));
+    const file = path.join(j.directory, [...j.segments.keys()][0]);
+    const segment = JSON.parse(await fs.readFile(file, 'utf8'));
+    segment.records[2].recordSequence = 8;
+    segment.sha256 = hash(JSON.stringify(segment.records));
+    await fs.writeFile(file, JSON.stringify(segment));
+    await assert.rejects(j.readBatch({limit: 1}), /original identity/);
+    await j.close();
+    const restarted = new Journal({directory: j.directory});
+    await restarted.initialize();
+    assert.equal(restarted.health().records, 0);
+    assert.equal(restarted.health().invalidFiles, 1);
+    assert.equal(restarted.health().bytes, (await fs.stat(file)).size);
+    await restarted.close();
+});
+
 test('segment capacity and conflicting identity reject atomically without deleting or rewriting earlier originals', async t => {
     const j = await journal(t, {maxRecords: 4}); const originals = frames(5);
     const saved = await j.appendBatch(originals.slice(0, 4));

@@ -73,6 +73,34 @@ test('duplicate SQL boundary readings subtract a flexible load only once per slo
     assert.equal(result.baseloadValues[0].val, 2000);
 });
 
+test('unordered duplicate quarters replace only their own meter and flexible contributions', () => {
+    const run = engine();
+    const result = run(`mergeSubmeterProfile([
+        [{ts:900000,val:300}, {ts:1800000,val:1000}, {ts:930000,val:800}],
+        [{ts:900000,val:600}, {ts:2700000,val:1600}, {ts:940000,val:700}]
+    ], [{series:[
+        {ts:900000,val:500,estimatedGaps:[[900000,950000]]}, {ts:1800000,val:800},
+        {ts:920000,val:200}, {ts:930000,val:null}
+    ],multiplier:1}])`);
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+        totalValues: [{ts:900000,val:1500}], baseloadValues: [{ts:900000,val:1300}], estimatedBaseloadValues: []
+    });
+});
+
+test('grouped profiles match per-day selection through holidays, gaps and the DST transition', () => {
+    const start = new Date(2026, 8, 24).getTime(), now = new Date(2026, 10, 4).getTime();
+    class Clock extends Date {static now() {return now;}}
+    const rows = Array.from({length: Math.floor((now - start) / 900000)}, (_, i) =>
+        ({ts: start + i * 900000, val: (i * 197) % 5003})).filter((_, i) => i % 703 !== 0);
+    rows.push({ts: -1e19, val: 10}, {ts: 1e19, val: 20});
+    for (const historyProfileMethod of ['median', 'recent-weighted']) {
+        const run = engine({nativeConfig: {historyProfileMethod}, rows, Date: Clock});
+        const grouped = run('dayTypeProfiles(rows)');
+        const separate = run('Object.fromEntries(DAY_TYPES.map(type => [type, profile(rows, d => historicDayType(d) === type)]))');
+        assert.equal(JSON.stringify(grouped), JSON.stringify(separate));
+    }
+});
+
 test('missing flexible histories preserve total load but never fabricate a cleaned baseload', () => {
     const run = engine();
     for (const missing of ['[]', '[{ts:900000,val:null}]', '[{ts:1800000,val:0}]']) {

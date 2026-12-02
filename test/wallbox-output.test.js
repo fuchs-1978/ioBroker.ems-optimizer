@@ -4264,7 +4264,7 @@ for (const unsafe of [false, true]) test(`split grid receipt keeps established c
 test('wallbox initialization subscribes before reading and preserves a newer in-flight event', async () => {
     const h = setup();
     const {InputStateCache} = require('../lib/input-state-cache');
-    h.adapter.inputStates = new InputStateCache(h.states, new Map());
+    h.adapter.inputStates = new InputStateCache(h.states);
     h.adapter.acceptInputState = (...args) => h.adapter.inputStates.accept(...args);
     const subscribed = new Set();
     h.adapter.subscribeForeignStatesAsync = async id => subscribed.add(id);

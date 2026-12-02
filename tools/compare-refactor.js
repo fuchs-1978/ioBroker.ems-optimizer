@@ -549,9 +549,13 @@ async function worker(tree) {
         const Journal = require(path.join(root, 'lib/decision-record-journal'));
         const Shadow = require(path.join(root, 'lib/shadow-controller'));
         for (const method of ['health', '_enqueue', 'setRecorderBacklog', '_scheduleRetirement',
-            '_nextConfirmedGroup', '_retireConfirmedGroups', '_retireGroup', 'expireOldGroups', 'prepareReplay',
+            '_canRetire', '_nextConfirmedGroup', '_retireConfirmedGroups', '_retireGroup', 'expireOldGroups', 'prepareReplay',
             'readBatch', '_readBatch', 'close'])
             h.journal[method] = Journal.prototype[method];
+        // The pinned read scheduler passes parsed envelopes. Exercise the historical
+        // journal's own identity and checksum validation through its string API.
+        if (typeof h.journal._parseEnvelope !== 'function')
+            h.journal._parseEnvelope = (envelope, id) => h.journal._parseFile(JSON.stringify(envelope), id);
         Object.assign(h.journal, {operationQueue: [], operationRunning: false,
             appendTurns: 0, recorderBacklog: 0, retirementPending: false,
             readTail: Promise.resolve(), readPins: new Set(), activeRead: null});
