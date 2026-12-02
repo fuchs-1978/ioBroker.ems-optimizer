@@ -684,6 +684,7 @@
   "Program profile (W per 15 min, JSON array)": "Профіль програми (W за 15 хв, масив JSON)",
   "Selected program object": "Об’єкт вибраної програми",
   "Active program object": "Об’єкт активної програми",
+  "Remaining program time object (seconds, optional)": "Об’єкт залишкового часу програми в секундах (необов’язково)",
   "Finished status value": "Значення завершення",
   "Start selected program": "Запустити вибрану програму",
   "mW": "mW",

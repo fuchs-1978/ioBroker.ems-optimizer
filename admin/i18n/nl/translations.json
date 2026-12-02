@@ -684,6 +684,7 @@
   "Program profile (W per 15 min, JSON array)": "Programmaprofiel (W per 15 min, JSON-reeks)",
   "Selected program object": "Object geselecteerd programma",
   "Active program object": "Object actief programma",
+  "Remaining program time object (seconds, optional)": "Datapunt voor resterende programmaduur in seconden (optioneel)",
   "Finished status value": "Statuswaarde voltooid",
   "Start selected program": "Start geselecteerd programma",
   "mW": "mW",

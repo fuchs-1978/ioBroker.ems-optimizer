@@ -221,6 +221,66 @@ test('running program uses its active learned profile; missing and overrun profi
     assert.deepEqual(h.writes, []);
 });
 
+test('a running AEG overrun uses the reported finish and recent plug watts in charts, house load and other starts', async t => {
+    const status = 'electrolux-aeg.0.dryer.status.properties.reported.applianceState';
+    const remaining = status.replace('applianceState', 'timeToEnd');
+    const h = simulation(t, [{statusObject: status, powerObject: 'plug', powerUnit: 'mW', programObject: 'program'},
+        {profileJson: '[463]'}]);
+    h.state('program', 'Cottons');
+    h.state('remote.0', false);
+    await h.tick();
+    h.profile(0, 'Cottons', Array(9).fill(400), 9);
+    const now = BASE + 5 * 60000, end = now + 35 * 60000;
+    h.at(now);
+    h.state(status, 'Running', now - (148 * 60 + 20) * 1000);
+    h.state(remaining, 35 * 60);
+    h.state('plug', 463000);
+    h.forecast(Array(6).fill(-463));
+    await h.tick();
+    const payload = () => JSON.parse(h.own.get('Plan.Appliances_48h_JSON'));
+    const chart = () => JSON.parse(h.own.get('Chart.DeviceProgram1_48h_json_chart'));
+    assert.deepEqual(payload().unresolvedDevices, []);
+    assert.equal(h.forecastRuns[0].end, end);
+    assert.equal(h.forecastRuns[0].tailW, 463);
+    assert.deepEqual(chart().slice(0, 4).map(s => s.val), [463, 463, 463 * 10 / 15, 0]);
+    assert.equal(h.status(1).plan.plannedStartAt, end, 'the waiting program can start at the exact end inside the quarter');
+    h.restart();
+    h.at(now + 60000);
+    await h.tick();
+    assert.equal(h.forecastRuns[0].end, end, 'polling or restarting does not reset a countdown');
+    h.state('plug', 663000);
+    h.state(remaining, 25 * 60);
+    await h.tick();
+    assert.equal(h.forecastRuns[0].tailW, Math.round(463 + (1 - Math.exp(-1)) * 200));
+    assert.equal(h.forecastRuns[0].end, now + 26 * 60000);
+    h.state(status, 'Finished');
+    await h.tick();
+    assert.deepEqual(h.forecastRuns, []);
+    assert.ok(chart().every(s => s.val === 0));
+    assert.deepEqual(h.writes, []);
+});
+
+test('remaining time must belong to this run and bounds the forecast to the exact second', async t => {
+    const h = simulation(t, [{remainingTimeObject: 'remaining', powerObject: 'meter', profileJson: '[800,200]'}]);
+    const start = BASE - SLOT * 3;
+    h.state('status.0', 'Running', start);
+    h.forecast([0, 0]);
+    for (const [seconds, at] of [[2700, start - 1], [1, BASE - 60000], [2700, BASE + 1], [0, BASE], [-1, BASE], [90000, BASE]]) {
+        h.state('remaining', seconds, at);
+        await h.tick();
+        assert.deepEqual(h.forecastRuns, []);
+    }
+    h.state('remaining', 513);
+    await h.tick();
+    assert.equal(h.forecastRuns[0].tailW, 500, 'the profile mean is used until a plug reading is available');
+    assert.equal(JSON.parse(h.own.get('Plan.Appliances_48h_JSON')).series[0].valueW, 500 * 513 / 900);
+    h.at(BASE + SLOT);
+    h.state('status.0', 'Running', BASE + SLOT);
+    h.state('remaining', 400);
+    await h.tick();
+    assert.equal(h.forecastRuns[0].end, BASE + SLOT + 400000, 'a shorter current countdown also clips the learned curve');
+});
+
 test('a sixth program starts with its appliance average, then uses its own measured run', async t => {
     const h = simulation(t, [
         {name: 'Gerät', mode: 'automatic', programObject: 'selected', activeProgramObject: 'active',
@@ -569,8 +629,8 @@ test('a local run supplies load with a missing grid plan; observation previews a
     assert.deepEqual(h.writes, []);
 });
 
-test('a manual run triggers the live engine rebuild once, then its physical end restores the grid forecast', async t => {
-    const h = simulation(t, [{profileJson: '[900,300]'}]);
+test('a manual run and its overrun update house and grid forecasts until the physical end', async t => {
+    const h = simulation(t, [{profileJson: '[900,300]', remainingTimeObject: 'remaining', powerObject: 'plug'}]);
     const start = BASE + 5 * 60000;
     h.at(BASE + 10 * 60000);
     h.state('remote.0', false);
@@ -599,6 +659,14 @@ test('a manual run triggers the live engine rebuild once, then its physical end 
     assert.equal(JSON.parse(h.own.get('Forecast.HouseLoad_48h_JSON'))[0].applianceW, 600);
     await h.tick();
     assert.equal(rebuild, null);
+    h.at(BASE + 40 * 60000);
+    h.state('remaining', 20 * 60);
+    h.state('plug', 450);
+    await pollAndRebuild();
+    assert.equal(JSON.parse(h.own.get('Forecast.HouseLoad_48h_JSON'))[0].applianceW, 400);
+    assert.equal(grid()[0].applianceW, 450, 'only future minutes contribute to the remaining grid budget');
+    assert.equal(grid()[1].applianceW, 450);
+    assert.equal(grid()[2].applianceW, undefined);
     h.state('status.0', 'Finished');
     await pollAndRebuild();
     assert.ok(grid().every(point => !point.applianceW));

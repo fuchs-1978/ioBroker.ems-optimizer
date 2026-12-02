@@ -684,6 +684,7 @@
   "Program profile (W per 15 min, JSON array)": "程序功率曲线（每 15 分钟 W，JSON 数组）",
   "Selected program object": "所选程序对象",
   "Active program object": "当前程序对象",
+  "Remaining program time object (seconds, optional)": "程序剩余时间数据点（秒，可选）",
   "Finished status value": "已完成状态值",
   "Start selected program": "启动所选程序",
   "mW": "mW",

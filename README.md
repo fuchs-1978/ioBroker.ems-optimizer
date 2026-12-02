@@ -98,6 +98,10 @@ npm run test:equivalence
 
 ## Changelog
 
+### 0.17.0-alpha.357 (2026-12-02)
+
+- Use the full vehicle SoC for morning charging and keep the granted current through small changes in the remaining energy. Include a running appliance's reported remaining time and measured average power in the 48-hour forecast. [Release notes](docs/release-0.17.0-alpha.357.md)
+
 ### 0.17.0-alpha.356 (2026-12-01)
 
 - After a one-amp PV charging reduction, require three grid readings over at least ten seconds before returning to the higher current. [Release notes](docs/release-0.17.0-alpha.356.md)
