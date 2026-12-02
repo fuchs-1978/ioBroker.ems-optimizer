@@ -684,6 +684,7 @@
   "Program profile (W per 15 min, JSON array)": "Perfil del programa (W por 15 min, matriz JSON)",
   "Selected program object": "Objeto del programa seleccionado",
   "Active program object": "Objeto del programa activo",
+  "Remaining program time object (seconds, optional)": "Objeto de tiempo restante del programa en segundos (opcional)",
   "Finished status value": "Valor de estado finalizado",
   "Start selected program": "Iniciar el programa seleccionado",
   "mW": "mW",

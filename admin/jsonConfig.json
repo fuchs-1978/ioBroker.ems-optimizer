@@ -9024,6 +9024,12 @@
             },
             {
               "type": "text",
+              "attr": "remainingTimeObject",
+              "title": "Remaining program time object (seconds, optional)",
+              "default": ""
+            },
+            {
+              "type": "text",
               "attr": "finishedValue",
               "title": "Finished status value",
               "default": ""

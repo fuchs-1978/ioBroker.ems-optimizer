@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.356",
+    "version": "0.17.0-alpha.357",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.357": {
+        "en": "Morning charging uses the full vehicle SoC. Running appliances use their remaining time and measured power in the forecast.",
+        "de": "Die Morgenladung nutzt den ungerundeten Fahrzeug-SoC. Laufende Haushaltsgeräte gehen mit Restzeit und gemessener Leistung in die Prognose ein.",
+        "es": "La carga matutina utiliza el nivel de batería sin redondear. La previsión incluye el tiempo restante y la potencia medida de los aparatos en marcha.",
+        "fr": "La recharge du matin utilise le niveau de batterie sans arrondi. La prévision tient compte du temps restant et de la puissance mesurée des appareils en marche.",
+        "it": "La ricarica mattutina usa lo stato di carica senza arrotondamenti. La previsione include il tempo residuo e la potenza misurata degli elettrodomestici in funzione.",
+        "nl": "Het laden in de ochtend gebruikt de onafgeronde accustand. De prognose houdt rekening met de resterende tijd en het gemeten vermogen van draaiende apparaten.",
+        "pl": "Poranne ładowanie uwzględnia dokładny stan naładowania. Prognoza obejmuje pozostały czas i zmierzoną moc pracujących urządzeń.",
+        "pt": "O carregamento matinal usa o nível de carga sem arredondamento. A previsão inclui o tempo restante e a potência medida dos aparelhos em funcionamento.",
+        "ru": "Утренняя зарядка использует уровень заряда без округления. Прогноз учитывает оставшееся время и измеренную мощность работающих приборов.",
+        "uk": "Ранкове заряджання використовує рівень заряду без округлення. Прогноз враховує залишковий час і виміряну потужність увімкнених приладів.",
+        "zh-cn": "早晨充电采用未经舍入的车辆电量。负荷预测会计入运行中家电的剩余时间和实测功率。"
+      },
       "0.17.0-alpha.356": {
         "en": "After a one-amp reduction during PV charging, the wallbox waits for sustained surplus before returning to the higher current.",
         "de": "Nach einem Schritt um ein Ampere nach unten wartet die Wallbox beim PV-Laden auf anhaltenden Überschuss, bevor sie wieder hochregelt.",
@@ -81,19 +94,6 @@
         "ru": "Плановая зарядка продолжается на стыке соседних четвертей часа с одинаковым тарифом. Автомобиль сохраняет ток, пока он нужен для зарядки за оставшееся время.",
         "uk": "Заплановане заряджання триває на межі сусідніх чвертей години з однаковим тарифом. Автомобіль зберігає струм, доки він потрібен для заряджання протягом решти тарифного періоду.",
         "zh-cn": "预约充电可在价格相同的相邻 15 分钟时段之间持续进行。只要剩余低价时段仍需要当前电流，车辆就会保持这个电流。"
-      },
-      "0.17.0-alpha.350": {
-        "en": "An authorized tariff charge starts as soon as the wallbox is ready. For a booked departure, the EMS spreads the required energy across the cheap window using whole-amp steps.",
-        "de": "Eine freigegebene Tarifladung startet, sobald die Wallbox bereit ist. Für eine gebuchte Abfahrt verteilt das EMS die benötigte Energie mit ganzen Ampere möglichst gleichmäßig über das günstige Fenster.",
-        "es": "La carga con tarifa autorizada empieza en cuanto el cargador está listo. Para una salida programada, el EMS reparte la energía necesaria por la franja barata con ajustes de un amperio.",
-        "fr": "Une recharge autorisée au tarif prévu démarre dès que la borne est prête. Pour un départ programmé, le système répartit l’énergie nécessaire sur la plage la moins chère par pas d’un ampère.",
-        "it": "La ricarica autorizzata in fascia tariffaria inizia appena la wallbox è pronta. Per una partenza programmata il sistema distribuisce l’energia nella fascia più economica con incrementi di un ampere.",
-        "nl": "Een toegestane tarieflading begint zodra de laadpaal klaar is. Voor een gepland vertrek verdeelt het EMS de benodigde energie over het goedkope tijdvak in stappen van één ampère.",
-        "pl": "Ładowanie w zatwierdzonym oknie taryfowym zaczyna się, gdy ładowarka jest gotowa. Przed planowanym wyjazdem system równomiernie rozkłada energię w tanim oknie, dobierając prąd co jeden amper.",
-        "pt": "O carregamento autorizado pela tarifa começa assim que o carregador está pronto. Para uma partida agendada, o sistema distribui a energia necessária pela janela mais barata em passos de um ampere.",
-        "ru": "Зарядка по разрешённому тарифу начинается, как только станция готова. К запланированному отъезду система распределяет нужную энергию по дешёвому интервалу, меняя ток с шагом в один ампер.",
-        "uk": "Заряджання за дозволеним тарифом починається, щойно станція готова. До запланованого від’їзду система розподіляє потрібну енергію в дешевому інтервалі, змінюючи струм із кроком в один ампер.",
-        "zh-cn": "按电价计划授权的充电会在充电桩就绪后立即开始。对于预约出发，能源管理系统以一安培为步长调整电流，在低价时段内尽量均匀地充入所需电量。"
       }
     },
     "titleLang": {

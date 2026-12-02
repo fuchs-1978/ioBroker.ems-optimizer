@@ -223,6 +223,70 @@ const nightTariff = [1, 2, 3, 4].flatMap(quarter => [
     {quarter, from: '23:00', to: '24:00', level: 'low'}
 ]);
 
+test('only an existing grant in the same cheap block needs a minute of slack to step down', async () => {
+    const now = date('2026-12-02T04:50'), end = date('2026-12-02T05:00');
+    const h = await morningPlant({start: now - 60000, cheap: true});
+    h.config.gridTariffRules = nightTariff;
+    const prices = h.engineContext.readPriceContext(now);
+    const ct = h.engineContext.evaluatePriceAt(now, prices).totalCt;
+    const running = {from: now - 300000, until: end, ct, powerW: 2300};
+    function current(energyWh, grantW = 2300, previous = running, maxA = 23) {
+        const powerW = maxA * 230, window = {minA: 6, stepW: 230, powerW,
+            hours: energyWh / powerW / 0.8, hoursAt: watts => energyWh / watts};
+        const slots = h.engineContext.morningTariffWindows(now, date('2026-12-02T06:00'), window, prices, previous, grantW);
+        const active = slots.find(s => s.from <= now && now < s.until);
+        return (active.powerW ?? powerW) / 230;
+    }
+    const nearlyFull = 9 * 230 * 570 / 3600;
+    assert.equal(current(nearlyFull), 10);
+    assert.equal(current(nearlyFull, 0), 9);
+    assert.equal(current(nearlyFull, 2300, {...running, ct: ct + 1}), 9);
+    assert.equal(current(nearlyFull, 2300, running, 9), 9);
+    assert.equal(current(9 * 230 * 540 / 3600), 9, 'the lower stage leaves one full minute');
+    assert.equal(current(10.5 * 230 / 6), 11, 'additional energy is funded immediately');
+});
+
+for (const [name, capacity, target, averageA] of [['Mii', 32.3, 70, 9.25], ['EQV', 90, 50, 18.1]]) {
+    test(name + ' holds its morning current across displayed SoC steps near the end of the cheap window', async () => {
+        const from = date('2026-12-02T04:50'), end = date('2026-12-02T05:00');
+        const h = await morningPlant({start: from - 60000, cheap: true, soc: target});
+        h.config.gridTariffRules = nightTariff;
+        h.config.wb2CommissioningMaxA = 23;
+        h.own(root + 'MaxCurrent1P_A', 32);
+        h.own('Config.Wallbox2MaxPower_W', 23 * 230);
+        h.own('Config.Wallbox2VehicleCapacity_kWh', capacity);
+        h.put('DP_WB2_MIN_SOC', target);
+        // The meter advances in Wh. The dashboard crosses a 0.1% boundary
+        // roughly once a minute, although the delivered energy is continuous.
+        let remainingWh = (end - from) / 3600000 * averageA * 230;
+        const soc = () => target - Math.round(remainingWh) * 0.9 / (capacity * 10);
+        await h.replayAt(from, [['DP_WB2_SOC', soc()]]);
+        const commands = [];
+        let roundedBeforeGoal = false;
+        for (let t = from; t < end && soc() < target; t += 2000) {
+            h.put('DP_WB2_SOC', soc());
+            await h.advance(2);
+            if (h.value(root + 'SoC_pct') === target) {
+                assert.ok(h.run('vehicleState(2).departureSocPct') < target);
+                roundedBeforeGoal = true;
+            }
+            if (t >= from + 90000) commands.push(h.physical().wbPowerW / 230);
+            // Start the replay inside the existing charge, then let metered
+            // energy follow the actual physical output of the controller.
+            const deliveredW = t < from + 90000 ? averageA * 230 : h.physical().wbPowerW * 0.97;
+            remainingWh -= deliveredW * 2 / 3600;
+        }
+        assert.equal(commands[0], Math.ceil(averageA));
+        assert.ok(commands.every((amps, i) => amps >= 6 && (i === 0 || amps <= commands[i - 1])),
+            'no repeated up/down commands while the measured rate covers the remaining energy: ' + [...new Set(commands)]);
+        assert.ok(roundedBeforeGoal);
+        assert.ok(soc() >= target, 'the measured charge reaches the goal within the cheap window');
+        await h.replayAt(end, [['DP_WB2_SOC', target]]);
+        await h.advance(12);
+        assert.equal(h.physical().allow, 0);
+    });
+}
+
 async function hamburgPlant(start, soc = 74, parallel = true) {
     const h = await morningPlant({start, soc, trip: hamburg, cheap: true, parallel});
     h.config.gridTariffRules = nightTariff;
