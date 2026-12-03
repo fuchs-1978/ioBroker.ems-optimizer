@@ -1,0 +1,9 @@
+# Alpha 359 – Gemeinsame Lastglättung bei der Morgenladung
+
+Zwei Fahrzeuge mit flexibler täglicher Mindestladung können sich im selben günstigen Tarifblock zeitlich überlappen. Das EMS prüft jetzt, ob ein früherer Start eines Fahrzeugs mit einem zulässigen ganzzahligen Ladestrom die Netzlastspitze verringert. Das zweite Ladefenster bleibt unverändert. Die Verschiebung setzt eine aktuelle vollständige Hauslastprognose ohne PV im Tarifblock voraus. Beide Fahrzeuge müssen oberhalb der Mobilitätsreserve liegen; individuelle Buchungen, manuelle Mindestströme und optionale Preisladeaufträge haben Vorrang. Ein drittes Fahrzeug mit möglichem Pflichtbedarf schließt die Verschiebung aus.
+
+Im Modellvergleich aus [#564](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/564) bleiben 13,000 kWh und 1,011 kWh im selben Niedertarifblock. Das erste Fahrzeug startet 23:00 Uhr mit 11 A statt 23:15 Uhr mit 10 A; das zweite startet unverändert um 04:15 Uhr mit 6 A. Die prognostizierte Viertelstunden-Netzspitze sinkt von 4.270 W auf 3.489 W (18,3 %). Eine Reserve von mindestens fünf Minuten vor dem zweiten Fenster muss bei der anfänglichen Planung verfügbar sein.
+
+Die Berechnung und die Live-Mindestladung nutzen denselben Fahrzeugplan. Ein bereits angenommenes Fenster wird nicht ohne Anlass zwischen Fahrzeugen getauscht. Ändert sich die Ladefähigkeit, der Bedarf oder der Tarif so, dass die Reservierung nicht mehr ausreicht, greift die bisherige individuelle Morgenplanung mit unverändertem spätestem Pflichtladestart. Fahrzeug- und Netzgrenzen, Phasensteuerung, Bedienfreigaben, SoC-Grenzen und die tatsächliche Lastregelung bleiben wirksam.
+
+Der Regressionstest prüft den Modellwert sowie Start, bestätigte Stromstufe und Stopp in der simulierten Ausgangslogik. Eine reale Leistungssenkung an der Anlage ist erst nach Installation und natürlicher Beobachtung nachweisbar.

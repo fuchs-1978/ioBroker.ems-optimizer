@@ -223,6 +223,108 @@ const nightTariff = [1, 2, 3, 4].flatMap(quarter => [
     {quarter, from: '23:00', to: '24:00', level: 'low'}
 ]);
 
+test('two daily minima share the same cheap block without overlapping their scheduled grid load', async () => {
+    const evening = date('2026-12-03T19:55'), start = date('2026-12-03T23:00');
+    const second = date('2026-12-04T04:15'), end = date('2026-12-04T05:00');
+    const h = await plant({initialTime: evening, startDelayS: 0, split: false, initialSurplusW: 0,
+        wallboxIndex: 2, mii: true, sourceQuality: 0,
+        nativeConfig: {wallboxParallelChargingEnabled: true, dhwControlEnabled: false,
+            wb0DeadlineEnabled: true, wb2DeadlineEnabled: true, wb0MinimumSocByDepartureEnabled: true,
+            wb2MinimumSocByDepartureEnabled: true, wb2CommissioningMaxA: 23, wb2TaperEnabled: false,
+            gridFeeSource: 'schedule', gridTariffYear: 2026, gridTariffBasis: 'gross',
+            gridTariffLowCt: 1, gridTariffStandardCt: 12, gridTariffHighCt: 20, gridTariffRules: nightTariff}});
+    h.own('Devices.MyPV_DHW.Present', false);
+    h.own('Config.VehicleChargingEfficiency_pct', 90);
+    for (const [wb, capacity, soc] of [[0, 90.99, 49], [2, 90, 37]]) {
+        h.own(`Config.Wallbox${wb}VehicleCapacity_kWh`, capacity);
+        h.own(`Config.Wallbox${wb}PriceChargingEnabled`, false);
+        h.own(`Config.Wallbox${wb}MaxPower_W`, 5290);
+        h.own(`Vehicles.Wallbox${wb}.MobilityReserve_pct`, 20);
+        h.put(`DP_WB${wb}_SOC`, soc); h.put(`DP_WB${wb}_MIN_SOC`, 50); h.put(`DP_WB${wb}_TARGET`, 90);
+    }
+    h.run("CFG.dp.dynamicEnergyPriceEnabled='';CFG.dp.dynamicGridFeeEnabled=''");
+    h.own('Config.DynamicEnergyPriceEnabled', false);
+    h.own('Config.DynamicGridFeeEnabled', true);
+    await h.advance(12);
+    const duty = wb => JSON.parse(h.value(`Vehicles.Wallbox${wb}.DeparturePlan_JSON`)).morning;
+    assert.equal(duty(2).windows[0].from, start + 900000);
+    assert.equal(duty(2).windows[0].powerW, 2300);
+    assert.equal(duty(0).windows[0].from, second);
+    const loads = [959,817,743,718,803,780,717,722,737,650,660,700,775,674,657,664,607,588,604,651,658,590,584,642];
+    const revise = data => {
+        data.house = data.house.map(s => ({...s, valueW: loads[(s.timestamp - start) / 900000] ?? 650}));
+        h.own('Forecast.HouseLoad_48h_JSON', JSON.stringify(data.house));
+        h.own('Forecast.PV_48h_JSON', JSON.stringify(data.pv));
+        h.own('Forecast.LastUpdate', h.now());
+    };
+    const original = forecastTrip(h, undefined, data => {
+        data.house = data.house.map(s => ({...s, valueW: loads[(s.timestamp - start) / 900000] ?? 650}));
+    });
+    const peak = () => Math.max(...JSON.parse(h.value('Plan.GridPower_48h_JSON'))
+        .filter(p => start <= p.timestamp && p.timestamp < end).map(p => p.valueW));
+    const before = peak();
+    const after = forecastTrip(h, undefined, revise);
+    const moved = duty(2).windows[0];
+    assert.equal(moved.from, start);
+    assert.equal(moved.until, second);
+    assert.equal(moved.powerW, 2530);
+    assert.equal(duty(0).windows[0].from, second);
+    const sum = points => points.reduce((wh, p) => wh + p.valueW / 4, 0);
+    assert.ok(Math.abs(sum(original) - 13000) < 5);
+    assert.ok(Math.abs(sum(after) - 13000) < 5);
+    assert.ok(Math.abs(sum(JSON.parse(h.value('Plan.Wallbox0_48h_JSON'))) - 1011) < 5);
+    assert.equal(before, 4270);
+    assert.equal(peak(), 3489);
+    // At the earlier start the same published schedule drives the real
+    // allocator and the simulated output, not merely the chart.
+    await h.replayAt(start + 1000, [['ems.0.Forecast.LastUpdate', start + 1000], ['DP_WB2_SOC', 37], ['DP_WB0_SOC', 49]]);
+    assert.equal(duty(2).windows[0].powerW, 2530, JSON.stringify([duty(2), duty(0)]));
+    await h.advance(150);
+    assert.equal(h.physical().wbPowerW, 2530, h.diagnostic());
+    assert.equal(h.physical().miiPowerW, 0, h.diagnostic());
+    assert.equal(duty(2).windows[0].powerW, 2530);
+    const later = start + 3600000;
+    await h.replayAt(later, [['ems.0.Forecast.LastUpdate', later], ['DP_WB2_SOC', 39.53], ['DP_WB0_SOC', 49]]);
+    assert.equal(duty(2).windows[0].powerW, 2530, 'the accepted duty survives the next quarter and SoC update');
+    assert.equal(duty(2).windows[0].until, second);
+    h.own('Forecast.LastUpdate', 0);
+    await h.advance(5);
+    assert.equal(duty(2).windows[0].powerW, 2530, 'missing load forecast alone cannot change an active reservation');
+    h.own('Forecast.LastUpdate', h.now());
+    // Loss of the partner's permission must not create a new command for it.
+    h.put('DP_WB0_ALLOW', false);
+    await h.advance(5);
+    assert.equal(h.physical().miiPowerW, 0);
+    assert.ok(!duty(2).windows.some(s => s.peakShift));
+    const finished = second - 5 * 60000;
+    await h.replayAt(finished, [['ems.0.Forecast.LastUpdate', finished], ['DP_WB2_SOC', 50], ['DP_WB0_ALLOW', true], ['DP_WB0_SOC', 49]]);
+    await h.advance(30);
+    assert.equal(h.physical().wbPowerW, 0, h.diagnostic());
+    await h.replayAt(second + 1000, [['ems.0.Forecast.LastUpdate', second + 1000], ['DP_WB2_SOC', 50], ['DP_WB0_SOC', 49]]);
+    await h.advance(30);
+    assert.equal(h.physical().miiPowerW, 1380, h.diagnostic());
+    assert.equal(h.physical().wbPowerW, 0);
+});
+
+test('a morning peak trial cannot exceed the available current, cross tariffs or displace a running duty', async () => {
+    const h = await morningPlant();
+    const choose = h.engineContext.morningPeakChoice;
+    const start = date('2026-11-28T00:00'), end = start + 6 * 3600000, now = start - 3600000;
+    const ct = 20, stepW = 230, block = {from: start, until: end, ct};
+    const house = Array.from({length: 24}, (_, i) => ({timestamp: start + i * 900000, valueW: 600}));
+    const duty = (index, wh, from, powerW, cap = 5290) => ({index, due: end - 900000,
+        slot: {from, until: end, powerW, ct}, window: {hours: wh / cap / 0.8, hoursAt: w => wh / w,
+            minA: 6, stepW, powerW: cap}});
+    const long = duty(0, 13000, start + 900000, 2300), short = duty(2, 1011, end - 2700000, 1380);
+    assert.equal(choose(now, long, short, block, house).slot.powerW, 2530);
+    const capped = {...long, window: {...long.window, powerW: 2300}};
+    assert.equal(choose(now, capped, short, block, house), null);
+    assert.equal(choose(now, long, {...short, slot: {...short.slot, ct: 21}}, block, house), null);
+    assert.equal(choose(now, {...long, running: true}, short, block, house), null);
+    const taper = {...long, window: {...long.window, hoursAt: w => 12000 / w + 1000 / Math.min(w, 1380)}};
+    assert.equal(choose(now, taper, short, block, house), null);
+});
+
 test('only an existing grant in the same cheap block needs a minute of slack to step down', async () => {
     const now = date('2026-12-02T04:50'), end = date('2026-12-02T05:00');
     const h = await morningPlant({start: now - 60000, cheap: true});

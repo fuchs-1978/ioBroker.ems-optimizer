@@ -98,6 +98,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-alpha.359 (2026-12-03)
+
+- Stagger two flexible morning minimum charges within the same cheap tariff block when it lowers the forecast grid peak without changing energy or the deadline fallback. [Release notes](docs/release-0.17.0-alpha.359.md)
+
 ### 0.17.0-alpha.358 (2026-12-02)
 
 - Reduce the number of subscribed forecast states and the memory needed for historical load profiles, recorder recovery and shadow previews. [Memory benchmarks and release notes](docs/release-0.17.0-alpha.358.md)
