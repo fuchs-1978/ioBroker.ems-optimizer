@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.358",
+    "version": "0.17.0-alpha.359",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.359": {
+        "en": "Separate flexible morning charging windows when this lowers the forecast grid peak at the same tariff and energy.",
+        "de": "Flexible Morgenladefenster zeitlich trennen, wenn dies bei gleichem Tarif und Energiebedarf die prognostizierte Netzlastspitze senkt.",
+        "es": "Separar los periodos flexibles de carga matutina si reduce el pico previsto con la misma tarifa y energía.",
+        "fr": "Décaler les créneaux flexibles de recharge matinale si cela réduit le pic prévu à tarif et énergie identiques.",
+        "it": "Separare le finestre flessibili di ricarica matutina se riduce il picco previsto a parità di tariffa ed energia.",
+        "nl": "Scheid flexibele ochtendlaadvensters als dit de verwachte piek verlaagt bij gelijk tarief en energie.",
+        "pl": "Rozdziel elastyczne okresy ładowania porannego, jeśli obniża to prognozowany szczyt przy tej samej taryfie i energii.",
+        "pt": "Separar as janelas flexíveis de carregamento matinal se reduzir o pico previsto com a mesma tarifa e energia.",
+        "ru": "Разделять гибкие интервалы утренней зарядки, если это снижает прогнозируемый пик при том же тарифе и энергии.",
+        "uk": "Розділяти гнучкі інтервали ранкового заряджання, якщо це знижує прогнозований пік за того самого тарифу й енергії.",
+        "zh-cn": "在电价和能量相同且能降低预测电网峰值时，将灵活的早晨充电时段错开。"
+      },
       "0.17.0-alpha.358": {
         "en": "Reduce memory use in forecast inputs, history profiles, the recorder journal and the shadow controller.",
         "de": "Prognoseeingänge, Historienprofile, Aufzeichnungsjournal und Schattenregler benötigen weniger Arbeitsspeicher.",
@@ -81,19 +94,6 @@
         "ru": "Излишек солнечной энергии остаётся доступным для аккумулятора, пока обязательная зарядка автомобиля ожидает новых измерений.",
         "uk": "Надлишок сонячної енергії залишається доступним для акумулятора, поки обов’язкове заряджання автомобіля очікує нових вимірювань.",
         "zh-cn": "车辆必需充电等待新的电气测量值时，光伏剩余功率仍可供储能使用。"
-      },
-      "0.17.0-alpha.352": {
-        "en": "Open measurement setup from the EMS overview. Select grid import, grid export and total PV power once and check their live readings in the overview.",
-        "de": "Die EMS-Übersicht führt direkt zu den Messwerten. Netzbezug, Einspeisung und gesamte PV-Leistung lassen sich dort einmal zuordnen und in der Übersicht als Livewerte prüfen.",
-        "es": "La vista general del EMS abre la configuración de medidas. Asigna una sola vez el consumo de red, el vertido y la potencia fotovoltaica total y comprueba sus lecturas en la vista general.",
-        "fr": "La vue d’ensemble de l’EMS ouvre les mesures. Associez une seule fois le soutirage, l’injection et la puissance photovoltaïque totale, puis vérifiez les valeurs dans la vue d’ensemble.",
-        "it": "Dal riepilogo EMS si accede alle misure. Configura una sola volta prelievo, immissione e potenza fotovoltaica totale e verifica i valori nel riepilogo.",
-        "nl": "Open de meetinstellingen vanuit het EMS-overzicht. Koppel netafname, teruglevering en totaal PV-vermogen één keer en controleer de meetwaarden in het overzicht.",
-        "pl": "Z przeglądu EMS można przejść do konfiguracji pomiarów. Przypisz raz pobór z sieci, oddawanie do sieci i łączną moc PV, a następnie sprawdź bieżące wartości w przeglądzie.",
-        "pt": "O resumo do EMS dá acesso à configuração das medições. Associe apenas uma vez o consumo da rede, a injeção e a potência fotovoltaica total e confira as leituras no resumo.",
-        "ru": "Из обзора EMS можно открыть настройку измерений. Один раз укажите потребление из сети, отдачу и суммарную солнечную мощность и проверьте текущие показания в обзоре.",
-        "uk": "З огляду EMS можна перейти до налаштування вимірювань. Один раз виберіть споживання з мережі, віддачу та сумарну сонячну потужність і перевірте поточні показники в огляді.",
-        "zh-cn": "从 EMS 概览可直接打开测量设置。只需配置一次取电功率、送电功率和光伏总功率，即可在概览中查看实时读数。"
       }
     },
     "titleLang": {
