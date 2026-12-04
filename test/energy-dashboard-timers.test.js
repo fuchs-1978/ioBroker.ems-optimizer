@@ -18,7 +18,7 @@ const dashboard = vm.runInNewContext([
     section('function normalizedDeparture(', 'function wallboxDelayIds('),
     section('function wallboxDelayIds(', 'function fastIds('),
     section('function renderCountdown(', 'function renderCarStatus('),
-    '({wallboxDelayIds, wallboxDelay, renderRunningCountdown, planGoalWrites, goalTripText, departureGoalFields})'
+    '({wallboxDelayIds, wallboxDelay, renderRunningCountdown, planGoalWrites, goalTripText, departureGoalFields, departureLineText})'
 ].join('\n'), {INSTANCE: 'ems-optimizer.0', SNAPSHOT_MAX_AGE: 30000});
 
 test('vehicle timers use the correct controller channels for each wallbox', () => {
@@ -127,4 +127,30 @@ test('an open EQE dialog expires only the saved trip while preserving unsubmitte
         assert.deepEqual([ui.tripDate.value,ui.goalInputs.time.value,ui.tripSoc.value],
             edited ? ['2026-11-30','06:00','100'] : ['','','']);
     }
+});
+
+test('a missed departure remains visible and can be cleared until the EMS ends its charging session', () => {
+    const now = Date.parse('2026-12-04T15:00:00+01:00');
+    const booking = {date:'2026-12-04', time:'15:00', soc:80, allowGrid:true};
+    const plan = {clock:'2026-12-04T15:00', at:now, zone:'Europe/Berlin', overdue:true};
+    const fields = dashboard.departureGoalFields(booking,plan,'',now + 1000);
+    assert.match(dashboard.departureLineText({...plan,requestedSoc:80,gridGoal:80},now),/Abfahrtsziel offen.*04\.12\.2026, 15:00 Uhr.*80 %/);
+    assert.match(dashboard.departureLineText({...plan,clock:'15:00',requestedSoc:80,gridGoal:60,pendingDeparture:{goal:60}},now),/Abfahrtsziel offen.*15:00 Uhr.*60 %$/);
+    assert.equal(dashboard.departureLineText({...plan,overdue:false},now),'');
+    assert.equal(fields.tripSoc,80);
+    assert.equal(fields.expiredTrip,false);
+    assert.equal(dashboard.departureGoalFields(booking,{...plan,clock:'2026-12-03T15:00'},'',now).expiredTrip,true);
+    const cleared = {...fields,time:'',date:'',tripSoc:null,allowGrid:false};
+    assert.deepEqual(Array.from(dashboard.planGoalWrites(fields,cleared)), ['time','trip']);
+    const ui = {goalDialog:{open:true}, savingVehicle:false, goalBaseline:{...fields,plan:{...plan,overdue:false}},
+        tripDate:{value:booking.date}, tripSoc:{value:'80',valueAsNumber:80}, tripGrid:{checked:true},
+        goalInputs:{time:{value:booking.time}}, syncGoalButtons() {}, plan, now,
+        departureGoalFields:dashboard.departureGoalFields, goalTripText:dashboard.goalTripText};
+    vm.runInNewContext(section('function draftGoals()', 'function sameGoals(')
+        + section('function expireVisibleDeparture(', 'function fillGoals(')
+        + '\nexpireVisibleDeparture(now,plan);', ui);
+    assert.equal(ui.goalBaseline.plan.overdue,true);
+    assert.equal(ui.tripDate.value,booking.date);
+    vm.runInNewContext('expireVisibleDeparture(now+2000,{at:0,clock:""});',ui);
+    assert.equal(ui.tripDate.value,'');
 });
