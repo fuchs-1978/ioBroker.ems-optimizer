@@ -274,7 +274,9 @@ Unter **Wallboxen allgemein → Zeitpunkt für den geplanten Mindest-SoC** ist *
 
 Kommt ein Fahrzeug mit 25 % zurück, fordert es bei 30 % Reserve sofort die ersten fünf Prozentpunkte an. Bei 50 % Minimum lassen sich die weiteren 20 Prozentpunkte bis 06:00 Uhr einplanen, auch bei ausgeschalteter optionaler Preisladung. Stehen Reserve und Minimum beide auf 50 %, fordert das Fahrzeug den gesamten Bedarf bis 50 % sofort an. Bleibt es über 06:00 Uhr angeschlossen, holt es einen offenen Mindestbedarf nach. [Beispiele und Einstellungen](docs/release-0.17.0-alpha.344.md)
 
-Während einer laufenden Morgenladung rechnet das EMS mit dem ungerundeten wirksamen SoC. Im günstigen Tarifblock senkt es den Ladestrom bei langsam sinkendem Bedarf erst, wenn die kleinere ganze Ampere-Stufe mindestens eine Minute Reserve bis zum Ende des Ladefensters lässt. Zusätzlicher Bedarf und wirksame Anschlussgrenzen können den Strom im selben Zyklus ändern. [Morgenladung im Niedertarif](docs/release-0.17.0-alpha.357.md)
+Während der Morgenladung wählt das EMS im laufenden günstigen Tarifblock die kleinste ausreichende ganze Ampere-Stufe. Liegt der Bedarf nur kurz knapp über dem bereits freigegebenen Strom, wartet das EMS mit der Erhöhung, solange genug Zeit zum Aufholen bleibt. Für eine Absenkung muss die kleinere Stufe mindestens eine Minute bis zum Fensterende übrig lassen. Wird die Zeit knapp, erhöht das EMS den Strom sofort im Rahmen der Fahrzeug- und Anschlussgrenzen.
+
+Ist **SoC aus gemessener Ladeenergie schätzen** aktiviert, kann das EMS für die Stromwahl die an der Wallbox gemessenen kWh weiterzählen, wenn das Fahrzeug seinen Ladestand in ganzen Prozent meldet. So verursacht eine neue Prozentmeldung allein keinen großen Stromsprung. Eine bestätigte Zielmeldung beendet die Morgenladung. [Stromwahl bei der Morgenladung](docs/release-0.17.0-alpha.360.md)
 
 ### Alternative mit eingestellter Abfahrtszeit
 
