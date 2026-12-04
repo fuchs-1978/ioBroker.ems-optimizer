@@ -23,6 +23,20 @@ test('missing evidence, inactive deadlines, withdrawal and reached goals stay di
         [w, {...input, efficiencyPct: 0}, true, 'unknown']])
         assert.equal(feasibility(vehicle, data, now, current).status, expected);
 });
+test('an unfinished departure is overdue while the same active booking is eligible to continue', () => {
+    const at = now - 1000;
+    const booking = {...input, departureAt: at, departurePlan: {at, overdue: true}};
+    const result = feasibility(w, booking, now, true);
+    assert.equal(result.status, 'overdue');
+    assert.equal(result.departureAt, at);
+    assert.ok(result.acRequiredKWh > 0);
+    assert.equal(result.plannedAcKWh, null);
+    const minimumOnly = {...booking, departurePlan: {at, overdue: true, pendingDeparture: {goal: 55}}};
+    assert.equal(feasibility(w, minimumOnly, now, true).batteryRequiredKWh, 2.5);
+    assert.equal(feasibility({...w, UserRelease: false}, booking, now, true).status, 'blocked');
+    assert.equal(feasibility({...w, SoC_pct: 60}, booking, now, true).status, 'reached');
+    assert.equal(feasibility(w, {...booking, departurePlan: {at: at - 1, overdue: true}}, now, true).status, 'unknown');
+});
 test('partial slots, overlaps and malformed series cannot double-spend planning energy', () => {
     assert.equal(plannedEnergy([{timestamp: now - 450000, valueW: 4000}], now, now + 3600000), 0.5);
     assert.equal(plannedEnergy([input.series[0], input.series[0]], now, input.departureAt), null);

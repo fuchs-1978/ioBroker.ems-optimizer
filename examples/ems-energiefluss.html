@@ -612,7 +612,14 @@ function readGoalJson(state) {
 }
 function tripSummary(date,time,soc) {
   const [year,month,day] = date.split("-");
-  return day+"."+month+"."+year+", "+time+" Uhr"+(soc == null ? "" : " · "+soc+" %");
+  return (date ? day+"."+month+"."+year+", " : "")+time+" Uhr"+(soc == null ? "" : " · "+soc+" %");
+}
+function departureLineText(trip,now) {
+  if (!(trip?.at > 0) || !(trip.at > now || trip.overdue === true) || typeof trip.clock !== "string" || !trip.clock) return "";
+  const [first, time] = trip.clock.split("T");
+  const goal = time ? trip.requestedSoc ?? trip.gridGoal : trip.pendingDeparture?.goal ?? trip.gridGoal;
+  return (trip.overdue ? "Abfahrtsziel offen · " : "Abfahrt ")+tripSummary(time ? first : "",time ?? first,goal)
+    +(goal > trip.gridGoal ? " · Netz bis "+trip.gridGoal+" %" : "");
 }
 function localDepartureMinute(zone, instant = new Date()) {
   const parts = new Intl.DateTimeFormat("de-DE",{timeZone:zone || "Europe/Berlin", year:"numeric", month:"2-digit",
@@ -636,7 +643,8 @@ function departureGoalFields(booking,plan,recurring,now = Date.now()) {
   const at = clock && plan?.clock === clock && Number.isFinite(plan.at) && plan.at > 0
     ? plan.at : clock ? departureInstant(clock,plan?.zone) : null;
   if (booking && at === null) throw Error("Die gespeicherte Abfahrt hat keine gültige Ortszeit.");
-  const active = at > now ? booking : null;
+  const continuing = plan?.overdue === true && plan.clock === clock && plan.at === at;
+  const active = at > now || continuing ? booking : null;
   // An expired one-off still masks a retained recurring clock in the EMS.
   const time = normalizedDeparture(active?.time ?? (booking || plan?.morning ? "" : recurring));
   if (time === null) throw Error("Die vorhandene Abfahrt hat ein anderes Zeitformat. Bitte im EMS prüfen.");
@@ -1032,12 +1040,11 @@ function renderCarStatus(tile, car, fresh, selected, now) {
   const info = tile.querySelector(".vehicle-info");
   const hasRunningTimer = fresh && (car.stopDelayUntil > now || car.minimumRunUntil > now);
   const trip = car.departurePlan;
-  const hasTrip = fresh && trip?.at > now && typeof trip.clock === "string";
+  const departureText = fresh ? departureLineText(trip,now) : "";
   const departureLine = tile.querySelector(".vehicle-departure");
-  departureLine.hidden = !hasTrip;
-  departureLine.textContent = hasTrip ? "Abfahrt "+tripSummary(trip.clock.slice(0,10),trip.clock.slice(11),trip.requestedSoc ?? trip.gridGoal) +
-    (trip.requestedSoc > trip.gridGoal ? " · Netz bis "+trip.gridGoal+" %" : "") : "";
-  info.hidden = !hasTrip && !status && !hasPlan && !selected && !hasBatteryCheck && !hasRunningTimer;
+  departureLine.hidden = !departureText;
+  departureLine.textContent = departureText;
+  info.hidden = !departureText && !status && !hasPlan && !selected && !hasBatteryCheck && !hasRunningTimer;
   info.dataset.kind = ({"Ladeziel erreicht":"done","Wartet auf PV":"pv","Lädt":"charging"})[status] || "";
   tile.querySelector(".vehicle-status").textContent = status;
   renderCountdown(tile.querySelector(".vehicle-countdown"), status === "Startverzögerung" ? car.startDelayUntil : null, now);
@@ -1276,7 +1283,7 @@ if(demo) {
   setInterval(()=>{
     if(document.hidden) return;
     const now = Date.now();
-    expireVisibleDeparture(now);
+    expireVisibleDeparture(now,health === "live" && timely(model.ts,now,SNAPSHOT_MAX_AGE) ? model.boxes[openVehicle]?.departurePlan : null);
     if(health==="live" && !timely(model.ts,now,SNAPSHOT_MAX_AGE)) {
       health="old";render();
     } else if(isDayAtBolzum(now)!==lastTheme) render();
@@ -1401,6 +1408,7 @@ function syncGoalButtons() {
     else if (!tripDate.value) hint = goalBaseline.morning ? "Datum wählen, um Uhrzeit und Abfahrts-SoC einzutragen."
       : "Ohne Datum gilt die nächste eingestellte Uhrzeit. Mit Datum gilt die Abfahrt einmalig.";
     else if (!goalInputs.time.value) hint = "Bitte eine Abfahrtszeit wählen.";
+    else if (plan?.overdue === true && clock === plan.clock) hint = "Das Abfahrtsziel gilt weiter, bis es erreicht ist oder das Fahrzeug abgesteckt wird.";
     else if (clock <= localDepartureMinute(plan?.zone)) hint = "Dieser Termin ist abgelaufen. Du kannst ihn ersetzen oder löschen.";
     else if (tripSoc.value === "" && goalBaseline.morning) hint = "Bitte den Abfahrts-SoC eintragen.";
     else {
@@ -1417,8 +1425,17 @@ function syncGoalButtons() {
   $("save-goals").disabled = !goalBaseline || savingVehicle || (sameGoals(goalBaseline, draftGoals()) && requestedPriority() === null);
   $("cancel-goals").disabled = goalDialog.querySelector(".close-dialog").disabled = savingVehicle;
 }
-function expireVisibleDeparture(now) {
+function expireVisibleDeparture(now, livePlan) {
   if (!goalDialog.open || savingVehicle || !goalBaseline?.bookingAt || goalBaseline.bookingAt > now) return;
+  // The EMS publishes the continued or finished session on its next control cycle.
+  if (livePlan?.at === goalBaseline.bookingAt && livePlan.clock === goalBaseline.date+"T"+goalBaseline.time) {
+    if (livePlan.overdue && !goalBaseline.plan?.overdue) {
+      goalBaseline = {...goalBaseline,plan:livePlan};
+      syncGoalButtons();
+    }
+    return;
+  }
+  if (!livePlan && goalBaseline.plan?.overdue) return;
   const showingSaved = goalTripText(draftGoals()) === goalTripText(goalBaseline);
   goalBaseline = {...goalBaseline,...departureGoalFields(null,goalBaseline.plan,"",now),expiredTrip:true};
   if (showingSaved) {

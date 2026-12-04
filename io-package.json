@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.360",
+    "version": "0.17.0-alpha.361",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.361": {
+        "en": "Continue an unfinished departure charge in the same plug-in session until the target is reached or the vehicle is unplugged.",
+        "de": "Ein offenes Abfahrtsziel gilt bei weiterhin angeschlossenem Fahrzeug bis zum Ziel-SoC oder bis zum Abstecken.",
+        "es": "La carga pendiente después de la hora de salida continúa hasta alcanzar el objetivo o desconectar el vehículo.",
+        "fr": "Après l’heure de départ, la recharge se poursuit jusqu’au niveau prévu ou au débranchement du véhicule.",
+        "it": "Dopo l’orario di partenza la ricarica prosegue fino al livello previsto o fino allo scollegamento del veicolo.",
+        "nl": "Na de vertrektijd gaat het laden door tot het laaddoel is bereikt of de auto wordt losgekoppeld.",
+        "pl": "Po godzinie odjazdu ładowanie trwa do osiągnięcia docelowego poziomu lub odłączenia pojazdu.",
+        "pt": "Após a hora de partida, o carregamento continua até atingir o nível previsto ou desligar o veículo.",
+        "ru": "После времени отъезда зарядка продолжается до заданного уровня или до отключения автомобиля.",
+        "uk": "Після часу від’їзду заряджання триває до досягнення заданого рівня або від’єднання автомобіля.",
+        "zh-cn": "到达预定出发时间后，车辆继续充电，直到达到目标电量或拔下充电插头。"
+      },
       "0.17.0-alpha.360": {
         "en": "Stabilize morning charging current around tariff-window boundaries and rounded vehicle reports using metered charge energy.",
         "de": "Die Morgenladung berücksichtigt gemessene Ladeenergie und vermeidet kurze Stromwechsel nahe der Leistungsgrenze des günstigen Ladefensters.",
@@ -81,19 +94,6 @@
         "ru": "Если данные о заряде автомобиля поступают с задержкой, EMS продолжает расчёт по непрерывным измерениям энергии зарядки.",
         "uk": "Якщо дані про заряд автомобіля надходять із запізненням, EMS продовжує розрахунок за безперервними вимірюваннями енергії заряджання.",
         "zh-cn": "当车辆延迟上报电量时，EMS 会根据连续测得的充电电量继续估算荷电状态。"
-      },
-      "0.17.0-alpha.354": {
-        "en": "During scheduled EV grid charging, local generation supplies the car first. The home battery can charge from the surplus measured at the grid connection.",
-        "de": "Bei geplanter Fahrzeug-Netzladung versorgt die eigene Erzeugung zuerst das Auto. Der Hausspeicher kann den am Netzanschluss gemessenen Restüberschuss laden.",
-        "es": "Durante la carga programada del vehículo desde la red, la generación local alimenta primero al vehículo. La batería doméstica puede almacenar el excedente medido en la conexión a la red.",
-        "fr": "Pendant une recharge du véhicule programmée sur le réseau, la production locale alimente d’abord le véhicule. La batterie domestique peut stocker le surplus mesuré au point de raccordement.",
-        "it": "Durante la ricarica programmata del veicolo dalla rete, la produzione locale alimenta prima il veicolo. La batteria domestica può accumulare il surplus misurato al punto di connessione.",
-        "nl": "Bij gepland laden van de auto uit het net gaat de eigen opwek eerst naar de auto. De thuisaccu kan het overschot op de netaansluiting opslaan.",
-        "pl": "Podczas zaplanowanego ładowania auta z sieci energia z własnej produkcji zasila najpierw auto. Domowy magazyn może ładować się nadwyżką zmierzoną na przyłączu.",
-        "pt": "Durante o carregamento programado do veículo pela rede, a produção local abastece primeiro o veículo. A bateria doméstica pode armazenar o excedente medido na ligação à rede.",
-        "ru": "Во время запланированной зарядки автомобиля от сети собственная генерация сначала питает автомобиль. Домашний аккумулятор может накапливать избыток, измеренный в точке подключения к сети.",
-        "uk": "Під час запланованого заряджання автомобіля від мережі власна генерація спочатку живить автомобіль. Домашній акумулятор може накопичувати надлишок, виміряний у точці приєднання до мережі.",
-        "zh-cn": "在计划从电网为电动汽车充电时，本地发电优先供给车辆。家庭电池可利用并网点测得的剩余功率充电。"
       }
     },
     "titleLang": {

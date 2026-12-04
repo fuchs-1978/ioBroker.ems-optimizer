@@ -50,7 +50,7 @@ The standalone dashboard shows live power flows and opens each vehicle’s setti
 | Mobility reserve | A connected, enabled car below its reserve requests power immediately. |
 | Minimum SoC | With morning scheduling enabled for the wallbox, the EMS aims for 06:00 local time. It can spread the required energy across the cheapest feasible slots and use local generation. |
 | Maximum SoC | The upper target for ordinary surplus charging. The Mii can also use measured CHP surplus. Above the minimum, buying power in low-price periods requires the wallbox's permission for price-based charging. |
-| Departure SoC | A one-off target for a booked date and time. The booking survives unplugging. Its own grid permission allows a top-up to the trip target, which can exceed the everyday maximum. |
+| Departure SoC | A one-off target for a booked date and time. Before departure, the booking survives unplugging. If the car is still connected at departure and below its target, the same charging session can continue until the target is reached or the car is unplugged. Its own grid permission allows a top-up to the trip target, which can exceed the everyday maximum. |
 
 For example, a car arriving at 25% with a 30% reserve and a 50% minimum requests five percentage points immediately, then has twenty points left to schedule before morning. During a scheduled grid charge, local generation covers the running load first. The battery can absorb the surplus left at the meter. [Vehicle charging settings](README.de.md#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Power allocation example](docs/release-0.17.0-alpha.354.md)
 
@@ -99,6 +99,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-alpha.361 (2026-12-04)
+
+- Continue an unfinished departure charge while the vehicle remains plugged in. The booking keeps its existing grid permission. Reaching the target or unplugging ends the overdue charge. [Release notes](docs/release-0.17.0-alpha.361.md)
 
 ### 0.17.0-alpha.360 (2026-12-04)
 
