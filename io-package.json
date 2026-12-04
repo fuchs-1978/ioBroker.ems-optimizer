@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.359",
+    "version": "0.17.0-alpha.360",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.360": {
+        "en": "Stabilize morning charging current around tariff-window boundaries and rounded vehicle reports using metered charge energy.",
+        "de": "Die Morgenladung berücksichtigt gemessene Ladeenergie und vermeidet kurze Stromwechsel nahe der Leistungsgrenze des günstigen Ladefensters.",
+        "es": "La carga matutina utiliza la energía medida y reduce los cambios breves de corriente cerca del límite del periodo de tarifa reducida.",
+        "fr": "La recharge du matin tient compte de l’énergie mesurée et réduit les variations brèves de courant à la limite du créneau à tarif réduit.",
+        "it": "La ricarica mattutina tiene conto dell’energia misurata e riduce i brevi cambi di corrente al limite della fascia tariffaria conveniente.",
+        "nl": "Het laden in de ochtend gebruikt gemeten laadenergie en beperkt korte stroomwisselingen bij de grens van het goedkope laadvenster.",
+        "pl": "Poranne ładowanie uwzględnia zmierzoną energię i ogranicza krótkie zmiany prądu na granicy możliwości taniego okna ładowania.",
+        "pt": "O carregamento matinal considera a energia medida e reduz alterações breves de corrente no limite do período de tarifa reduzida.",
+        "ru": "Утренняя зарядка учитывает измеренную энергию и уменьшает кратковременные колебания тока на границе возможностей льготного периода.",
+        "uk": "Ранкове заряджання враховує виміряну енергію та зменшує короткочасні коливання струму на межі можливостей пільгового періоду.",
+        "zh-cn": "早晨充电采用实测充电量，减少在低价充电时段供电能力边界附近的短时电流变化。"
+      },
       "0.17.0-alpha.359": {
         "en": "Separate flexible morning charging windows when this lowers the forecast grid peak at the same tariff and energy.",
         "de": "Flexible Morgenladefenster zeitlich trennen, wenn dies bei gleichem Tarif und Energiebedarf die prognostizierte Netzlastspitze senkt.",
@@ -81,19 +94,6 @@
         "ru": "Во время запланированной зарядки автомобиля от сети собственная генерация сначала питает автомобиль. Домашний аккумулятор может накапливать избыток, измеренный в точке подключения к сети.",
         "uk": "Під час запланованого заряджання автомобіля від мережі власна генерація спочатку живить автомобіль. Домашній акумулятор може накопичувати надлишок, виміряний у точці приєднання до мережі.",
         "zh-cn": "在计划从电网为电动汽车充电时，本地发电优先供给车辆。家庭电池可利用并网点测得的剩余功率充电。"
-      },
-      "0.17.0-alpha.353": {
-        "en": "Keep the available PV surplus for storage while a mandatory EV charge waits for fresh electrical samples during PV-rise qualification.",
-        "de": "Der PV-Restüberschuss bleibt beim Speicher, wenn die Fahrzeug-Pflichtladung während der PV-Anstiegsqualifikation auf frische elektrische Messwerte wartet.",
-        "es": "El excedente fotovoltaico sigue disponible para la batería mientras la carga obligatoria del vehículo espera nuevas mediciones.",
-        "fr": "Le surplus photovoltaïque reste disponible pour la batterie pendant que la recharge obligatoire attend de nouvelles mesures.",
-        "it": "Il surplus fotovoltaico resta disponibile per la batteria mentre la ricarica obbligatoria attende nuove misure.",
-        "nl": "Het PV-overschot blijft beschikbaar voor de accu terwijl verplicht laden op nieuwe metingen wacht.",
-        "pl": "Nadwyżka PV pozostaje dostępna dla magazynu, gdy obowiązkowe ładowanie pojazdu czeka na nowe pomiary.",
-        "pt": "O excedente fotovoltaico permanece disponível para a bateria enquanto a carga obrigatória aguarda novas medições.",
-        "ru": "Излишек солнечной энергии остаётся доступным для аккумулятора, пока обязательная зарядка автомобиля ожидает новых измерений.",
-        "uk": "Надлишок сонячної енергії залишається доступним для акумулятора, поки обов’язкове заряджання автомобіля очікує нових вимірювань.",
-        "zh-cn": "车辆必需充电等待新的电气测量值时，光伏剩余功率仍可供储能使用。"
       }
     },
     "titleLang": {

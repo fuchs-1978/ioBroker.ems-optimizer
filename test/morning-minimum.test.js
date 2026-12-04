@@ -40,6 +40,55 @@ async function morningPlant({soc = 40, reserve = 20, cheap = false, start = frid
     return h;
 }
 const plan = h => JSON.parse(h.value(root + 'DeparturePlan_JSON'));
+
+test('metered EQV morning current survives a 47.7 to 47 cloud update and stops on a confirmed 50 percent', async () => {
+    const start = date('2026-12-04T03:39');
+    const h = await morningPlant({start: start - 60000, cheap: true, soc: 46,
+        trip: {date: '2026-12-03', time: '10:00', soc: 80, allowGrid: true}});
+    h.config.gridTariffRules = nightTariff;
+    h.config.wb2SocEstimationEnabled = true;
+    h.config.wb2CapacityKWh = 90;
+    h.config.wb2SocEfficiencyPct = 90;
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90);
+    h.run("CFG.dp.wallboxSocMeasuredAt[2]='DP_WB2_SOC_MEASURED_AT';CFG.dp.wallboxSocEnergy[2]='DP_WB2_SOC_ENERGY'");
+    h.mapping.DP_WB2_SOC_ENERGY = 'DP_WB2_SOC_ENERGY';
+    h.mapping.DP_WB2_SOC_MEASURED_AT = 'DP_WB2_SOC_MEASURED_AT';
+    const report = (kWh, soc, at) => [['DP_WB2_SOC_ENERGY', kWh],
+        ...(soc === undefined ? [] : [['DP_WB2_SOC', soc], ['DP_WB2_SOC_MEASURED_AT', at]])];
+    await h.replayAt(start, report(10, 46, start));
+    await h.advance(54);
+    for (let i = 1; i < 17; i++) {
+        await h.replayAt(start + i * 60000, report(10 + i / 10));
+        await h.advance(54);
+    }
+    const roundedAt = start + 17 * 60000;
+    await h.replayAt(roundedAt, report(11.7, 47, roundedAt));
+    const active = plan(h).morning.windows.find(slot => slot.from <= roundedAt && roundedAt < slot.until);
+    assert.equal(h.value(root + 'SoC_pct'), 47, 'the display still follows the qualified vehicle observation');
+    assert.equal(active?.powerW, 10 * 230, '2.3 metered kWh fit before 05:00 at 10 A');
+    await h.advance(40);
+    assert.equal(h.physical().wbPowerW, 10 * 230, h.diagnostic());
+    for (let i = 1; i <= 5; i++) {
+        const at = roundedAt + i * 60000;
+        await h.replayAt(at, report(11.7 + 0.06 * i, i === 5 ? 48 : undefined, at));
+        await h.advance(54);
+    }
+    const after = plan(h).morning.windows.find(slot => slot.from <= h.now() && h.now() < slot.until);
+    assert.equal(after?.powerW, 9 * 230, '2 kWh in the remaining 59 minutes fit at 9 A');
+    // At 49.6% a new whole 50% is already a confirmed end, even though
+    // the estimator retains 49.6% as its internally consistent display.
+    for (let i = 1; i <= 16; i++) {
+        const at = roundedAt + (5 + i) * 60000;
+        await h.replayAt(at, report(12 + i / 10, i === 16 ? 50 : undefined, at));
+        if (i < 16) await h.advance(54);
+    }
+    assert.equal(h.value(root + 'SoC_pct'), 49.6);
+    assert.equal(h.value(root + 'MustCharge'), false);
+    assert.equal(h.run('wallboxMeasuredReadinessSoc(2)'), 50);
+    assert.deepEqual(plan(h).morning.windows, []);
+    await h.advance(15);
+    assert.equal(h.physical().allow, 0, 'the wallbox acknowledges the stop at the confirmed target');
+});
 async function at(h, when, soc, car = 2) {
     await h.replayAt(when, [['DP_WB2_CAR', car], ['DP_WB2_SOC', soc]]);
     await h.advance(15);
@@ -346,6 +395,65 @@ test('only an existing grant in the same cheap block needs a minute of slack to 
     assert.equal(current(nearlyFull, 2300, running, 9), 9);
     assert.equal(current(9 * 230 * 540 / 3600), 9, 'the lower stage leaves one full minute');
     assert.equal(current(10.5 * 230 / 6), 11, 'additional energy is funded immediately');
+});
+
+test('a rounded morning report cannot move a later reservation across a tariff gap', async () => {
+    const now = date('2026-12-04T03:00'), end = date('2026-12-04T06:00');
+    const h = await morningPlant({start: now - 60000, cheap: true});
+    h.config.gridTariffRules = [1, 2, 3, 4].flatMap(quarter => [
+        {quarter, from: '00:00', to: '03:30', level: 'low'},
+        {quarter, from: '03:30', to: '04:00', level: 'standard'},
+        {quarter, from: '04:00', to: '05:00', level: 'low'},
+        {quarter, from: '05:00', to: '24:00', level: 'standard'}]);
+    const prices = h.engineContext.readPriceContext(now);
+    const ct = h.engineContext.evaluatePriceAt(now, prices).totalCt;
+    const running = {from: now - 60000, until: now + 1800000, ct, powerW: 1380};
+    const window = {minA: 6, stepW: 230, powerW: 4600, hours: 1850 / 4600 / 0.8, hoursAt: watts => 1850 / watts};
+    const select = h.engineContext.morningTariffWindows;
+    const regular = select(now, end, window, prices, running, 1380);
+    assert.equal(regular.length, 2);
+    assert.deepEqual(select(now, end, window, prices, running, 1380, watts => 1150 / watts), regular);
+});
+
+test('a running morning duty ignores brief one-amp deficits and uses the next sufficient amp across the tariff reserve boundary', async () => {
+    const start = date('2026-12-04T00:27:24'), end = date('2026-12-04T05:00'), due = date('2026-12-04T06:00');
+    const h = await morningPlant({start: start - 60000, cheap: true});
+    h.config.gridTariffRules = nightTariff;
+    const prices = h.engineContext.readPriceContext(start);
+    const ct = h.engineContext.evaluatePriceAt(start, prices).totalCt;
+    const base = {from: start - 900000, until: end, ct, powerW: 12 * 230};
+    // Three morning duties share 46 A. Full feasible current is 15 A.
+    // Needing just over 12 A puts the 20% full-power reserve into the dearer tier.
+    function assess(seconds, secondsOverAt12A, running, grantW = 12 * 230, maxA = 46 / 3) {
+        const now = start + seconds * 1000, cap = maxA * 230;
+        const wh = ((end - now) / 1000 + secondsOverAt12A) * 12 * 230 / 3600;
+        const hoursAt = watts => wh / Math.min(watts, Math.floor(maxA) * 230);
+        const window = {minA: 6, stepW: 230, powerW: cap, hours: hoursAt(cap) / 0.8, hoursAt};
+        const slots = h.engineContext.morningTariffWindows(now, due, window, prices, running, grantW);
+        return {slots, active: slots.find(w => w.from <= now && now < w.until)};
+    }
+    const first = assess(0, 2, base);
+    assert.ok(first.slots.some(w => w.ct > ct), 'the dearer contingency remains reserved');
+    assert.equal(first.active.powerW, 12 * 230);
+    const recovered = assess(2, -1, first.active);
+    assert.equal(recovered.active.powerW, 12 * 230);
+    assert.equal(recovered.active.raiseSince, undefined);
+    const fromMaximum = assess(2, -1, {...base, powerW: 15 * 230}, 15 * 230);
+    assert.equal(fromMaximum.active.powerW, 13 * 230, 'reduce a high grant once 13 A actually leaves a minute, even near the reserved tariff boundary');
+    const next = assess(10, 4, recovered.active);
+    assert.equal(assess(16, 5, next.active).active.powerW, 12 * 230);
+    const stable = assess(40, 4, next.active);
+    assert.equal(stable.active.powerW, 13 * 230);
+    assert.equal(assess(41, 5, stable.active).active.powerW, 13 * 230, 'do not restart the wait while feedback catches up');
+    assert.equal(assess(2, 120, first.active).active.powerW, 13 * 230, 'a real increase acts immediately');
+    assert.equal(assess(2, 4, {...base, ct: ct + 1}).active.powerW, undefined, 'a revised tariff uses its normal full-power reservation');
+    assert.equal(assess(2, 4, null, 0).active.powerW, undefined, 'a new mixed-price reservation starts at its feasible maximum');
+    assert.equal(assess(2, 4, first.active, 0).active.powerW, 13 * 230, 'no previous usable grant');
+    const lastHour = (end - start) / 1000 - 3600;
+    const capped = assess(lastHour, 4, first.active, base.powerW, 10);
+    assert.equal(capped.active.powerW ?? 10 * 230, 10 * 230, 'the current cap takes effect immediately');
+    const urgent = assess(lastHour, 3600 / 4 - 15, first.active);
+    assert.equal(urgent.active.powerW ?? 15 * 230, 15 * 230, 'a cheap block that barely fits at full current needs that current now');
 });
 
 for (const [name, capacity, target, averageA] of [['Mii', 32.3, 70, 9.25], ['EQV', 90, 50, 18.1]]) {

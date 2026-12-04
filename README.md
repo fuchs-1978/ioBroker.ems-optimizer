@@ -54,6 +54,8 @@ The standalone dashboard shows live power flows and opens each vehicle’s setti
 
 For example, a car arriving at 25% with a 30% reserve and a 50% minimum requests five percentage points immediately, then has twenty points left to schedule before morning. During a scheduled grid charge, local generation covers the running load first. The battery can absorb the surplus left at the meter. [Vehicle charging settings](README.de.md#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Power allocation example](docs/release-0.17.0-alpha.354.md)
 
+During a morning charge, a brief fluctuation around a whole-amp threshold can clear on the next meter reading. The EMS holds the current when there is time to recover and raises it immediately when the remaining window requires it. If the vehicle reports whole percentages and energy-based SoC estimation is enabled, the EMS can use metered wallbox kWh to pace the charge. [Morning charging example](docs/release-0.17.0-alpha.360.md)
+
 ## Household appliances
 
 Start in **Observe** with a metered program run. The EMS learns a quarter-hour profile from a complete run. A new program can use the average of known profiles for that appliance. In **Automatic**, the EMS reserves the load of running and dispatched programs before scheduling waiting devices. A manual start also reserves its remaining profile. When the reported time remaining extends past the learned profile, the forecast uses recent measured average power for the extra minutes, falling back to the profile average. [Remaining-time example](docs/release-0.17.0-alpha.357.md)
@@ -97,6 +99,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-alpha.360 (2026-12-04)
+
+- Use the smallest sufficient whole-amp step during a running morning charge. Use measured wallbox energy to pace the charge between rounded vehicle SoC reports. [Release notes](docs/release-0.17.0-alpha.360.md)
 
 ### 0.17.0-alpha.359 (2026-12-03)
 

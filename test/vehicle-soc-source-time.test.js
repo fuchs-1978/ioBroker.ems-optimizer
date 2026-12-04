@@ -20,6 +20,84 @@ function harness(extra = {}) {
     }, input: () => input};
 }
 
+test('EQV morning current keeps metered tenths across whole reports and accepts genuine corrections immediately', () => {
+    const h = harness({reported: state(46), capacityKWh: 90, morningPacing: true});
+    h.run();
+    let minute = 0, kWh = 10;
+    function advance(gain, reported) {
+        const now = T + ++minute * 60000;
+        kWh += gain;
+        return h.run({now, counter: state(kWh, now), ...(reported === undefined ? {} : {reported: state(reported, now)})});
+    }
+    // At 90% efficiency, 1 kWh AC advances this 90 kWh pack by one percent.
+    for (let i = 0; i < 16; i++) advance(0.1);
+    const lower = advance(0.1, 47);
+    assert.equal(lower.value, 47);
+    assert.equal(lower.observation.value, 47);
+    assert.ok(Math.abs(lower.morningPacingSoc - 47.7) < 1e-8);
+    assert.equal(estimateSoc(h.input()).morningPacingSoc, lower.morningPacingSoc, 'restart preserves energy exactly once');
+    advance(0.1);
+    advance(0.1);
+    const higher = advance(0.1, 48);
+    assert.equal(higher.value, 48);
+    assert.ok(Math.abs((higher.morningPacingSoc ?? higher.value) - 48) < 1e-8);
+    assert.equal(advance(0.1, 46).morningPacingSoc, undefined, 'a real downward correction applies immediately');
+    assert.equal(advance(0.1, 49).morningPacingSoc, undefined, 'a real upward correction applies immediately');
+    const precise = advance(0.1, 48.8);
+    assert.equal(precise.morningPacingSoc, undefined);
+    assert.equal(precise.value, 48.8);
+});
+
+test('morning rounding never survives missing counter evidence, a manual correction or a reconnect', () => {
+    const h = harness({reported: state(46), capacityKWh: 90, morningPacing: true});
+    h.run();
+    for (let i = 1; i <= 16; i++) h.run({now: T + i * 60000, counter: state(10 + i / 10, T + i * 60000)});
+    const at = T + 17 * 60000;
+    const lower = h.run({now: at, counter: state(11.7, at), reported: state(47, at)});
+    assert.ok(Math.abs(lower.morningPacingSoc - 47.7) < 1e-8);
+    const live = h.input();
+    for (const change of [{counter: {...state(11.7, at), q: 1}}, {car: state(1, at)}, {reported: state(null, at)},
+        {now: at + 61000, counter: state(11.8, at + 61000)}, {now: at + 2000, counter: state(0, at + 2000)}])
+        assert.equal(estimateSoc({...live, ...change}).morningPacingSoc, undefined);
+    h.correct(44);
+    assert.equal(h.run().morningPacingSoc, undefined);
+    const fresh = h.run({now: at + 1000, reported: state(47, at + 1000), counter: state(11.701, at + 1000)});
+    assert.equal(fresh.morningPacingSoc, undefined, 'superseding a manual reading starts a new pacing basis');
+    assert.equal(fresh.observation.value, 47);
+});
+
+test('a rounded report just before the next AC poll holds only energy already delivered', () => {
+    const h = harness({reported: state(46), capacityKWh: 90, morningPacing: true});
+    h.run();
+    for (let i = 1; i <= 17; i++) h.run({now: T + i * 60000, counter: state(10 + i / 10, T + i * 60000)});
+    const lastPoll = T + 17 * 60000, published = lastPoll + 2000;
+    const lower = h.run({now: published, reported: state(47, published)});
+    assert.equal(lower.reason, 'waiting-for-aligned-report');
+    assert.equal(lower.value, 47);
+    assert.ok(Math.abs(lower.morningPacingSoc - 47.7) < 1e-8);
+    const awaiting = h.input();
+    assert.equal(estimateSoc({...awaiting, now: lastPoll + 60000}).morningPacingSoc, lower.morningPacingSoc);
+    assert.equal(estimateSoc({...awaiting, now: lastPoll + 60001}).morningPacingSoc, undefined);
+    assert.equal(estimateSoc({...awaiting, reported: state(45, published + 1)}).morningPacingSoc, undefined);
+    const next = h.run({now: published + 1100, counter: state(11.702, published + 1100)});
+    assert.ok(Math.abs(next.morningPacingSoc - 47.702) < 1e-8);
+});
+
+test('a reconnected vehicle uses only the newly synchronized session for morning pacing', () => {
+    const h = harness({reported: state(55), capacityKWh: 90, morningPacing: true});
+    h.run();
+    h.run({now: T + 1000, car: state(1, T + 1000)});
+    h.run({now: T + 2000, car: state(2, T + 2000), counter: state(20, T + 2000)});
+    h.run({now: T + 3000, counter: state(20.001, T + 3000)});
+    const start = T + 4000;
+    const arrival = h.run({now: start, reported: state(46, start), counter: state(20.002, start)});
+    assert.equal(arrival.value, 46);
+    assert.equal(arrival.morningPacingSoc, undefined);
+    for (let i = 1; i <= 17; i++) h.run({now: start + i * 60000, counter: state(20.002 + i / 10, start + i * 60000)});
+    const lower = h.run({reported: state(47, start + 17 * 60000)});
+    assert.ok(Math.abs(lower.morningPacingSoc - 47.7) < 1e-8);
+});
+
 test('a late Mii report cannot freeze a continuously metered charge out of reach of the counter history', () => {
     const minute = 60000, step = 5000;
     const h = harness({reported: state(55), capacityKWh: 32.3});
