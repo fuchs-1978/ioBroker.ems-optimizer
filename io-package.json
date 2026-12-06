@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.361",
+    "version": "0.17.0-alpha.362",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.362": {
+        "en": "Schedule flexible morning charges in priority order when they fit in the same cheap tariff window with time to spare.",
+        "de": "Flexible Morgenladungen folgen der Fahrzeugpriorität, wenn sie mit Zeitreserve in dasselbe günstige Tariffenster passen.",
+        "es": "Las cargas flexibles de la mañana siguen la prioridad de los vehículos si caben con margen en el mismo periodo de tarifa reducida.",
+        "fr": "Les recharges flexibles du matin suivent la priorité des véhicules si le créneau à tarif réduit laisse une marge suffisante.",
+        "it": "Le ricariche flessibili del mattino seguono la priorità dei veicoli quando rientrano con margine nella stessa fascia economica.",
+        "nl": "Flexibele ochtendlaadbeurten volgen de voertuigprioriteit als ze met tijd over binnen hetzelfde goedkope tariefvenster passen.",
+        "pl": "Elastyczne ładowanie poranne odbywa się według priorytetu pojazdów, jeśli w tym samym tanim przedziale pozostaje zapas czasu.",
+        "pt": "Os carregamentos flexíveis da manhã seguem a prioridade dos veículos se couberem com margem no mesmo período de tarifa reduzida.",
+        "ru": "Гибкая утренняя зарядка учитывает приоритет автомобилей, если для них хватает времени с запасом в одном окне низкого тарифа.",
+        "uk": "Гнучке ранкове заряджання враховує пріоритет автомобілів, якщо в одному вікні низького тарифу вистачає часу із запасом.",
+        "zh-cn": "如果同一低价时段内的时间充足并有余量，早晨的灵活充电会按车辆优先级依次安排。"
+      },
       "0.17.0-alpha.361": {
         "en": "Continue an unfinished departure charge in the same plug-in session until the target is reached or the vehicle is unplugged.",
         "de": "Ein offenes Abfahrtsziel gilt bei weiterhin angeschlossenem Fahrzeug bis zum Ziel-SoC oder bis zum Abstecken.",
@@ -81,19 +94,6 @@
         "ru": "После снижения тока на один ампер при зарядке от солнечных панелей станция ждёт устойчивого избытка мощности, прежде чем вернуть прежний ток.",
         "uk": "Після зниження струму на один ампер під час заряджання від сонячних панелей станція чекає на стійкий надлишок потужності, перш ніж повернути попередній струм.",
         "zh-cn": "光伏充电时，充电电流下调一安培后，充电桩会等待剩余功率持续充足，再恢复到原来的电流。"
-      },
-      "0.17.0-alpha.355": {
-        "en": "A delayed vehicle SoC report can no longer interrupt an estimate based on continuously metered charging energy.",
-        "de": "Bei einer verspäteten Fahrzeugmeldung rechnet das EMS den Ladezustand mit der lückenlos gemessenen Ladeenergie weiter.",
-        "es": "Si el vehículo comunica tarde su nivel de carga, el EMS continúa calculándolo con la energía de carga medida sin interrupciones.",
-        "fr": "Lorsque le véhicule transmet son niveau de charge en retard, l’EMS poursuit son estimation avec l’énergie de recharge mesurée en continu.",
-        "it": "Se il veicolo comunica in ritardo il livello di carica, l’EMS continua a stimarlo con l’energia di ricarica misurata senza interruzioni.",
-        "nl": "Bij een vertraagde melding van de laadstatus blijft het EMS rekenen met de onafgebroken gemeten laadenergie.",
-        "pl": "Gdy pojazd zgłosi stan naładowania z opóźnieniem, EMS kontynuuje obliczenia na podstawie energii ładowania mierzonej bez przerw.",
-        "pt": "Quando o veículo comunica o estado de carga com atraso, o EMS continua a estimá-lo com a energia de carregamento medida continuamente.",
-        "ru": "Если данные о заряде автомобиля поступают с задержкой, EMS продолжает расчёт по непрерывным измерениям энергии зарядки.",
-        "uk": "Якщо дані про заряд автомобіля надходять із запізненням, EMS продовжує розрахунок за безперервними вимірюваннями енергії заряджання.",
-        "zh-cn": "当车辆延迟上报电量时，EMS 会根据连续测得的充电电量继续估算荷电状态。"
       }
     },
     "titleLang": {
