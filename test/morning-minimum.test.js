@@ -355,9 +355,9 @@ test('two daily minima share the same cheap block without overlapping their sche
     assert.equal(h.physical().wbPowerW, 0);
 });
 
-async function sundayNightPair(rules = nightTariff, capA = 23) {
+async function sundayNightPair(rules = nightTariff, capA = 23, plantOptions = {}) {
     const h = await plant({initialTime: date('2026-12-06T14:00'), startDelayS: 0, split: false,
-        initialSurplusW: 0, wallboxIndex: 1, mii: true, sourceQuality: 0,
+        initialSurplusW: 0, wallboxIndex: 1, mii: true, sourceQuality: 0, ...plantOptions,
         nativeConfig: {wallboxParallelChargingEnabled: true, dhwControlEnabled: false,
             wb0DeadlineEnabled: true, wb1DeadlineEnabled: true, wb0MinimumSocByDepartureEnabled: true,
             wb1MinimumSocByDepartureEnabled: true, wb0CommissioningMaxA: capA, wb1CommissioningMaxA: capA,
@@ -382,13 +382,17 @@ async function sundayNightPair(rules = nightTariff, capA = 23) {
     h.own('Config.DynamicGridFeeEnabled', true);
     h.own('Config.FixedEnergyComponent_ct_kWh', 21.70);
     await h.advance(12);
+    refreshSundayForecast(h);
+    return h;
+}
+
+function refreshSundayForecast(h, houseW = 700) {
     forecastTrip(h, undefined, data => {
-        data.house.forEach(slot => { slot.valueW = 700; });
+        data.house.forEach(slot => { slot.valueW = houseW; });
         h.own('Forecast.HouseLoad_48h_JSON', JSON.stringify(data.house));
         h.own('Forecast.PV_48h_JSON', JSON.stringify(data.pv));
         h.own('Forecast.LastUpdate', h.now());
     }, 0);
-    return h;
 }
 
 const morningWindows = (h, wb) => JSON.parse(h.value(`Vehicles.Wallbox${wb}.DeparturePlan_JSON`)).morning.windows;
@@ -447,6 +451,212 @@ test('a short low-price window keeps parallel morning charging when sequential e
     assert.ok(mii.some(p => eqv.some(q => q.timestamp === p.timestamp)), 'both are needed during the same cheap quarters');
     checkMorningEnergy(mii, (75 - 72) * 32.3 * 10 / 0.9);
     checkMorningEnergy(eqv, (50 - 48) * 90 * 10 / 0.9);
+});
+
+const sundayLowStart = date('2026-12-06T23:00'), mondayLowEnd = date('2026-12-07T05:00');
+
+// Simulate the EQE's output driver and phase acknowledgements. The Mii and EQV
+// keep their real deficits in the forecast when the EQE returns at 18:32.
+async function sundayNightWithEqe({max1pA = 20, switchable = true, phaseBiasW = [0, 0, 0], lpcLimitW = null} = {}) {
+    const h = await sundayNightPair(nightTariff, 32, {wallboxIndex: 2, directionalHouseMeter: true,
+        initialWallboxPhaseMode: switchable ? 1 : null, phaseResponseDelayMs: switchable ? 20000 : null, phaseBiasW, lpcLimitW});
+    await h.replayAt(date('2026-12-06T18:32'));
+    Object.assign(h.config, {wb0SinglePhaseGridPhase: 1, wb1SinglePhaseGridPhase: 2, wb2SinglePhaseGridPhase: 3,
+        wb1Present: true, wb2DeadlineEnabled: true, wb2MinimumSocByDepartureEnabled: true, wb2CommissioningMaxA: 32,
+        wb2TaperEnabled: false, wb2MaxCurrent1pA: max1pA, wb2MaxCurrent3pA: 32, wb2MaxPowerW: 22000});
+    h.own('Config.HouseConnectionWorkingLimit_A', 46);
+    h.own('Config.HouseConnectionFuse_A', 50);
+    h.own('Devices.Wallbox1.Present', true);
+    h.put('DP_WB1_CAR', 2);
+    h.put('DP_WB2_CAR', 2); h.put('DP_WB2_SOC', 28);
+    h.put('DP_WB2_MIN_SOC', 50); h.put('DP_WB2_TARGET', 90);
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90.6);
+    h.own('Config.Wallbox2MaxPower_W', 22000);
+    h.own('Vehicles.Wallbox2.MobilityReserve_pct', 20);
+    h.own('Vehicles.Wallbox2.MaxCurrent1P_A', max1pA);
+    h.own('Vehicles.Wallbox2.MaxCurrent3P_A', 32);
+    h.own('Config.Wallbox2PriceChargingEnabled', false);
+    await h.advance(12);
+    refreshSundayForecast(h);
+    return h;
+}
+
+function checkSundayNightGoals(h) {
+    for (const [wb, wh] of [[0, 3 * 32.3 * 10 / 0.9], [1, 2 * 90 * 10 / 0.9], [2, 22 * 90.6 * 10 / 0.9]]) {
+        const points = chargeBeforeMorning(h, wb);
+        checkMorningEnergy(points, wh);
+        const outside = points.filter(p => p.timestamp < sundayLowStart || p.timestamp >= mondayLowEnd);
+        assert.deepEqual(outside.map(p => [p.timestamp, p.valueW]), [], `wallbox ${wb} uses a more expensive quarter`);
+    }
+}
+
+test('returning EQE buys all 22 kWh in the low tariff alongside the two smaller morning duties', async () => {
+    const h = await sundayNightWithEqe();
+    checkSundayNightGoals(h);
+    const eqe = chargeBeforeMorning(h, 2);
+    assert.ok(eqe.every(p => p.phases === 1 && p.currentA <= 20), 'the single phase is sufficient');
+    assert.ok(eqe.some(p => p.currentA >= 17), '15 A on one phase cannot deliver the required energy');
+    const mii = chargeBeforeMorning(h, 0), eqv = chargeBeforeMorning(h, 1);
+    assert.ok(mii.at(-1).timestamp < eqv[0].timestamp,
+        'small requirements can keep the preferred Mii first and avoid three simultaneous starts');
+    assert.ok([0, 1].some(wb => chargeBeforeMorning(h, wb).some(p => eqe.some(q => q.timestamp === p.timestamp))),
+        'use separate phases in parallel before buying an expensive quarter');
+    await h.replayAt(date('2026-12-06T21:30'));
+    refreshSundayForecast(h);
+    await h.advance(60);
+    assert.equal(h.physical().wbPowerW, 0, 'no standard-price EQE output at the previous false latest start');
+    const start = chargeBeforeMorning(h, 2)[0].timestamp;
+    await h.replayAt(start - 10000);
+    refreshSundayForecast(h);
+    await h.advance(180);
+    assert.ok(h.physical().amps >= 17 && h.physical().amps <= 20 && h.physical().wbPowerW > 0, h.diagnostic());
+    assert.deepEqual(h.trace.at(-1).phaseImportW, [0, 0, h.physical().wbPowerW], 'EQE power is measured on L3');
+});
+
+test('upgrading during a legacy standard-price charge releases it until the low tariff starts', async () => {
+    const h = await sundayNightWithEqe();
+    const oldStart = date('2026-12-06T21:30');
+    await h.replayAt(oldStart + 10 * 60000, [], {allocate: false, output: false});
+    const key = 'Vehicles.Wallbox2.DeparturePlan_JSON';
+    const plan = JSON.parse(h.value(key));
+    Object.assign(plan.morning, {latestStart: oldStart, powerW: 46 * 230 / 3, windows: [
+        {from: oldStart, until: sundayLowStart, ct: 28.89},
+        {from: sundayLowStart, until: mondayLowEnd, ct: 22.41}
+    ]});
+    h.own(key, JSON.stringify(plan));
+    h.setWallboxPhysical(2, {allow: 1, amps: 15});
+    refreshSundayForecast(h);
+    await h.advance(60);
+    assert.equal(h.physical().wbPowerW, 0);
+    assert.equal(morningWindows(h, 2)[0].from, sundayLowStart);
+    checkSundayNightGoals(h);
+});
+
+test('a single-phase shortfall can be covered in the low tariff after the three-phase ACK', async () => {
+    const h = await sundayNightWithEqe({max1pA: 14});
+    checkSundayNightGoals(h);
+    const eqe = chargeBeforeMorning(h, 2);
+    assert.ok(eqe.some(p => p.phases === 3));
+    const firstThree = eqe.find(p => p.phases === 3).timestamp;
+    await h.replayAt(firstThree - 10000);
+    refreshSundayForecast(h);
+    await h.advance(90);
+    const request = h.trace.find(p => p.requestedPhases === 3 && p.at >= firstThree - 10000);
+    const started = h.trace.find(p => p.wbW > 0 && p.at >= firstThree - 10000);
+    assert.ok(request && started, h.diagnostic());
+    assert.ok(started.at >= request.at + 20000, 'wait for the actual three-phase acknowledgement');
+    assert.equal(started.physicalPhases, 3);
+    assert.ok(h.trace.every(p => !p.physicalAllow || p.physicalPhases === 3));
+});
+
+test('a morning tariff window cannot energize three phases if another phase loses its headroom', async () => {
+    const phaseBiasW = [0, 0, 0];
+    const h = await sundayNightWithEqe({max1pA: 14, phaseBiasW});
+    const first = chargeBeforeMorning(h, 2).find(p => p.phases === 3);
+    assert.ok(first, 'the unrestricted forecast can use three phases');
+    phaseBiasW[1] = 43 * 230; // Only 3 A of the 46 A working limit remain on L2.
+    await h.replayAt(first.timestamp - 10000);
+    refreshSundayForecast(h);
+    await h.advance(90);
+    assert.ok(h.trace.every(p => p.wbW === 0 || p.physicalPhases === 1), h.diagnostic());
+});
+
+test('an EQE without a usable phase switch can still use the deadline fallback when the low tariff is too short', async () => {
+    const h = await sundayNightWithEqe({max1pA: 14, switchable: false});
+    const eqe = chargeBeforeMorning(h, 2);
+    checkMorningEnergy(eqe, 22 * 90.6 * 10 / 0.9);
+    assert.ok(eqe.every(p => p.phases === 1 && p.currentA <= 14));
+    assert.ok(eqe.some(p => p.timestamp < sundayLowStart || p.timestamp >= mondayLowEnd));
+});
+
+test('distinct house phases do not multiply a common operator power limit for morning charging', async () => {
+    const h = await sundayNightWithEqe({lpcLimitW: 4200});
+    const rows = JSON.parse(h.value('Plan.Allocation_48h_JSON'))
+        .filter(p => p.timestamp < date('2026-12-07T06:00') && p.wallboxW > 0);
+    assert.ok(rows.length > 0);
+    for (const row of rows) {
+        assert.equal(row.wallboxForecastLimits.consumptionW, 4200);
+        assert.ok(row.wallboxCommandW.reduce((sum, w) => sum + w, 0) <= 4200);
+    }
+});
+
+async function sundayNightWithGridLimit(houseW, lpcLimitW = null) {
+    const h = await sundayNightWithEqe({lpcLimitW});
+    for (const delay of [0, 8, 3]) {
+        if (delay) await h.advance(delay);
+        if (lpcLimitW !== null) {
+            h.put('DP_LPC_STATE', 'limited');
+            h.put('DP_LPC_LIMIT', lpcLimitW);
+        }
+        refreshSundayForecast(h, houseW);
+    }
+    return h;
+}
+
+test('a 7.36 kW house forecast leaves 14 A per phase and all three goals fit in the low tariff', async () => {
+    const h = await sundayNightWithGridLimit(7360);
+    checkSundayNightGoals(h);
+    const plans = [0, 1, 2].map(wb => new Map(chargeBeforeMorning(h, wb).map(p => [p.timestamp, p])));
+    assert.ok([...plans[2].values()].some(p => p.phases === 3 && p.currentA >= 6), 'the EQE needs three phases');
+    const rows = JSON.parse(h.value('Plan.Allocation_48h_JSON')).filter(p =>
+        p.timestamp >= sundayLowStart && p.timestamp < mondayLowEnd);
+    for (const row of rows) {
+        const perPhaseW = [0, 0, 0];
+        row.wallboxCommandW.forEach((powerW, wb) => {
+            if (plans[wb].get(row.timestamp)?.phases === 3) {
+                for (let phase = 0; phase < 3; phase++) perPhaseW[phase] += powerW / 3;
+            } else {
+                perPhaseW[wb] += powerW; // Mii on L1, EQV on L2, EQE on L3.
+            }
+        });
+        assert.deepEqual(row.wallboxForecastLimits.phaseW, [3220, 3220, 3220]);
+        assert.ok(perPhaseW.every(w => w <= 14 * 230), JSON.stringify({timestamp: row.timestamp, perPhaseW}));
+    }
+});
+
+for (const limitW of [6000, 7000]) {
+    test(`a shared ${limitW / 1000} kW operator limit can serve all three morning goals inside the low tariff`, async () => {
+        const h = await sundayNightWithGridLimit(700, limitW);
+        checkSundayNightGoals(h);
+        const rows = JSON.parse(h.value('Plan.Allocation_48h_JSON')).filter(p =>
+            p.timestamp >= sundayLowStart && p.timestamp < mondayLowEnd);
+        assert.ok(rows.some(p => p.wallboxCommandW.filter(w => w > 0).length >= 2), 'parallel charging is necessary');
+        for (const row of rows) {
+            assert.equal(row.wallboxForecastLimits.consumptionW, limitW);
+            assert.ok(row.wallboxCommandW.reduce((sum, w) => sum + w, 0) <= limitW, JSON.stringify(row.wallboxCommandW));
+        }
+    });
+}
+
+test('a 02:16 SoC refresh while the Mii charges keeps the remaining EQE energy inside the 6 kW low tariff', async () => {
+    const h = await sundayNightWithGridLimit(700, 6000);
+    const now = date('2026-12-07T02:16');
+    const soc = [[72, 32.3], [48, 90], [28, 90.6]].map(([initial, capacity], wb) => {
+        const deliveredWh = chargeBeforeMorning(h, wb).reduce((sum, p) => {
+            const elapsed = Math.min(900000, Math.max(0, now - p.timestamp));
+            return sum + p.valueW * elapsed / 3600000;
+        }, 0);
+        return initial + deliveredWh * 0.9 / (capacity * 10);
+    });
+    assert.ok(soc[0] > 72 && soc[0] < 75, 'the Mii is partway through its reservation');
+    await h.replayAt(now, [['DP_LPC_STATE', 'limited'], ['DP_LPC_LIMIT', 6000],
+        ...soc.map((value, wb) => [`DP_WB${wb}_SOC`, value])]);
+    refreshSundayForecast(h);
+    await h.advance(60);
+    refreshSundayForecast(h);
+    const points = chargeBeforeMorning(h, 2);
+    assert.ok(points.length && points.every(p => p.timestamp < mondayLowEnd), 'no EQE energy spills beyond 05:00');
+    assert.ok(points.some(p => p.phases === 1 && p.currentA > 14), 'a single other wallbox can leave more than 14 A');
+    const remainingWh = (50 - soc[2]) * 90.6 * 10 / 0.9;
+    const plannedWh = points.reduce((sum, p) => sum + p.valueW *
+        (p.timestamp + 900000 - Math.max(p.timestamp, h.now())) / 3600000, 0);
+    assert.ok(Math.abs(plannedWh - remainingWh) < 5, `expected ${remainingWh} Wh, planned ${plannedWh} Wh`);
+    h.put('DP_LPC_STATE', 'limited');
+    h.put('DP_LPC_LIMIT', 6000);
+    await h.advance(60);
+    const outputs = h.physical();
+    assert.ok(outputs.miiPowerW > 0 && outputs.wbPowerW > 14 * 230, h.diagnostic());
+    assert.ok(outputs.miiPowerW + outputs.wbPowerW <= 6000);
 });
 
 test('a third car joining a staged night is included and an updated preference goes first', async () => {

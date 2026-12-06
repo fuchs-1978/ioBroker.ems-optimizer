@@ -100,6 +100,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-alpha.363 (2026-12-06)
+
+- Use available phase capacity in the low-price window when several vehicles need their morning minimum. [Release notes](docs/release-0.17.0-alpha.363.md)
+
 ### 0.17.0-alpha.362 (2026-12-06)
 
 - Schedule flexible morning charges in vehicle priority order within a shared low-price window when there is time for both vehicles and a reserve. [Release notes](docs/release-0.17.0-alpha.362.md)
