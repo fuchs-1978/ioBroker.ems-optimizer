@@ -715,6 +715,23 @@ test('hard phase capacity admits mandatory cars in preference order rather than 
     assert.ok(r.allocation[0].wallboxW <= 2530);
 });
 
+test('parallel minimum charges use their mapped grid phases and share phase and operator limits', () => {
+    const run = (lanes, limit) => {
+        const h = fixture({wb0SinglePhaseGridPhase: lanes[0], wb1SinglePhaseGridPhase: lanes[1], wb2SinglePhaseGridPhase: lanes[2]});
+        h.put('ems.0.Config.HouseConnectionWorkingLimit_A', 10);
+        if (limit) {
+            h.put(h.run('CFG.dp.lpcState'), 'limited');
+            h.put(h.run('CFG.dp.lpcLimit'), limit);
+        }
+        for (const wb of [0, 1, 2]) car(h, wb);
+        return h.plan({slots: 1}).cars.map(points => points[0].currentA);
+    };
+    assert.deepEqual(run([1, 2, 3]), [6, 6, 6]);
+    assert.deepEqual(run([2, 2, 3]), [6, 0, 6]);
+    assert.deepEqual(run([1, 2, 0]), [6, 6, 0], 'an invalid phase mapping cannot supply a one-phase minimum');
+    assert.deepEqual(run([1, 2, 3], 3000).sort(), [0, 6, 6]);
+});
+
 test('active §14a shared cap binds minimum service and surplus', () => {
     const h = fixture({par14aLimitW: 3000});
     h.put(h.run('CFG.dp.par14a'), true);

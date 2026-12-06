@@ -325,13 +325,15 @@ async function plant({startDelayS = 120, minimumRuntimeS = 120, split = true, di
         const stagedPhases = (watts, stage) => watts <= stage ? [watts, 0, 0]
             : watts <= stage * 2 ? [watts - stage, stage, 0] : [watts - stage * 2, stage, stage];
         const wwPhases = stagedPhases(heaterW, 3000), hkPhases = stagedPhases(heatingW, 2000);
+        const boxGridPhase = Number(config[`wb${wallboxIndex}SinglePhaseGridPhase`] ?? 1) - 1;
+        const miiGridPhase = Number(config.wb0SinglePhaseGridPhase ?? 1) - 1;
         for (let phase = 0; phase < 3; phase++) {
             put(`DP_DHW_OUTPUT${phase + 1}`, wwPhases[phase]);
             put(`hk.power${phase + 1}`, hkPhases[phase]);
             const phasePowerW = -surplusW / 3 + phaseBiasW[phase]
                 + wwPhases[phase] + hkPhases[phase]
-                + (physicalPhases === 3 ? wbW / 3 : phase === 0 ? wbW : 0)
-                + (phase === 0 ? miiW + batteryW : 0);
+                + (physicalPhases === 3 ? wbW / 3 : phase === boxGridPhase ? wbW : 0)
+                + (phase === miiGridPhase ? miiW : 0) + (phase === 0 ? batteryW : 0);
             put(`DP_DHW_HA_L${phase + 1}_CURRENT_A`, Math.max(0, phasePowerW / 230));
             if (directionalHouseMeter) {
                 put(`DP_HA_L${phase + 1}_IMPORT_W`, Math.max(0, phasePowerW));

@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.362",
+    "version": "0.17.0-alpha.363",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.363": {
+        "en": "Use the available phase capacity for morning charging before scheduling grid energy at a higher price.",
+        "de": "Die Morgenladung schöpft die verfügbare Phasenleistung im günstigen Tarif aus, bevor sie teurere Netzenergie einplant.",
+        "es": "La carga matutina aprovecha la capacidad disponible por fase antes de programar energía de red más cara.",
+        "fr": "La recharge du matin utilise la puissance disponible par phase avant de prévoir un achat plus cher sur le réseau.",
+        "it": "La ricarica mattutina usa la potenza disponibile per fase prima di programmare acquisti di energia a un prezzo più alto.",
+        "nl": "Het laden in de ochtend benut de beschikbare capaciteit per fase voordat duurdere netstroom wordt ingepland.",
+        "pl": "Poranne ładowanie wykorzystuje dostępną moc na fazach przed zaplanowaniem zakupu droższej energii.",
+        "pt": "O carregamento matinal usa a potência disponível por fase antes de programar a compra de energia mais cara.",
+        "ru": "Утренняя зарядка использует доступную мощность по фазам, прежде чем планировать покупку более дорогой энергии.",
+        "uk": "Ранкове заряджання використовує доступну потужність за фазами перед плануванням закупівлі дорожчої енергії.",
+        "zh-cn": "早晨充电会先利用低价时段各相的可用容量，再考虑价格较高的电网时段。"
+      },
       "0.17.0-alpha.362": {
         "en": "Schedule flexible morning charges in priority order when they fit in the same cheap tariff window with time to spare.",
         "de": "Flexible Morgenladungen folgen der Fahrzeugpriorität, wenn sie mit Zeitreserve in dasselbe günstige Tariffenster passen.",
@@ -81,19 +94,6 @@
         "ru": "Утренняя зарядка использует уровень заряда без округления. Прогноз учитывает оставшееся время и измеренную мощность работающих приборов.",
         "uk": "Ранкове заряджання використовує рівень заряду без округлення. Прогноз враховує залишковий час і виміряну потужність увімкнених приладів.",
         "zh-cn": "早晨充电采用未经舍入的车辆电量。负荷预测会计入运行中家电的剩余时间和实测功率。"
-      },
-      "0.17.0-alpha.356": {
-        "en": "After a one-amp reduction during PV charging, the wallbox waits for sustained surplus before returning to the higher current.",
-        "de": "Nach einem Schritt um ein Ampere nach unten wartet die Wallbox beim PV-Laden auf anhaltenden Überschuss, bevor sie wieder hochregelt.",
-        "es": "Al cargar con excedente solar, tras reducir la corriente un amperio, el cargador espera a que el excedente se mantenga antes de volver a subirla.",
-        "fr": "Après une baisse d’un ampère pendant la recharge solaire, la borne attend un excédent durable avant de remonter le courant.",
-        "it": "Dopo una riduzione di un ampere durante la ricarica solare, la wallbox attende un surplus stabile prima di aumentare nuovamente la corrente.",
-        "nl": "Na een verlaging met één ampère tijdens het laden op zonnestroom wacht de laadpaal op een aanhoudend overschot voordat de stroom weer omhooggaat.",
-        "pl": "Po zmniejszeniu prądu o jeden amper podczas ładowania z fotowoltaiki ładowarka czeka na utrzymującą się nadwyżkę, zanim ponownie zwiększy prąd.",
-        "pt": "Após reduzir a corrente em um ampere durante a recarga solar, o carregador espera que o excedente se mantenha antes de voltar a aumentar a corrente.",
-        "ru": "После снижения тока на один ампер при зарядке от солнечных панелей станция ждёт устойчивого избытка мощности, прежде чем вернуть прежний ток.",
-        "uk": "Після зниження струму на один ампер під час заряджання від сонячних панелей станція чекає на стійкий надлишок потужності, перш ніж повернути попередній струм.",
-        "zh-cn": "光伏充电时，充电电流下调一安培后，充电桩会等待剩余功率持续充足，再恢复到原来的电流。"
       }
     },
     "titleLang": {
