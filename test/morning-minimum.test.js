@@ -628,6 +628,31 @@ for (const limitW of [6000, 7000]) {
     });
 }
 
+test('a 02:16 SoC refresh while the Mii charges keeps the remaining EQE energy inside the 6 kW low tariff', async () => {
+    const h = await sundayNightWithGridLimit(700, 6000);
+    const now = date('2026-12-07T02:16');
+    const soc = [[72, 32.3], [48, 90], [28, 90.6]].map(([initial, capacity], wb) => {
+        const deliveredWh = chargeBeforeMorning(h, wb).reduce((sum, p) => {
+            const elapsed = Math.min(900000, Math.max(0, now - p.timestamp));
+            return sum + p.valueW * elapsed / 3600000;
+        }, 0);
+        return initial + deliveredWh * 0.9 / (capacity * 10);
+    });
+    assert.ok(soc[0] > 72 && soc[0] < 75, 'the Mii is partway through its reservation');
+    await h.replayAt(now, [['DP_LPC_STATE', 'limited'], ['DP_LPC_LIMIT', 6000],
+        ...soc.map((value, wb) => [`DP_WB${wb}_SOC`, value])]);
+    refreshSundayForecast(h);
+    await h.advance(60);
+    refreshSundayForecast(h);
+    const points = chargeBeforeMorning(h, 2);
+    assert.ok(points.length && points.every(p => p.timestamp < mondayLowEnd), 'no EQE energy spills beyond 05:00');
+    assert.ok(points.some(p => p.phases === 1 && p.currentA > 14), 'a single other wallbox can leave more than 14 A');
+    const remainingWh = (50 - soc[2]) * 90.6 * 10 / 0.9;
+    const plannedWh = points.reduce((sum, p) => sum + p.valueW *
+        (p.timestamp + 900000 - Math.max(p.timestamp, h.now())) / 3600000, 0);
+    assert.ok(Math.abs(plannedWh - remainingWh) < 5, `expected ${remainingWh} Wh, planned ${plannedWh} Wh`);
+});
+
 test('a third car joining a staged night is included and an updated preference goes first', async () => {
     const h = await sundayNightPair();
     // The EQE arrives while the existing Mii/EQV reservations are still in the future.
