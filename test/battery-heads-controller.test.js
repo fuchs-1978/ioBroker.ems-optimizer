@@ -2150,6 +2150,53 @@ test('live charging continues with confirmed GS and an 81 W GP lag', () => {
     }
 });
 
+test('a live return to PV charging cannot remain stuck at an echoed opposite GS', () => {
+    const h = harness(1);
+    h.snapshot(1, {MG: 2400, IS: 2400});
+    h.own('Control.CoordinationActive', true);
+    h.own('Config.BatteryDeadband_W', 10);
+    h.own('Config.BatteryFineStep_W', 1000);
+    h.own('Config.BatteryFeedbackTimeout_s', 15);
+    h.own('Control.Targets.Battery_W', 937);
+    h.grid.gridW = -937;
+    h.tick(); h.complete();
+    h.advance(2000); h.fresh();
+    h.snapshot(1, {GS: -937, GP: -937, timestamp: h.time()});
+    h.grid.gridW = 960;
+    h.own('Control.Targets.Battery_W', -23);
+    h.tick(); h.complete();
+    assert.deepEqual(h.commands(), [-937, 23]);
+
+    // Recorded 6 December sequence: the discharge order is echoed, but GP
+    // remains a small charge and the meter shows fresh sustained export.
+    h.advance(2000); h.fresh();
+    h.snapshot(1, {GS: 23, GP: -21, timestamp: h.time()});
+    h.grid.gridW = -795;
+    h.own('Control.Targets.Battery_W', 790);
+    h.tick();
+    assert.deepEqual(h.commands(), [-937, 23], 'ordinary response wait remains');
+    assert.equal(h.value('Devices.Battery.OutputReservedCharge_W'), 937);
+    h.advance(14000); h.fresh();
+    h.snapshot(1, {GS: 23, GP: -21, timestamp: h.time()});
+    h.tick();
+    assert.deepEqual(h.commands(), [-937, 23, 0], 'bounded fallback to the existing zero return');
+    assert.equal(h.value('Devices.Battery.OutputReservedCharge_W'), 937, 'old reservation remains until physical proof');
+    assert.equal(h.value('Devices.Battery.OutputOwned'), true);
+    h.complete();
+    h.advance(2000); h.fresh();
+    h.snapshot(1, {GS: 0, GP: -21, timestamp: h.time()});
+    h.tick(); h.complete();
+    assert.deepEqual(h.commands(), [-937, 23, 0], 'no new charge before the electrical return');
+    assert.equal(h.value('Devices.Battery.OutputReservedCharge_W'), 937);
+    for (let i = 0; i < 3; i++) {
+        h.advance(5000); h.fresh();
+        h.snapshot(1, {GS: 0, GP: 0, timestamp: h.time()});
+        h.tick(); h.complete();
+    }
+    assert.equal(h.commands().at(-1), -790, 'fresh demand is admitted after the confirmed zero');
+    assert.equal(h.value('Devices.Battery.OutputReservedCharge_W'), 790);
+});
+
 function startSmallClockControl(target = 24, gridW = -target, gpW = 0) {
     const h = harness(1);
     h.own('Control.CoordinationActive', true);
