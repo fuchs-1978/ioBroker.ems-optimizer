@@ -651,6 +651,12 @@ test('a 02:16 SoC refresh while the Mii charges keeps the remaining EQE energy i
     const plannedWh = points.reduce((sum, p) => sum + p.valueW *
         (p.timestamp + 900000 - Math.max(p.timestamp, h.now())) / 3600000, 0);
     assert.ok(Math.abs(plannedWh - remainingWh) < 5, `expected ${remainingWh} Wh, planned ${plannedWh} Wh`);
+    h.put('DP_LPC_STATE', 'limited');
+    h.put('DP_LPC_LIMIT', 6000);
+    await h.advance(60);
+    const outputs = h.physical();
+    assert.ok(outputs.miiPowerW > 0 && outputs.wbPowerW > 14 * 230, h.diagnostic());
+    assert.ok(outputs.miiPowerW + outputs.wbPowerW <= 6000);
 });
 
 test('a third car joining a staged night is included and an updated preference goes first', async () => {
