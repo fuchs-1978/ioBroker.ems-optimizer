@@ -355,6 +355,150 @@ test('two daily minima share the same cheap block without overlapping their sche
     assert.equal(h.physical().wbPowerW, 0);
 });
 
+async function sundayNightPair(rules = nightTariff, capA = 23) {
+    const h = await plant({initialTime: date('2026-12-06T14:00'), startDelayS: 0, split: false,
+        initialSurplusW: 0, wallboxIndex: 1, mii: true, sourceQuality: 0,
+        nativeConfig: {wallboxParallelChargingEnabled: true, dhwControlEnabled: false,
+            wb0DeadlineEnabled: true, wb1DeadlineEnabled: true, wb0MinimumSocByDepartureEnabled: true,
+            wb1MinimumSocByDepartureEnabled: true, wb0CommissioningMaxA: capA, wb1CommissioningMaxA: capA,
+            wb0TaperEnabled: false, wb1TaperEnabled: false, gridFeeSource: 'schedule', gridTariffYear: 2026,
+            gridTariffBasis: 'gross', gridTariffLowCt: 0.71, gridTariffStandardCt: 7.19, gridTariffHighCt: 10.01, gridTariffRules: rules}});
+    h.own('Devices.MyPV_DHW.Present', false);
+    h.own('Config.VehicleChargingEfficiency_pct', 90);
+    h.put('DP_WB_PRIORITY', 0);
+    for (const [wb, capacity, soc, min, target] of [[0, 32.3, 72, 75, 80], [1, 90, 48, 50, 90]]) {
+        h.own(`Config.Wallbox${wb}VehicleCapacity_kWh`, capacity);
+        h.own(`Config.Wallbox${wb}MaxPower_W`, capA * 230);
+        h.own(`Vehicles.Wallbox${wb}.MaxCurrent1P_A`, capA);
+        h.own(`Vehicles.Wallbox${wb}.MobilityReserve_pct`, 20);
+        h.own(`Config.Wallbox${wb}PriceChargingEnabled`, false);
+        h.put(`DP_WB${wb}_SOC`, soc);
+        h.put(`DP_WB${wb}_MIN_SOC`, min);
+        h.put(`DP_WB${wb}_TARGET`, target);
+    }
+    h.own('Vehicles.Wallbox0.DepartureTrip_JSON', JSON.stringify({date: '2026-12-04', time: '15:00', soc: 80, allowGrid: true}));
+    h.run("CFG.dp.dynamicEnergyPriceEnabled='';CFG.dp.dynamicGridFeeEnabled=''");
+    h.own('Config.DynamicEnergyPriceEnabled', false);
+    h.own('Config.DynamicGridFeeEnabled', true);
+    h.own('Config.FixedEnergyComponent_ct_kWh', 21.70);
+    await h.advance(12);
+    forecastTrip(h, undefined, data => {
+        data.house.forEach(slot => { slot.valueW = 700; });
+        h.own('Forecast.HouseLoad_48h_JSON', JSON.stringify(data.house));
+        h.own('Forecast.PV_48h_JSON', JSON.stringify(data.pv));
+        h.own('Forecast.LastUpdate', h.now());
+    }, 0);
+    return h;
+}
+
+const morningWindows = (h, wb) => JSON.parse(h.value(`Vehicles.Wallbox${wb}.DeparturePlan_JSON`)).morning.windows;
+const chargeBeforeMorning = (h, wb) => JSON.parse(h.value(`Plan.Wallbox${wb}_48h_JSON`))
+    .filter(p => p.timestamp < date('2026-12-07T06:00') && p.valueW > 0);
+
+function checkMorningEnergy(points, neededWh) {
+    const wh = points.reduce((total, point) => total + point.valueW / 4, 0);
+    assert.ok(Math.abs(wh - neededWh) < 5, `expected ${neededWh} Wh, planned ${wh} Wh`);
+}
+
+test('December 6: the preferred Mii hands the low tariff to the EQV with fifteen minutes to spare', async () => {
+    const h = await sundayNightPair();
+    const lowStart = date('2026-12-06T23:00'), lowEnd = date('2026-12-07T05:00');
+    const [mii, eqv] = [0, 1].map(wb => {
+        const windows = morningWindows(h, wb);
+        assert.equal(windows.length, 1, 'one continuous reservation per car');
+        return windows[0];
+    });
+    assert.ok(lowStart <= mii.from && mii.until <= eqv.from, JSON.stringify({mii, eqv}));
+    assert.ok(eqv.until <= lowEnd - 15 * 60000, 'leave a quarter-hour for delayed load pickup');
+    const [first, second] = [0, 1].map(wb => chargeBeforeMorning(h, wb));
+    assert.ok([...first, ...second].every(s => s.currentA === 6 && s.phases === 1));
+    checkMorningEnergy(first, (75 - 72) * 32.3 * 10 / 0.9);
+    checkMorningEnergy(second, (50 - 48) * 90 * 10 / 0.9);
+    assert.ok(first.at(-1).timestamp < second[0].timestamp);
+    const frame = async (when, miiSoc, eqvSoc) => {
+        await h.replayAt(when, [['ems.0.Forecast.LastUpdate', when], ['DP_WB0_SOC', miiSoc], ['DP_WB1_SOC', eqvSoc]]);
+        await h.advance(20);
+    };
+    await frame(mii.from + 1000, 72, 48);
+    assert.equal(h.physical().miiPowerW, 1380, h.diagnostic());
+    assert.equal(h.physical().wbPowerW, 0);
+    await frame(mii.from + 30 * 60000, 74, 48);
+    assert.equal(h.physical().miiPowerW, 1380);
+    assert.equal(morningWindows(h, 1)[0].from, eqv.from, 'meter and forecast updates keep the second slot');
+    await frame(mii.until - 60000, 75, 48);
+    assert.equal(h.physical().miiPowerW, 0);
+    await frame(eqv.from + 1000, 75, 48);
+    assert.equal(h.physical().wbPowerW, 1380, JSON.stringify({windows: morningWindows(h, 1),
+        mustCharge: h.value('Vehicles.Wallbox1.MustCharge')}));
+    assert.equal(h.physical().miiPowerW, 0);
+});
+
+const shortNightTariff = [1, 2, 3, 4].flatMap(quarter => [
+    {quarter, from: '00:00', to: '03:00', level: 'standard'},
+    {quarter, from: '03:00', to: '05:00', level: 'low'},
+    {quarter, from: '05:00', to: '24:00', level: 'standard'}
+]);
+
+test('a short low-price window keeps parallel morning charging when sequential energy would spill into standard price', async () => {
+    const h = await sundayNightPair(shortNightTariff, 6);
+    const [mii, eqv] = [0, 1].map(wb => chargeBeforeMorning(h, wb));
+    const start = date('2026-12-07T03:00'), end = date('2026-12-07T05:00');
+    assert.ok([...mii, ...eqv].every(p => p.timestamp >= start && p.timestamp < end));
+    assert.ok(mii.some(p => eqv.some(q => q.timestamp === p.timestamp)), 'both are needed during the same cheap quarters');
+    checkMorningEnergy(mii, (75 - 72) * 32.3 * 10 / 0.9);
+    checkMorningEnergy(eqv, (50 - 48) * 90 * 10 / 0.9);
+});
+
+test('a third car joining a staged night is included and an updated preference goes first', async () => {
+    const h = await sundayNightPair();
+    // The EQE arrives while the existing Mii/EQV reservations are still in the future.
+    Object.assign(h.config, {wb2Present: true, wb2MinimumSocByDepartureEnabled: true, wb2CommissioningMaxA: 20});
+    h.own('Devices.Wallbox2.Present', true);
+    h.own('Vehicles.Wallbox2.MobilityReserve_pct', 20);
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90.6);
+    h.put('DP_WB2_CAR', 2);
+    h.put('DP_WB2_SOC', 49);
+    h.put('DP_WB2_MIN_SOC', 50);
+    h.put('DP_WB_PRIORITY', 2);
+    await h.advance(10);
+    const slots = [0, 1, 2].map(wb => ({wb, ...morningWindows(h, wb)[0]})).sort((a, b) => a.from - b.from);
+    assert.equal(slots[0].wb, 2, JSON.stringify(slots));
+    assert.ok(slots[0].until <= slots[1].from && slots[1].until <= slots[2].from, JSON.stringify(slots));
+    assert.ok(slots[2].until <= date('2026-12-07T04:45'));
+});
+
+test('a tariff revision releases an early reservation that would now buy at the standard price', async () => {
+    const h = await sundayNightPair();
+    const start = date('2026-12-07T03:00'), end = date('2026-12-07T05:00');
+    assert.ok(morningWindows(h, 0)[0].from < start);
+    h.config.gridTariffRules = shortNightTariff;
+    await h.advance(5);
+    for (const wb of [0, 1]) {
+        const slots = morningWindows(h, wb);
+        assert.ok(slots.length && slots.every(s => s.from >= start && s.until <= end), JSON.stringify(slots));
+    }
+});
+
+test('a newly booked EQV keeps charging across its deadline even during the Mii night reservation', async () => {
+    const h = await sundayNightPair();
+    const start = morningWindows(h, 0)[0].from;
+    const departure = start + 10 * 60000;
+    await h.replayAt(start + 1000, [['ems.0.Forecast.LastUpdate', start], ['DP_WB0_SOC', 72], ['DP_WB1_SOC', 48]]);
+    await h.advance(20);
+    assert.equal(h.physical().miiPowerW, 1380);
+    const clock = new Date(departure).toTimeString().slice(0, 5);
+    h.own('Vehicles.Wallbox1.DepartureTrip_JSON', JSON.stringify({date: '2026-12-07', time: clock, soc: 60, allowGrid: true}));
+    await h.advance(50);
+    assert.ok(h.physical().wbPowerW >= 1380, 'a new mandatory trip can start before its previous place in the queue');
+    await h.replayAt(departure - 1000, [['DP_WB1_SOC', 49]]);
+    await h.advance(21);
+    assert.equal(JSON.parse(h.value('Vehicles.Wallbox1.DeparturePlan_JSON')).overdue, true);
+    assert.ok(h.physical().wbPowerW >= 1380);
+    h.put('DP_WB1_SOC', 60);
+    await h.advance(20);
+    assert.equal(h.physical().wbPowerW, 0);
+});
+
 test('a morning peak trial cannot exceed the available current, cross tariffs or displace a running duty', async () => {
     const h = await morningPlant();
     const choose = h.engineContext.morningPeakChoice;

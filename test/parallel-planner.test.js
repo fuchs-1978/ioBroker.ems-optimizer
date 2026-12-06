@@ -684,6 +684,17 @@ test('preferred Mii gets 32 A and remaining PV starts another vehicle above mini
     balance(r, 10000);
 });
 
+test('PV forecast starts an optional peer only when the preferred car leaves the peer minimum', () => {
+    const h = fixture();
+    car(h, 0, {soc: 70, minimum: 20, priority: true, maxA: 16});
+    car(h, 1, {soc: 70, minimum: 20});
+    const pv = [2760, 4830, 5060];
+    const r = h.plan({pvW: pv, slots: pv.length});
+    assert.deepEqual(r.cars[0].map(point => point.currentA), [12, 16, 16]);
+    assert.deepEqual(r.cars[1].map(point => point.currentA), [0, 0, 6]);
+    balance(r, pv);
+});
+
 test('nonpreferred mandatory vehicle retains 6 A before the preferred vehicle receives extra PV', () => {
     const h = fixture();
     car(h, 0, {soc: 70, minimum: 20, priority: true}); car(h, 1);

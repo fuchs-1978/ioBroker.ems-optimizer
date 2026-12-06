@@ -1693,12 +1693,13 @@ for(const [name,change] of [
 
 test('waiting priority car lends only its countdown share to EHZ and excess PV to a running follower', () => {
     const h = engine({production: true, dhwControlEnabled: true, wallboxPriority: 2});
-    h.exclude(0);
     h.put('DP_DHW_PARALLEL_RELEASE', false);
     h.put('ems.0.Config.WallboxStartDelay_s', 300);
     h.owned(1, 6, 1310);
     const target = h.update(4285);
     assert.equal(target.amps[2], 0, 'priority car still observes its own start delay');
+    const idle = JSON.parse(h.states.get('ems.0.Control.Wallbox0.AllocationDiagnostics_JSON').val);
+    assert.equal(idle.start.startDelayRemainingS, 0, 'the idle follower cannot start on temporarily lent watts');
     assert.ok(target.amps[1] > 6, 'running EQV receives usable surplus without manual priority');
     assert.ok(target.dhw >= 1380, 'heater may use the waiting car minimum during the countdown');
     assert.ok(target.watts[1] + 1380 <= 4285, 'follower cannot take the protected start minimum');
@@ -1718,16 +1719,21 @@ test('redistributed PV respects heater reservations and the shared 4.2 kW ceilin
     assert.ok(target.watts.reduce((sum, value) => sum + value, 0) + 1000 <= 4200);
 });
 
-test('redistributed PV does not bypass the follower start delay', () => {
+test('a second idle PV car qualifies only on surplus above the preferred car capacity', () => {
     const h = engine({production: true, dhwControlEnabled: true, wallboxPriority: 2});
     h.exclude(0);
     h.put('DP_DHW_PARALLEL_RELEASE', false);
     h.put('ems.0.Config.WallboxStartDelay_s', 300);
     const target = h.update(4285);
     assert.deepEqual(target.amps, [0, 0, 0]);
-    const follower = JSON.parse(h.states.get('ems.0.Control.Wallbox1.AllocationDiagnostics_JSON').val);
-    assert.equal(follower.start.reason, 'start-delay');
-    assert.equal(follower.start.startDelayRemainingS, 300);
+    const start = wb => JSON.parse(h.states.get(`ems.0.Control.Wallbox${wb}.AllocationDiagnostics_JSON`).val).start;
+    assert.equal(start(2).reason, 'start-delay');
+    assert.equal(start(1).startDelayRemainingS, 0, 'the waiting priority car can use all 4285 W');
+    h.put('ems.0.Config.Wallbox2MaxPower_W', 2300);
+    const spill = h.update(4285);
+    assert.deepEqual(spill.amps, [0, 0, 0]);
+    assert.equal(start(1).reason, 'start-delay', '1985 W of real overflow qualifies the follower');
+    assert.equal(start(1).startDelayRemainingS, 300);
 });
 
 
