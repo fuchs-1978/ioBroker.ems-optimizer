@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.363",
+    "version": "0.17.0-alpha.364",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.364": {
+        "en": "Return the storage head through confirmed zero if a reverse-direction AC response remains inconsistent after the existing feedback deadline.",
+        "de": "Bei anhaltend gegenläufiger AC-Rückmeldung erfolgt nach der bestehenden Rückmeldefrist eine bestätigte Nullrückgabe des Speicherkopfes.",
+        "es": "La batería vuelve a cero confirmado si la respuesta de CA sigue en sentido contrario tras el plazo de respuesta existente.",
+        "fr": "La batterie revient à zéro confirmé si la réponse CA reste de sens opposé après le délai existant.",
+        "it": "La batteria torna a zero confermato se il riscontro AC resta di segno opposto dopo il termine esistente.",
+        "nl": "De batterij keert terug naar bevestigd nulvermogen als de AC-terugmelding na de bestaande termijn tegengesteld blijft.",
+        "pl": "Bateria wraca do potwierdzonego zera, gdy po dotychczasowym terminie odpowiedź AC nadal ma przeciwny kierunek.",
+        "pt": "A bateria regressa a zero confirmado se a resposta CA continuar em sentido oposto após o prazo existente.",
+        "ru": "Аккумулятор возвращается к подтверждённому нулю, если после существующего срока отклик AC остаётся противоположным.",
+        "uk": "Акумулятор повертається до підтвердженого нуля, якщо після наявного строку відгук AC залишається протилежним.",
+        "zh-cn": "若在现有反馈时限之后交流功率仍与指令方向相反，储能设备将通过确认的零功率重新启动。"
+      },
       "0.17.0-alpha.363": {
         "en": "Use the available phase capacity for morning charging before scheduling grid energy at a higher price.",
         "de": "Die Morgenladung schöpft die verfügbare Phasenleistung im günstigen Tarif aus, bevor sie teurere Netzenergie einplant.",
@@ -81,19 +94,6 @@
         "ru": "Снижено потребление памяти при обработке прогнозов и исторических профилей, ведении журнала и работе теневого регулятора.",
         "uk": "Зменшено споживання пам’яті під час обробки прогнозів та історичних профілів, ведення журналу і роботи тіньового регулятора.",
         "zh-cn": "减少了预测输入、历史曲线、记录日志和影子控制器的内存占用。"
-      },
-      "0.17.0-alpha.357": {
-        "en": "Morning charging uses the full vehicle SoC. Running appliances use their remaining time and measured power in the forecast.",
-        "de": "Die Morgenladung nutzt den ungerundeten Fahrzeug-SoC. Laufende Haushaltsgeräte gehen mit Restzeit und gemessener Leistung in die Prognose ein.",
-        "es": "La carga matutina utiliza el nivel de batería sin redondear. La previsión incluye el tiempo restante y la potencia medida de los aparatos en marcha.",
-        "fr": "La recharge du matin utilise le niveau de batterie sans arrondi. La prévision tient compte du temps restant et de la puissance mesurée des appareils en marche.",
-        "it": "La ricarica mattutina usa lo stato di carica senza arrotondamenti. La previsione include il tempo residuo e la potenza misurata degli elettrodomestici in funzione.",
-        "nl": "Het laden in de ochtend gebruikt de onafgeronde accustand. De prognose houdt rekening met de resterende tijd en het gemeten vermogen van draaiende apparaten.",
-        "pl": "Poranne ładowanie uwzględnia dokładny stan naładowania. Prognoza obejmuje pozostały czas i zmierzoną moc pracujących urządzeń.",
-        "pt": "O carregamento matinal usa o nível de carga sem arredondamento. A previsão inclui o tempo restante e a potência medida dos aparelhos em funcionamento.",
-        "ru": "Утренняя зарядка использует уровень заряда без округления. Прогноз учитывает оставшееся время и измеренную мощность работающих приборов.",
-        "uk": "Ранкове заряджання використовує рівень заряду без округлення. Прогноз враховує залишковий час і виміряну потужність увімкнених приладів.",
-        "zh-cn": "早晨充电采用未经舍入的车辆电量。负荷预测会计入运行中家电的剩余时间和实测功率。"
       }
     },
     "titleLang": {
