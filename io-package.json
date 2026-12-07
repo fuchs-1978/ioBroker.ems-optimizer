@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.364",
+    "version": "0.17.0-alpha.365",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.365": {
+        "en": "Smooth two overlapping morning charges within the same low tariff without reducing their modeled energy or changing electrical limits.",
+        "de": "Zwei überlappende Morgenladungen im gleichen Niedertarif glätten, ohne die geplante Energie oder elektrische Grenzen zu verändern.",
+        "es": "Suavizar dos cargas matutinas simultáneas en la misma tarifa reducida sin cambiar la energía prevista ni los límites eléctricos.",
+        "fr": "Lisser deux recharges matinales qui se chevauchent au même tarif réduit sans modifier l'énergie prévue ni les limites électriques.",
+        "it": "Uniformare due ricariche mattutine sovrapposte nella stessa tariffa ridotta senza modificare l'energia prevista o i limiti elettrici.",
+        "nl": "Twee overlappende ochtendlaadbeurten binnen hetzelfde lage tarief spreiden zonder de geplande energie of elektrische grenzen te wijzigen.",
+        "pl": "Wyrównanie dwóch nakładających się porannych ładowań w tej samej niskiej taryfie bez zmiany planowanej energii i limitów elektrycznych.",
+        "pt": "Suavizar duas cargas matinais sobrepostas na mesma tarifa reduzida sem alterar a energia prevista nem os limites elétricos.",
+        "ru": "Сглаживание двух перекрывающихся утренних зарядок в одном низком тарифе без изменения плановой энергии и электрических ограничений.",
+        "uk": "Згладжування двох ранкових заряджань у межах одного низького тарифу без зміни запланованої енергії та електричних обмежень.",
+        "zh-cn": "在相同低价时段内平滑两辆车的重叠早晨充电，不改变计划电量或电气限制。"
+      },
       "0.17.0-alpha.364": {
         "en": "Return the storage head through confirmed zero if a reverse-direction AC response remains inconsistent after the existing feedback deadline.",
         "de": "Bei anhaltend gegenläufiger AC-Rückmeldung erfolgt nach der bestehenden Rückmeldefrist eine bestätigte Nullrückgabe des Speicherkopfes.",
@@ -81,19 +94,6 @@
         "ru": "Разделять гибкие интервалы утренней зарядки, если это снижает прогнозируемый пик при том же тарифе и энергии.",
         "uk": "Розділяти гнучкі інтервали ранкового заряджання, якщо це знижує прогнозований пік за того самого тарифу й енергії.",
         "zh-cn": "在电价和能量相同且能降低预测电网峰值时，将灵活的早晨充电时段错开。"
-      },
-      "0.17.0-alpha.358": {
-        "en": "Reduce memory use in forecast inputs, history profiles, the recorder journal and the shadow controller.",
-        "de": "Prognoseeingänge, Historienprofile, Aufzeichnungsjournal und Schattenregler benötigen weniger Arbeitsspeicher.",
-        "es": "Se reduce el uso de memoria de las entradas de previsión, los perfiles históricos, el diario de registro y el controlador en modo sombra.",
-        "fr": "Les entrées de prévision, les profils historiques, le journal et le régulateur en mode simulation utilisent moins de mémoire.",
-        "it": "Gli ingressi di previsione, i profili storici, il registro e il regolatore in modalità simulazione usano meno memoria.",
-        "nl": "Prognosegegevens, historische profielen, het opnamelogboek en de schaduwregelaar gebruiken minder geheugen.",
-        "pl": "Dane wejściowe prognoz, profile historyczne, dziennik rejestracji i regulator w trybie symulacji zużywają mniej pamięci.",
-        "pt": "As entradas de previsão, os perfis históricos, o diário de registo e o controlador em modo de simulação usam menos memória.",
-        "ru": "Снижено потребление памяти при обработке прогнозов и исторических профилей, ведении журнала и работе теневого регулятора.",
-        "uk": "Зменшено споживання пам’яті під час обробки прогнозів та історичних профілів, ведення журналу і роботи тіньового регулятора.",
-        "zh-cn": "减少了预测输入、历史曲线、记录日志和影子控制器的内存占用。"
       }
     },
     "titleLang": {

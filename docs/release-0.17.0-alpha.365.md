@@ -1,0 +1,9 @@
+# Alpha 365 – Überlappende Nachtladungen glätten
+
+Der Fahrplan am 7. Dezember 2026 sah für die folgende Nacht 13,089 kWh für den EQE und 3,5945 kWh für den Mii vollständig im Niedertarif vor. Die konstanten 10 A des EQE überlappten mit den 6 A des Mii. Daraus entstand eine modellierte Netzlastspitze von 4.391 W.
+
+Wenn eine zeitliche Trennung der beiden Einphasenladungen nicht günstiger ist, prüft das EMS jetzt eine gemeinsame Glättung innerhalb des zusammenhängenden günstigen Tarifblocks. Das längere Fahrzeug kann beim Alleinladen früher mehr Leistung aufnehmen und beim Start des zweiten Fahrzeugs auf eine niedrigere ganzzahlige Stromstufe wechseln. Die kurze Ladung bleibt durchgehend wie geplant; höchstens zwei Stufenwechsel der längeren Ladung sind vorgesehen. Die Entscheidung verwendet dieselbe prognostizierte Hauslast und exakt denselben Ladeenergiebedarf; nur eine niedrigere konservativ berechnete Lastspitze wird angenommen.
+
+Voraussetzungen sind ein frischer vollständiger PV-freier Fahrplan, zwei geeignete freigegebene einphasige Mindestladungen auf unterschiedlichen bekannten Netzphasen, keine separate Buchung oder manueller Mindeststrom, keine aktive Gruppenbegrenzung und keine Strombegrenzung durch Taper im betrachteten Strombereich. Bei veränderten Freigaben, fehlenden Daten oder unzureichender Kapazität greifen die bisherigen Planungs- und Live-Prüfpfade. Der vorhandene Abfahrtspuffer, Mindest-SoC, Phasen- und Hausanschlussgrenzen bleiben bindend. Kein zusätzlicher Regler übernimmt die Ausgänge.
+
+Ein Regressionstest mit den zwei beobachteten Ladebedarfen und 700 W konstanter Hauslast prüft die geplanten Energiemengen, das unveränderte Preisfenster sowie die simulierte reale Stromstufe vor und während der Überlappung. Vor der Änderung fehlt die Glättung; nach der Änderung liegt die modellierte Spitze bei höchstens 3.690 W. Die reale Anlage muss nach Installation getrennt abgenommen werden.
