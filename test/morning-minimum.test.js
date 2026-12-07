@@ -728,6 +728,66 @@ test('a morning peak trial cannot exceed the available current, cross tariffs or
     assert.equal(choose(now, taper, short, block, house), null);
 });
 
+test('December 7: smooth the two overlapping cheap morning duties without changing their energy', async () => {
+    const h = await sundayNightWithEqe();
+    h.put('DP_WB0_SOC', 65);
+    h.put('DP_WB1_SOC', 50);
+    h.put('DP_WB2_SOC', 37);
+    await h.advance(10);
+    refreshSundayForecast(h);
+    await h.advance(10);
+    refreshSundayForecast(h);
+    const points = [0, 2].map(wb => chargeBeforeMorning(h, wb));
+    checkMorningEnergy(points[0], 3594.5); // the forecast rounds the modeled capacity to 32.35 kWh
+    checkMorningEnergy(points[1], 13 * 90.6 * 10 / 0.9);
+    assert.ok(points.flat().every(p => p.timestamp >= sundayLowStart && p.timestamp < mondayLowEnd && p.phases === 1));
+    const windows = [0, 2].map(wb => morningWindows(h, wb));
+    assert.ok(windows[1].length > 1 && windows[1].every(s => s.smoothPeer === 0), JSON.stringify(windows));
+    assert.ok(windows[1].length <= 3, 'bound current changes');
+    const peak = Math.max(...Array.from({length: 24}, (_, i) => sundayLowStart + i * 900000)
+        .map(t => 700 + points.reduce((w, list) => w + (list.find(p => p.timestamp === t)?.valueW ?? 0), 0)));
+    assert.ok(peak <= 3690, `forecast peak ${peak} W: ${JSON.stringify(windows)}`);
+    // The actual power command follows the staged window. Simulate progress
+    // to the overlap using the same energy as the frozen forecast, then check
+    // that rolling SoC/forecast updates retain the lower stage.
+    const start = windows[1][0].from;
+    const overlap = windows[0][0].from;
+    await h.replayAt(start + 1000, [['ems.0.Forecast.LastUpdate', start + 1000], ['DP_WB0_SOC', 65], ['DP_WB1_SOC', 50], ['DP_WB2_SOC', 37]]);
+    await h.advance(150);
+    assert.equal(h.physical().wbPowerW, windows[1][0].powerW, JSON.stringify({original: windows, rolling: [morningWindows(h, 0), morningWindows(h, 2)]}));
+    const deliveredWh = points[1].filter(p => p.timestamp < overlap).reduce((sum, p) => sum + p.valueW / 4, 0);
+    await h.replayAt(overlap + 1000, [['ems.0.Forecast.LastUpdate', overlap + 1000],
+        ['DP_WB0_SOC', 65], ['DP_WB1_SOC', 50], ['DP_WB2_SOC', 37 + deliveredWh * 0.9 / (90.6 * 10)]]);
+    refreshSundayForecast(h);
+    await h.advance(150);
+    const active = morningWindows(h, 2).find(s => s.from <= h.now() && h.now() < s.until);
+    assert.equal(active?.powerW, windows[1].at(-1).powerW, JSON.stringify(morningWindows(h, 2)));
+    assert.equal(h.physical().wbPowerW, windows[1].at(-1).powerW, h.diagnostic());
+    assert.equal(h.physical().miiPowerW, 1380, h.diagnostic());
+});
+
+test('smooth two morning duties only with fresh house data, distinct phases and no active operator cap', async () => {
+    const h = await morningPlant();
+    h.config.wb0SinglePhaseGridPhase = 1;
+    h.config.wb2SinglePhaseGridPhase = 3;
+    const start = date('2026-11-28T00:00'), end = start + 6 * 3600000, now = start - 3600000;
+    const block = {from: start, until: end, ct: 20};
+    const house = Array.from({length: 24}, (_, i) => ({timestamp: start + i * 900000, valueW: 700}));
+    const make = (index, wh, from, powerW) => ({index, due: end - 900000,
+        slot: {from, until: end, powerW, ct: block.ct}, window: {hours: wh / 4600 / 0.8, hoursAt: w => wh / w,
+            minA: 6, stepW: 230, powerW: 4600, limitA: 46, phases: 1, operatorW: Infinity}});
+    const long = make(2, 13089, start + 900000, 2300), short = make(0, 3594.5, start + 13 * 900000, 1380);
+    const select = h.engineContext.smoothMorningPair;
+    const result = select(now, [long, short], block, house);
+    assert.ok(result && result[2].length > 1);
+    assert.equal(select(now, [long, short], block, null), null);
+    assert.equal(select(now, [{...long, running: true}, short], block, house), null);
+    assert.equal(select(now, [{...long, window: {...long.window, operatorW: 4200}}, short], block, house), null);
+    assert.equal(select(now, [long, {...short, slot: {...short.slot, ct: 21}}], block, house), null);
+    h.config.wb2SinglePhaseGridPhase = 1;
+    assert.equal(select(now, [long, short], block, house), null);
+});
+
 test('only an existing grant in the same cheap block needs a minute of slack to step down', async () => {
     const now = date('2026-12-02T04:50'), end = date('2026-12-02T05:00');
     const h = await morningPlant({start: now - 60000, cheap: true});
