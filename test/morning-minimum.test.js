@@ -457,10 +457,12 @@ const sundayLowStart = date('2026-12-06T23:00'), mondayLowEnd = date('2026-12-07
 
 // Simulate the EQE's output driver and phase acknowledgements. The Mii and EQV
 // keep their real deficits in the forecast when the EQE returns at 18:32.
-async function sundayNightWithEqe({max1pA = 20, switchable = true, phaseBiasW = [0, 0, 0], lpcLimitW = null} = {}) {
-    const h = await sundayNightPair(nightTariff, 32, {wallboxIndex: 2, directionalHouseMeter: true,
+async function sundayNightWithEqe({max1pA = 20, switchable = true, phaseBiasW = [0, 0, 0], lpcLimitW = null,
+    day = '2026-12-06'} = {}) {
+    const h = await sundayNightPair(nightTariff, 32, {initialTime: date(day + 'T14:00'),
+        wallboxIndex: 2, directionalHouseMeter: true,
         initialWallboxPhaseMode: switchable ? 1 : null, phaseResponseDelayMs: switchable ? 20000 : null, phaseBiasW, lpcLimitW});
-    await h.replayAt(date('2026-12-06T18:32'));
+    await h.replayAt(date(day + 'T18:32'));
     Object.assign(h.config, {wb0SinglePhaseGridPhase: 1, wb1SinglePhaseGridPhase: 2, wb2SinglePhaseGridPhase: 3,
         wb1Present: true, wb2DeadlineEnabled: true, wb2MinimumSocByDepartureEnabled: true, wb2CommissioningMaxA: 32,
         wb2TaperEnabled: false, wb2MaxCurrent1pA: max1pA, wb2MaxCurrent3pA: 32, wb2MaxPowerW: 22000});
@@ -764,6 +766,99 @@ test('December 7: smooth the two overlapping cheap morning duties without changi
     assert.equal(active?.powerW, windows[1].at(-1).powerW, JSON.stringify(morningWindows(h, 2)));
     assert.equal(h.physical().wbPowerW, windows[1].at(-1).powerW, h.diagnostic());
     assert.equal(h.physical().miiPowerW, 1380, h.diagnostic());
+});
+
+const decemberLowStart = date('2026-12-08T23:00'), decemberLowEnd = date('2026-12-09T05:00');
+const decemberSoC = [55, 35, 38], decemberCapacity = [32.3, 90, 90.6];
+const decemberHouseW = [756, 754, 723, 701, 767, 732, 654, 670, 646, 701, 691, 648,
+    635, 648, 668, 699, 654, 618, 634, 650, 762, 656, 595, 604];
+
+function refreshDecemberForecast(h) {
+    forecastTrip(h, undefined, data => {
+        for (const point of data.house) point.valueW = decemberHouseW[(point.timestamp - decemberLowStart) / 900000] ?? 700;
+        h.own('Forecast.HouseLoad_48h_JSON', JSON.stringify(data.house));
+        h.own('Forecast.PV_48h_JSON', JSON.stringify(data.pv));
+        h.own('Forecast.LastUpdate', h.now());
+    });
+}
+
+async function decemberNightTrio({duplicateLeg = false} = {}) {
+    const h = await sundayNightWithEqe({day: '2026-12-08'});
+    Object.assign(h.config, {wb0TaperEnabled: true, wallboxStartDelayS: 300, wallboxMinimumRunTimeS: 600});
+    h.own('Config.WallboxStartDelay_s', 300);
+    h.own('Config.WallboxMinimumRunTime_s', 600);
+    if (duplicateLeg) h.config.wb2SinglePhaseGridPhase = 2;
+    for (const [wb, soc] of decemberSoC.entries()) h.put(`DP_WB${wb}_SOC`, soc);
+    await h.advance(10);
+    refreshDecemberForecast(h);
+    return h;
+}
+
+test('December 8: three morning minimums share a steady current and leave the last cheap quarter free', async () => {
+    const h = await decemberNightTrio();
+    const plans = [0, 1, 2].map(wb => JSON.parse(h.value(`Plan.Wallbox${wb}_48h_JSON`))
+        .filter(p => p.timestamp < decemberLowEnd + 3600000 && p.valueW > 0));
+    const reserveAt = decemberLowEnd - 900000;
+    const windows = [0, 1, 2].map(wb => morningWindows(h, wb));
+    const totals = [7172.25, 15000, 12077.75];
+    for (const [wb, points] of plans.entries()) {
+        checkMorningEnergy(points, totals[wb]);
+        assert.ok(points.every(p => p.phases === 1 && p.timestamp >= decemberLowStart && p.timestamp < reserveAt),
+            `wallbox ${wb} must finish in the cheap tariff with 15 minutes to spare: ${JSON.stringify(windows[wb])}`);
+        assert.ok(windows[wb].length <= 2, 'at most one scheduled change per vehicle');
+    }
+    const grid = JSON.parse(h.value('Plan.GridPower_48h_JSON')).filter(p =>
+        p.timestamp >= decemberLowStart && p.timestamp < decemberLowEnd);
+    assert.equal(grid.length, 24);
+    assert.ok(Math.max(...grid.map(p => p.valueW)) <= 6747, 'keep the previous peak including house load');
+    // Compare every full quarter up to the earliest finish. The two final
+    // quarters can include partial charges and the free recovery margin.
+    for (const [i, point] of grid.slice(0, -2).entries())
+        assert.equal(point.valueW - decemberHouseW[i], 26 * 230, `total vehicle power at quarter ${i}`);
+
+    // Replay both sides of the common step with the original meter-based
+    // progress. The plant simulates real go-e outputs for the Mii and EQE.
+    const transition = windows[0][0].from;
+    assert.ok(transition > decemberLowStart && transition < reserveAt, 'the Mii joins the other two');
+    for (const moment of [decemberLowStart, transition]) {
+        const readings = plans.map((points, wb) => {
+            const deliveredWh = points.filter(p => p.timestamp < moment).reduce((sum, p) => sum + p.valueW / 4, 0);
+            return [`DP_WB${wb}_SOC`, decemberSoC[wb] + deliveredWh * 0.9 / (decemberCapacity[wb] * 10)];
+        });
+        await h.replayAt(moment + 1000, [['ems.0.Forecast.LastUpdate', moment], ...readings]);
+        refreshDecemberForecast(h);
+        await h.advance(150);
+        for (const [wb, slots] of windows.entries()) {
+            const expected = slots.find(s => s.from <= moment && moment < s.until)?.powerW || 0;
+            assert.equal(h.engineContext.vehicleState(wb).departureW, expected, `live request for wallbox ${wb}`);
+            if (wb === 0) assert.equal(h.physical().miiPowerW, expected, h.diagnostic());
+            if (wb === 2) assert.equal(h.physical().wbPowerW, expected, h.diagnostic());
+        }
+    }
+});
+
+test('a newly planned non-vehicle load can revoke a future three-car handover', async () => {
+    const h = await decemberNightTrio();
+    const planned = () => h.engineContext.datedWallboxChargePlan(1, h.now(), 35).morning.windows;
+    assert.ok(planned().some(s => s.smoothGroup), 'the original evening plan contains the group reservation');
+    const grid = JSON.parse(h.value('Plan.GridPower_48h_JSON'));
+    // A later appliance or storage plan adds 2 kW at 23:15; the independent
+    // charges use less grid capacity then than the proposed joint start.
+    const extra = grid.find(p => p.timestamp === decemberLowStart + 900000);
+    extra.valueW += 2000;
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(grid));
+    assert.ok(planned().every(s => !s.smoothGroup), 'retain the lower independent peak on the revised grid profile');
+    extra.valueW -= 2000;
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(grid));
+    assert.ok(planned().some(s => s.smoothGroup), 'the same reservation fits again once the extra load is removed');
+});
+
+test('three morning minimums on two house phases keep their independently limited schedules', async () => {
+    const h = await decemberNightTrio({duplicateLeg: true});
+    const windows = [0, 1, 2].map(wb => morningWindows(h, wb));
+    assert.ok(windows.every(slots => slots.length && slots.every(s => s.smoothGroup === undefined)));
+    // The original independent window still reaches the tariff boundary.
+    assert.ok(windows.some(slots => slots.at(-1).until === decemberLowEnd));
 });
 
 test('smooth two morning duties only with fresh house data, distinct phases and no active operator cap', async () => {

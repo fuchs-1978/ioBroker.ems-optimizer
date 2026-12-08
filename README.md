@@ -54,6 +54,8 @@ The standalone dashboard shows live power flows and opens each vehicle’s setti
 
 For example, a car arriving at 25% with a 30% reserve and a 50% minimum requests five percentage points immediately, then has twenty points left to schedule before morning. During a scheduled grid charge, local generation covers the running load first. The battery can absorb the surplus left at the meter. [Vehicle charging settings](README.de.md#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Power allocation example](docs/release-0.17.0-alpha.354.md)
 
+When three vehicles charge on separate phases, the EMS can coordinate their single-phase currents within one low-price window. As the third car starts, the other two can reduce their currents. The plan accounts for forecast household demand and leaves the final 15 minutes of the window as a reserve when all three minimum SoC targets fit. [Three-vehicle charging example](docs/release-0.17.0-alpha.367.md)
+
 During a morning charge, a brief fluctuation around a whole-amp threshold can clear on the next meter reading. The EMS holds the current when there is time to recover and raises it immediately when the remaining window requires it. If the vehicle reports whole percentages and energy-based SoC estimation is enabled, the EMS can use metered wallbox kWh to pace the charge. [Morning charging example](docs/release-0.17.0-alpha.360.md)
 
 ## Household appliances
@@ -99,6 +101,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-alpha.367 (2026-12-08)
+
+- Coordinate three morning charges on separate phases to smooth the load and keep a 15-minute reserve within the low tariff. [Release notes](docs/release-0.17.0-alpha.367.md)
 
 ### 0.17.0-alpha.366 (2026-12-08)
 
