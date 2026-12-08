@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.366",
+    "version": "0.17.0-alpha.367",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.367": {
+        "en": "Coordinate three single-phase morning charges in the low-tariff window and plan to reach all three minimum charge levels at least 15 minutes before it ends.",
+        "de": "Drei einphasige Morgenladungen im Niedertarif gemeinsam planen, sodass alle drei Fahrzeuge ihr Mindestladeziel möglichst schon 15 Minuten vor Tarifende erreichen.",
+        "es": "Coordinar la carga monofásica de tres vehículos para que alcancen su nivel mínimo de carga al menos 15 minutos antes del fin de la tarifa reducida, cuando sea posible.",
+        "fr": "Coordonner la recharge monophasée de trois véhicules pour atteindre leurs niveaux de charge minimaux, si possible au moins 15 minutes avant la fin des heures creuses.",
+        "it": "Coordinare la ricarica monofase di tre veicoli per raggiungere, quando possibile, i livelli minimi di carica almeno 15 minuti prima della fine della fascia a tariffa ridotta.",
+        "nl": "De eenfasige laadsessies van drie voertuigen op elkaar afstemmen, zodat ze indien mogelijk hun minimale laadniveau minstens 15 minuten voor het einde van het lage tarief bereiken.",
+        "pl": "Koordynacja jednofazowego ładowania trzech pojazdów tak, by w miarę możliwości osiągnęły minimalny poziom naładowania co najmniej 15 minut przed końcem tańszej taryfy.",
+        "pt": "Coordenar a recarga monofásica de três veículos para que, sempre que possível, atinjam o nível mínimo de carga pelo menos 15 minutos antes do fim da tarifa reduzida.",
+        "ru": "Согласованная однофазная зарядка трёх автомобилей позволяет по возможности достичь заданного уровня заряда не менее чем за 15 минут до окончания льготного тарифа.",
+        "uk": "Узгоджене однофазне заряджання трьох автомобілів дає змогу за можливості досягти мінімального заряду щонайменше за 15 хвилин до кінця дії пільгового тарифу.",
+        "zh-cn": "协调三辆车的单相充电计划，尽可能在低电价时段结束前至少15分钟让每辆车充到最低目标电量。"
+      },
       "0.17.0-alpha.366": {
         "en": "Stop morning grid charging when the minimum state of charge is reached and no further charging budget is available. Avoid brief current spikes near the end of the cheap tariff window.",
         "de": "Die Morgenladung aus dem Netz endet beim erreichten Mindest-SoC, sobald kein weiteres Ladebudget vorliegt. Kurze Ladestromsprünge durch Rundung am Ende des günstigen Tarifblocks entfallen.",
@@ -81,19 +94,6 @@
         "ru": "После времени отъезда зарядка продолжается до заданного уровня или до отключения автомобиля.",
         "uk": "Після часу від’їзду заряджання триває до досягнення заданого рівня або від’єднання автомобіля.",
         "zh-cn": "到达预定出发时间后，车辆继续充电，直到达到目标电量或拔下充电插头。"
-      },
-      "0.17.0-alpha.360": {
-        "en": "Stabilize morning charging current around tariff-window boundaries and rounded vehicle reports using metered charge energy.",
-        "de": "Die Morgenladung berücksichtigt gemessene Ladeenergie und vermeidet kurze Stromwechsel nahe der Leistungsgrenze des günstigen Ladefensters.",
-        "es": "La carga matutina utiliza la energía medida y reduce los cambios breves de corriente cerca del límite del periodo de tarifa reducida.",
-        "fr": "La recharge du matin tient compte de l’énergie mesurée et réduit les variations brèves de courant à la limite du créneau à tarif réduit.",
-        "it": "La ricarica mattutina tiene conto dell’energia misurata e riduce i brevi cambi di corrente al limite della fascia tariffaria conveniente.",
-        "nl": "Het laden in de ochtend gebruikt gemeten laadenergie en beperkt korte stroomwisselingen bij de grens van het goedkope laadvenster.",
-        "pl": "Poranne ładowanie uwzględnia zmierzoną energię i ogranicza krótkie zmiany prądu na granicy możliwości taniego okna ładowania.",
-        "pt": "O carregamento matinal considera a energia medida e reduz alterações breves de corrente no limite do período de tarifa reduzida.",
-        "ru": "Утренняя зарядка учитывает измеренную энергию и уменьшает кратковременные колебания тока на границе возможностей льготного периода.",
-        "uk": "Ранкове заряджання враховує виміряну енергію та зменшує короткочасні коливання струму на межі можливостей пільгового періоду.",
-        "zh-cn": "早晨充电采用实测充电量，减少在低价充电时段供电能力边界附近的短时电流变化。"
       }
     },
     "titleLang": {
