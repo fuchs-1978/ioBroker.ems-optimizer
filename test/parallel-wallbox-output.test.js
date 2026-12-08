@@ -769,6 +769,38 @@ test('a PV change after the last allocation is reconciled before deciding minimu
     assert.equal(h.states.get('ems.0.Devices.Wallbox1.OutputActive').val, true);
 });
 
+test('a late morning SoC report cannot turn an earlier grid grant into proof that PV is missing', async () => {
+    const h = parallelSetup();
+    h.config.wallboxMinimumRunTimeS = 600; h.config.wallboxStopDelayS = 600;
+    h.config.wb0MinimumSocByDepartureEnabled = true;
+    h.adapter.engineContext = {datedWallboxChargePlan: (wb, now, soc) =>
+        wb === 0 ? {morning: {target: 20}, floor: soc < 20 ? 20 : 10} : null};
+    h.put('soc', 19); h.put('soc1', 19); h.put('export', 0); h.put('import', 2760);
+    await h.startParallel();
+    h.advance(1000);
+    const lastBelowAt = h.output.now(), measuredAt = lastBelowAt + 200;
+    h.put('soc', 19, {ts: lastBelowAt}); h.grant([6, 6]); await h.output.tick();
+    h.advance(500); h.put('soc', 19, {ts: lastBelowAt}); h.grant([6, 6]);
+    const before = JSON.parse(h.states.get('ems.0.Control.ParallelWallboxAllocation_JSON').val);
+    Object.assign(before.allocations[0], {departureMinimumW: 1380, pvBudgetW: 0});
+    h.put('ems.0.Control.ParallelWallboxAllocation_JSON', JSON.stringify(before));
+    await h.output.tick(); h.writes.length = 0;
+
+    // The target was measured before this grant, but the allocator still
+    // knew only the previous 19%. Real PV recovers as the report arrives.
+    h.advance(500); h.put('soc', 20, {ts: measuredAt}); h.put('import', 0); h.put('export', 200);
+    await h.output.tick();
+    assert.deepEqual(h.writes, [], 'wait for a grant that has processed the target');
+    h.advance(1000); h.put('soc', 20, {ts: measuredAt}); h.put('import', 1380); h.put('export', 0);
+    h.grant([6, 6]);
+    const after = JSON.parse(h.states.get('ems.0.Control.ParallelWallboxAllocation_JSON').val);
+    Object.assign(after.allocations[0], {completedMorningSocPct: 20, minimumW: 0, pvBudgetW: 1380});
+    h.put('ems.0.Control.ParallelWallboxAllocation_JSON', JSON.stringify(after));
+    await h.output.tick();
+    assert.deepEqual(h.writes, [], 'continue the existing session on the newly assigned PV');
+    assert.equal(h.states.get('ems.0.Devices.Wallbox0.OutputActive').val, true);
+});
+
 test('stale shared grants stop productive cars rather than maintaining an unprovable parallel allocation', async () => {
     const h = parallelSetup(); await h.startParallel();
     h.advance(10001); h.writes.length = 0; await h.output.tick();

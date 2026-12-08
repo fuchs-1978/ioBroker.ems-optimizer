@@ -262,7 +262,16 @@ async function worker(tree) {
     const checkpoint = h => record({kind: 'checkpoint', at: h.now(), commands: h.writes,
         trace: h.trace, diagnostics: h.diagnosticWrites,
         states: [...h.states].filter(([id, state]) => !inactiveReserveObject(id, state)),
-        devices: h.output.devices,
+        // Compare the same minimum-charge lifecycle across representations.
+        // alpha.366 tracks the floor and when it was last unmet. Keep the
+        // historical phase, completion timestamp, publications and commands.
+        devices: h.output.devices.map(device => Object.fromEntries(Object.entries(device)
+            .filter(([key]) => key !== 'minimumChargeBelowAt')
+            .map(([key, value]) => {
+                if (key !== 'minimumChargeFloor') return [key, value];
+                const state = value !== null ? 'below' : device.minimumChargeCompletedAt > 0 ? 'completed' : null;
+                return ['minimumChargeState', state];
+            }))),
         engine: h.run('({slowTargets, realtimeParallelActive, lastSlowUpdate, wallboxStartCandidateSince, wallboxRunStartedAt, wallboxPhaseDecision, wallboxSequenceResume})')});
     for (const [name, options, change] of [
         ['sequential-pv-and-minimum-end', {split: false}, h => {

@@ -811,6 +811,61 @@ test('only an existing grant in the same cheap block needs a minute of slack to 
     assert.equal(current(10.5 * 230 / 6), 11, 'additional energy is funded immediately');
 });
 
+test('the EQE keeps its metered 11 A near the end of the cheap quarter and raises current when more energy is due', async () => {
+    const start = date('2026-12-08T04:50'), end = date('2026-12-08T05:00');
+    const h = await morningPlant({start, cheap: true, soc: 49.4});
+    h.config.gridTariffRules = nightTariff;
+    h.config.wb2PhaseControlMode = 'ems';
+    h.config.wb2PhaseModeId = 'goe.phase';
+    h.own(root + 'PhaseSwitchEnabled', true);
+    h.own(root + 'MaximumPhases', 3);
+    h.put('goe.phase', 1);
+    h.own('Config.Wallbox2MaxPower_W', 22000);
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90.6);
+    h.own('Config.VehicleChargingEfficiency_pct', 90);
+    const prices = h.engineContext.readPriceContext(start);
+    const ct = h.engineContext.evaluatePriceAt(start, prices).totalCt;
+    const connectedSince = h.engineContext.wallboxConnectionSince(2);
+    const running = {from: date('2026-12-08T04:45'), until: end, ct, powerW: 11 * 230};
+    h.own(root + 'DeparturePlan_JSON', JSON.stringify({morning: {
+        target: 50, at: date('2026-12-08T06:00'), latestStart: running.from, connectedSince, windows: [running]}}));
+    function schedule(at, meterKWh) {
+        // Reconstruct both SoC inputs from the EQE's session ledger and AC meter.
+        const soc = 49.68927152317881 + (meterKWh - 13.072463888888889) * 0.90 / 90.6 * 100;
+        const sample = {valid: true, value: soc, timestamp: at, morningPacingSoc: soc + 0.29661975717436206};
+        const plan = h.engineContext.datedWallboxChargePlan(2, at, soc, null, true, sample);
+        h.own(root + 'DeparturePlan_JSON', JSON.stringify(plan));
+        const morning = plan.morning;
+        const active = morning.windows.find(slot => slot.from <= at && at < slot.until);
+        assert.ok(active || morning.latestStart <= at, 'the morning charge is due');
+        return {watts: active?.powerW ?? morning.powerW, phases: morning.phases ?? 1, windows: morning.windows};
+    }
+    // At each of the three recorded seconds, consecutive planner calls can
+    // straddle the binary rounding boundary with identical meter readings.
+    const pulses = [['04:51:18', 12.777633333333334], ['04:51:42', 12.794516666666667], ['04:52:06', 12.812016666666667]];
+    for (const [clock, meterKWh] of pulses) {
+        const at = date('2026-12-08T' + clock);
+        h.engineContext.rememberLiveDepartureGrant({index: 2, minimumSocPct: 50}, 2530, 2530, 1, 230, at);
+        const stages = Array.from({length: 16}, (_, ms) => schedule(at + ms, meterKWh));
+        assert.deepEqual([...new Set(stages.map(s => s.watts))], [11 * 230], clock);
+        assert.ok(stages.every(s => s.phases === 1), clock);
+        assert.ok(stages.every(s => s.windows.length === 1 && s.windows[0].until === end), clock);
+    }
+    // At 49.46%, the independently qualified deficit no longer fits at
+    // 20 A on one phase. The lowest three-phase stage reserves 4140 W.
+    const catchUp = [['04:52:59.042', 12.846277777777777], ['04:53:00.149', 12.849675], ['04:53:06.171', 12.853458333333334]];
+    for (const [clock, meterKWh] of catchUp) {
+        const raised = schedule(date('2026-12-08T' + clock), meterKWh);
+        assert.equal(raised.phases, 3);
+        assert.equal(raised.watts, 3 * 6 * 230);
+    }
+    h.own(root + 'PhaseSwitchEnabled', false);
+    h.config.wb2CommissioningMaxA = 9;
+    const limited = schedule(date('2026-12-08T04:53:07'), catchUp.at(-1)[1]);
+    assert.equal(limited.phases, 1);
+    assert.equal(limited.watts, 9 * 230);
+});
+
 test('a rounded morning report cannot move a later reservation across a tariff gap', async () => {
     const now = date('2026-12-04T03:00'), end = date('2026-12-04T06:00');
     const h = await morningPlant({start: now - 60000, cheap: true});
@@ -1400,4 +1455,85 @@ test('tariff revision revokes an active trip purchase and stale plans retain the
     const due = plan(h).latestStart;
     await at(h, due + 1000, 85);
     assert.equal(h.value(root + 'MustCharge'), true);
+});
+
+const miiTargetAt = date('2026-12-08T04:59:49');
+
+async function miiAtMorningTarget(surplusW) {
+    const start = date('2026-12-07T23:49:46');
+    const h = await plant({initialTime: start, mii: true, wallbox: false, initialSurplusW: 0,
+        startDelayS: 0, minimumRuntimeS: 600, split: false, sourceQuality: 0,
+        nativeConfig: {wallboxStopDelayS: 600, wallboxParallelChargingEnabled: true, dhwControlEnabled: false,
+            wb0DeadlineEnabled: true, wb0MinimumSocByDepartureEnabled: true, wb0CommissioningMaxA: 12,
+            wb0SocEstimationEnabled: true, wb0CapacityKWh: 32.3, wb0SocEfficiencyPct: 90, wb0TaperEnabled: false,
+            gridFeeSource: 'schedule', gridTariffYear: 2026, gridTariffBasis: 'gross',
+            gridTariffRules: nightTariff, gridTariffLowCt: 1, gridTariffStandardCt: 12, gridTariffHighCt: 20}});
+    h.own('Config.WallboxStopDelay_s', 600);
+    h.own('Devices.MyPV_DHW.Present', false);
+    h.own('Devices.Wallbox2.Present', false);
+    h.put('DP_WB2_CAR', 1);
+    h.own('Config.Wallbox0VehicleCapacity_kWh', 32.3);
+    h.own('Vehicles.Wallbox0.MobilityReserve_pct', 30);
+    h.own('Vehicles.Wallbox0.DepartureTrip_JSON',
+        JSON.stringify({date: '2026-12-04', time: '15:00', soc: 80, allowGrid: true}));
+    h.own('Config.Wallbox0PriceChargingEnabled', false);
+    h.run("CFG.dp.dynamicEnergyPriceEnabled='';CFG.dp.dynamicGridFeeEnabled=''");
+    h.own('Config.DynamicEnergyPriceEnabled', false);
+    h.own('Config.DynamicGridFeeEnabled', true);
+    h.run("CFG.dp.wallboxSocMeasuredAt[0]='DP_WB0_SOC_MEASURED_AT';CFG.dp.wallboxSocEnergy[0]='DP_WB0_SOC_ENERGY'");
+    h.mapping.DP_WB0_SOC_MEASURED_AT = 'DP_WB0_SOC_MEASURED_AT';
+    h.mapping.DP_WB0_SOC_ENERGY = 'DP_WB0_SOC_ENERGY';
+    h.put('DP_WB0_SOC', 65);
+    h.put('DP_WB0_SOC_MEASURED_AT', start - 3600000);
+    h.put('DP_WB0_SOC_ENERGY', 0);
+    h.put('DP_WB0_MIN_SOC', 75);
+    h.put('DP_WB0_TARGET', 80);
+    // Forecast scheduling uses a host timer outside this simulated control loop.
+    h.run('engineTimers.setTimeout = () => 1');
+    h.run('applyVehicleSocCorrection(0,{val:40,ack:false,ts:Date.now(),q:0})');
+    await h.advance(60);
+    const counter = (energy, ts) => ['DP_WB0_SOC_ENERGY', energy, {ts}];
+    for (const [secondsBefore, energy, settleS] of [[949, 12.20, 60], [600, 12.28, 45], [60, 12.52, 54], [2, 12.55, 0]]) {
+        const at = miiTargetAt - secondsBefore * 1000;
+        await h.replayAt(at, [counter(energy, at)]);
+        await h.advance(settleS);
+    }
+    assert.equal(h.value('Vehicles.Wallbox0.SoC_pct'), 75, 'the display already rounds up to 75%');
+    assert.equal(h.value('Vehicles.Wallbox0.MustCharge'), true);
+    assert.equal(h.physical().miiPowerW, 12 * 230);
+    assert.equal(h.value('Vehicles.Wallbox0.SoCCorrectionActive'), true);
+    const metGoal = counter(12.57, miiTargetAt);
+    await h.replayAt(miiTargetAt, [metGoal], {allocate: false, output: false});
+    h.run('updateVehicles()');
+    assert.equal(h.value('Vehicles.Wallbox0.MustCharge'), false);
+    h.setSurplus(surplusW);
+    // The allocator observes the completed duty 41 ms before the next driver tick.
+    await h.replayAt(miiTargetAt + 1011, [metGoal], {output: false});
+    await h.replayAt(miiTargetAt + 1052, [metGoal], {allocate: false});
+    return {h, metGoal};
+}
+
+test('Mii stops on the first zero budget after its metered morning goal despite skewed SMA and go-e samples', async () => {
+    const {h, metGoal} = await miiAtMorningTarget(0);
+    assert.equal(h.value('Control.Targets.Wallbox0_W'), 0);
+    const offAt = h.writes.find(w => w.id === 'goe0.allow' && w.val === 0 && w.at >= miiTargetAt)?.at;
+    // The site meter already sees less import while the go-e still reports its old load.
+    await h.replayAt(miiTargetAt + 3050, [metGoal, ['DP_GRID_IMPORT', 1051]]);
+    await h.replayAt(miiTargetAt + 5050, [metGoal]);
+    await h.replayAt(date('2026-12-08T05:00'), [metGoal]);
+    await h.advance(4);
+    assert.deepEqual({offAt, watts: h.physical().miiPowerW, delay: h.value('Devices.Wallbox0.StopDelayActive')},
+        {offAt: miiTargetAt + 1052, watts: 0, delay: false});
+});
+
+test('Mii continues on genuine PV at its metered morning goal and bridges a later PV dip', async () => {
+    const {h, metGoal} = await miiAtMorningTarget(2000);
+    await h.replayAt(miiTargetAt + 2000, [metGoal]);
+    await h.advance(36);
+    assert.equal(h.physical().miiPowerW, 8 * 230, 'ordinary PV still charges after 05:00');
+    assert.ok(!h.writes.some(w => w.id === 'goe0.allow' && w.val === 0 && w.at >= miiTargetAt));
+    h.setSurplus(0);
+    await h.advance(15);
+    assert.equal(h.value('Devices.Wallbox0.StopDelayActive'), true);
+    assert.equal(h.physical().miiPowerW, 6 * 230);
 });

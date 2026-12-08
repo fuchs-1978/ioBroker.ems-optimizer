@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.365",
+    "version": "0.17.0-alpha.366",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.366": {
+        "en": "Stop morning grid charging when the minimum state of charge is reached and no further charging budget is available. Avoid brief current spikes near the end of the cheap tariff window.",
+        "de": "Die Morgenladung aus dem Netz endet beim erreichten Mindest-SoC, sobald kein weiteres Ladebudget vorliegt. Kurze Ladestromsprünge durch Rundung am Ende des günstigen Tarifblocks entfallen.",
+        "es": "La carga matutina desde la red termina al alcanzar la carga mínima si no hay más potencia asignada. Se evitan picos breves de corriente al final del periodo de tarifa reducida.",
+        "fr": "La recharge matinale sur le réseau s’arrête au niveau de charge minimal si aucune puissance supplémentaire n’est allouée. Les pics de courant de courte durée en fin de plage tarifaire réduite sont évités.",
+        "it": "La ricarica mattutina dalla rete termina al raggiungimento della carica minima se non è disponibile altra potenza. Si evitano brevi picchi di corrente alla fine della fascia a tariffa ridotta.",
+        "nl": "Het laden vanuit het net stopt bij de minimale laadtoestand als er geen extra laadvermogen beschikbaar is. Korte stroompieken aan het einde van het goedkope tariefvenster worden voorkomen.",
+        "pl": "Poranne ładowanie z sieci kończy się po osiągnięciu minimalnego poziomu naładowania, jeśli nie przydzielono dodatkowej mocy. Wyeliminowano krótkie skoki prądu pod koniec okresu tańszej taryfy.",
+        "pt": "A carga matinal pela rede termina ao atingir o nível mínimo de carga se não houver mais potência disponível. Evitam-se picos breves de corrente no fim do período de tarifa reduzida.",
+        "ru": "Утренняя зарядка от сети завершается при достижении минимального заряда, если дополнительная мощность не выделена. Устранены кратковременные скачки тока в конце периода дешёвого тарифа.",
+        "uk": "Ранкове заряджання від мережі завершується після досягнення мінімального заряду, якщо додаткової потужності не виділено. Усунуто короткочасні стрибки струму наприкінці періоду дешевого тарифу.",
+        "zh-cn": "达到最低电量且没有额外充电功率可用时，停止清晨从电网充电。修复了低电价时段结束前因舍入误差造成的短暂充电电流突增。"
+      },
       "0.17.0-alpha.365": {
         "en": "Smooth two overlapping morning charges within the same low tariff without reducing their modeled energy or changing electrical limits.",
         "de": "Zwei überlappende Morgenladungen im gleichen Niedertarif glätten, ohne die geplante Energie oder elektrische Grenzen zu verändern.",
@@ -81,19 +94,6 @@
         "ru": "Утренняя зарядка учитывает измеренную энергию и уменьшает кратковременные колебания тока на границе возможностей льготного периода.",
         "uk": "Ранкове заряджання враховує виміряну енергію та зменшує короткочасні коливання струму на межі можливостей пільгового періоду.",
         "zh-cn": "早晨充电采用实测充电量，减少在低价充电时段供电能力边界附近的短时电流变化。"
-      },
-      "0.17.0-alpha.359": {
-        "en": "Separate flexible morning charging windows when this lowers the forecast grid peak at the same tariff and energy.",
-        "de": "Flexible Morgenladefenster zeitlich trennen, wenn dies bei gleichem Tarif und Energiebedarf die prognostizierte Netzlastspitze senkt.",
-        "es": "Separar los periodos flexibles de carga matutina si reduce el pico previsto con la misma tarifa y energía.",
-        "fr": "Décaler les créneaux flexibles de recharge matinale si cela réduit le pic prévu à tarif et énergie identiques.",
-        "it": "Separare le finestre flessibili di ricarica matutina se riduce il picco previsto a parità di tariffa ed energia.",
-        "nl": "Scheid flexibele ochtendlaadvensters als dit de verwachte piek verlaagt bij gelijk tarief en energie.",
-        "pl": "Rozdziel elastyczne okresy ładowania porannego, jeśli obniża to prognozowany szczyt przy tej samej taryfie i energii.",
-        "pt": "Separar as janelas flexíveis de carregamento matinal se reduzir o pico previsto com a mesma tarifa e energia.",
-        "ru": "Разделять гибкие интервалы утренней зарядки, если это снижает прогнозируемый пик при том же тарифе и энергии.",
-        "uk": "Розділяти гнучкі інтервали ранкового заряджання, якщо це знижує прогнозований пік за того самого тарифу й енергії.",
-        "zh-cn": "在电价和能量相同且能降低预测电网峰值时，将灵活的早晨充电时段错开。"
       }
     },
     "titleLang": {

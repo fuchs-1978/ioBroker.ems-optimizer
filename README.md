@@ -100,6 +100,14 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-alpha.366 (2026-12-08)
+
+- End a completed morning grid charge when its next valid allocation has no further charging budget. Compare tariff windows to millisecond precision to avoid brief current spikes near the end of the cheap block. [Release notes](docs/release-0.17.0-alpha.366.md)
+
+### 0.17.0-alpha.365 (2026-12-07)
+
+- Adjust overlapping morning charges on separate phases to reduce the modeled peak within the low tariff. [Release notes](docs/release-0.17.0-alpha.365.md)
+
 ### 0.17.0-alpha.364 (2026-12-06)
 
 - Use the existing confirmed-zero return after a blocked live storage reversal with persistent opposite AC feedback and an expired feedback deadline. [Release notes](docs/release-0.17.0-alpha.364.md)
