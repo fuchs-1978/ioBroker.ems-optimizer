@@ -853,6 +853,23 @@ test('a newly planned non-vehicle load can revoke a future three-car handover', 
     assert.ok(planned().some(s => s.smoothGroup), 'the same reservation fits again once the extra load is removed');
 });
 
+test('a three-car start respects the phase watt ceiling at a nonstandard nominal voltage', async () => {
+    const h = await decemberNightTrio();
+    h.own('Plan.Valid', false);
+    const from = decemberLowStart, until = decemberLowEnd, stepW = 240;
+    const block = {from, until, ct: 20};
+    const house = Array.from({length: 24}, (_, i) => ({timestamp: from + i * 900000, valueW: 720}));
+    function schedule(limitA) {
+        const duties = [31, 59, 59].map((ah, index) => ({index, due: until,
+            slot: {from: index === 0 ? from + 3 * 900000 : from, until, ct: block.ct, powerW: (index === 0 ? 6 : 10) * stepW},
+            window: {phases: 1, stepW, minA: 6, powerW: 32 * stepW, limitA, operatorW: Infinity,
+                hoursAt: w => ah * stepW / w, hours: ah / 32 / 0.8}}));
+        return h.engineContext.smoothMorningTrio(h.now(), duties, block, house);
+    }
+    assert.ok(schedule(17), 'two 13 A starts fit below the forecast phase ceiling');
+    assert.equal(schedule(16), null, '720 W of house load plus 13 A at 240 V exceeds 16 × 230 W on one leg');
+});
+
 test('three morning minimums on two house phases keep their independently limited schedules', async () => {
     const h = await decemberNightTrio({duplicateLeg: true});
     const windows = [0, 1, 2].map(wb => morningWindows(h, wb));
