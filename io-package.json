@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.367",
+    "version": "0.17.0-alpha.368",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.368": {
+        "en": "Smooth three overnight charges with small current adjustments in low-load quarters. Replan the remaining energy together after significant changes in vehicle charge levels.",
+        "de": "Drei Nachtladungen mit kleinen Stromänderungen in Viertelstunden mit geringer Last glätten. Bei deutlichen Änderungen der Ladestände den Restbedarf gemeinsam neu verteilen.",
+        "es": "Suavizar tres cargas nocturnas ajustando la corriente en los cuartos de hora de menor consumo. Recalcular el reparto de energía cuando cambien significativamente los niveles de carga.",
+        "fr": "Lisser trois recharges nocturnes en ajustant le courant pendant les quarts d’heure les moins chargés. Recalculer ensemble les besoins restants en cas de variation marquée des niveaux de charge.",
+        "it": "Bilanciare tre ricariche notturne con piccoli adeguamenti di corrente nei quarti d’ora di minor consumo. Ricalcolare insieme il fabbisogno residuo se i livelli di carica cambiano sensibilmente.",
+        "nl": "Verdeel drie nachtelijke laadsessies gelijkmatiger met kleine stroomaanpassingen in rustige kwartieren. Herbereken de verdeling bij duidelijke wijzigingen in de laadniveaus.",
+        "pl": "Wyrównywanie mocy trzech nocnych ładowań przez niewielkie zmiany prądu w kwadransach o małym obciążeniu. Ponowny podział pozostałej energii przy znacznych zmianach poziomu naładowania.",
+        "pt": "Equilibrar três recargas noturnas com pequenos ajustes de corrente nos intervalos de 15 minutos de menor consumo. Redistribuir a energia restante quando os níveis de carga mudarem significativamente.",
+        "ru": "Небольшие изменения тока в четверти часа с низкой нагрузкой выравнивают три ночные зарядки. При заметных изменениях уровня заряда оставшаяся энергия распределяется заново.",
+        "uk": "Невеликі зміни струму в 15-хвилинні інтервали з низьким навантаженням вирівнюють три нічні заряджання. За суттєвих змін рівня заряду залишок енергії розподіляється заново.",
+        "zh-cn": "在负荷较低的15分钟时段微调电流，平滑三辆车的夜间充电功率。电量明显变化时，重新统筹分配剩余充电量。"
+      },
       "0.17.0-alpha.367": {
         "en": "Coordinate three single-phase morning charges in the low-tariff window and plan to reach all three minimum charge levels at least 15 minutes before it ends.",
         "de": "Drei einphasige Morgenladungen im Niedertarif gemeinsam planen, sodass alle drei Fahrzeuge ihr Mindestladeziel möglichst schon 15 Minuten vor Tarifende erreichen.",
@@ -81,19 +94,6 @@
         "ru": "Гибкая утренняя зарядка учитывает приоритет автомобилей, если для них хватает времени с запасом в одном окне низкого тарифа.",
         "uk": "Гнучке ранкове заряджання враховує пріоритет автомобілів, якщо в одному вікні низького тарифу вистачає часу із запасом.",
         "zh-cn": "如果同一低价时段内的时间充足并有余量，早晨的灵活充电会按车辆优先级依次安排。"
-      },
-      "0.17.0-alpha.361": {
-        "en": "Continue an unfinished departure charge in the same plug-in session until the target is reached or the vehicle is unplugged.",
-        "de": "Ein offenes Abfahrtsziel gilt bei weiterhin angeschlossenem Fahrzeug bis zum Ziel-SoC oder bis zum Abstecken.",
-        "es": "La carga pendiente después de la hora de salida continúa hasta alcanzar el objetivo o desconectar el vehículo.",
-        "fr": "Après l’heure de départ, la recharge se poursuit jusqu’au niveau prévu ou au débranchement du véhicule.",
-        "it": "Dopo l’orario di partenza la ricarica prosegue fino al livello previsto o fino allo scollegamento del veicolo.",
-        "nl": "Na de vertrektijd gaat het laden door tot het laaddoel is bereikt of de auto wordt losgekoppeld.",
-        "pl": "Po godzinie odjazdu ładowanie trwa do osiągnięcia docelowego poziomu lub odłączenia pojazdu.",
-        "pt": "Após a hora de partida, o carregamento continua até atingir o nível previsto ou desligar o veículo.",
-        "ru": "После времени отъезда зарядка продолжается до заданного уровня или до отключения автомобиля.",
-        "uk": "Після часу від’їзду заряджання триває до досягнення заданого рівня або від’єднання автомобіля.",
-        "zh-cn": "到达预定出发时间后，车辆继续充电，直到达到目标电量或拔下充电插头。"
       }
     },
     "titleLang": {
