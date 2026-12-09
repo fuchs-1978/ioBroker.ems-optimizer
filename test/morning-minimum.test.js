@@ -773,24 +773,29 @@ const decemberSoC = [55, 35, 38], decemberCapacity = [32.3, 90, 90.6];
 const decemberHouseW = [756, 754, 723, 701, 767, 732, 654, 670, 646, 701, 691, 648,
     635, 648, 668, 699, 654, 618, 634, 650, 762, 656, 595, 604];
 
-function refreshDecemberForecast(h) {
+const december9 = {day: '2026-12-09', socValues: [38, 45, 34],
+    house: [1000, 770, 829, 827, 745, 681, 756, 776, 675, 677, 693, 667,
+        704, 639, 651, 637, 639, 633, 620, 649, 701, 590, 669, 668]};
+
+function refreshDecemberForecast(h, {day = '2026-12-08', house = decemberHouseW} = {}) {
+    const start = date(day + 'T23:00');
     forecastTrip(h, undefined, data => {
-        for (const point of data.house) point.valueW = decemberHouseW[(point.timestamp - decemberLowStart) / 900000] ?? 700;
+        for (const point of data.house) point.valueW = house[(point.timestamp - start) / 900000] ?? 700;
         h.own('Forecast.HouseLoad_48h_JSON', JSON.stringify(data.house));
         h.own('Forecast.PV_48h_JSON', JSON.stringify(data.pv));
         h.own('Forecast.LastUpdate', h.now());
     });
 }
 
-async function decemberNightTrio({duplicateLeg = false} = {}) {
-    const h = await sundayNightWithEqe({day: '2026-12-08'});
+async function decemberNightTrio({duplicateLeg = false, day = '2026-12-08', socValues = decemberSoC, house} = {}) {
+    const h = await sundayNightWithEqe({day});
     Object.assign(h.config, {wb0TaperEnabled: true, wallboxStartDelayS: 300, wallboxMinimumRunTimeS: 600});
     h.own('Config.WallboxStartDelay_s', 300);
     h.own('Config.WallboxMinimumRunTime_s', 600);
     if (duplicateLeg) h.config.wb2SinglePhaseGridPhase = 2;
-    for (const [wb, soc] of decemberSoC.entries()) h.put(`DP_WB${wb}_SOC`, soc);
+    for (const [wb, soc] of socValues.entries()) h.put(`DP_WB${wb}_SOC`, soc);
     await h.advance(10);
-    refreshDecemberForecast(h);
+    refreshDecemberForecast(h, {day, house});
     return h;
 }
 
@@ -835,6 +840,130 @@ test('December 8: three morning minimums share a steady current and leave the la
             if (wb === 2) assert.equal(h.physical().wbPowerW, expected, h.diagnostic());
         }
     }
+});
+
+test('December 9: use low-load quarters when 26 A just misses the three-car reserve', async () => {
+    const h = await decemberNightTrio(december9);
+    const start = date('2026-12-09T23:00'), end = start + 6 * 3600000;
+    const plans = [0, 1, 2].map(wb => JSON.parse(h.value(`Plan.Wallbox${wb}_48h_JSON`))
+        .filter(p => p.timestamp < end + 3600000 && p.valueW > 0));
+    const windows = [0, 1, 2].map(wb => morningWindows(h, wb));
+    for (const [wb, points] of plans.entries()) {
+        checkMorningEnergy(points, [13283, 5000, 16111][wb]);
+        assert.ok(points.every(p => p.phases === 1 && p.timestamp >= start && p.timestamp < end - 900000),
+            JSON.stringify(windows));
+    }
+    const grid = JSON.parse(h.value('Plan.GridPower_48h_JSON')).filter(p =>
+        p.timestamp >= start && p.timestamp < end);
+    assert.equal(grid.length, 24);
+    assert.ok(Math.max(...grid.map(p => p.valueW)) <= 6849, JSON.stringify(grid.map(p => p.valueW)));
+    for (let i = 0; i < 23; i++) {
+        const t = start + i * 900000;
+        const expected = i === 0 ? [10, 0, 15] : i < 9 ? [12, 0, 14]
+            : i >= 16 && i < 19 ? [9, 7, 11] : [9, 6, 11];
+        const amps = windows.map(slots => (slots.find(s => s.from <= t && t < s.until)?.powerW ?? 0) / 230);
+        assert.deepEqual(amps, expected, 'reserved currents at quarter ' + i);
+        if (i < 22) assert.equal(grid[i].valueW, december9.house[i] + 230 * amps.reduce((a, b) => a + b));
+    }
+    // Exercise both sides of the actual handover with metered progress.
+    for (const i of [0, 9, 16, 19]) {
+        const t = start + i * 900000;
+        const readings = plans.map((points, wb) => {
+            const wh = points.filter(p => p.timestamp < t).reduce((sum, p) => sum + p.valueW / 4, 0);
+            return [`DP_WB${wb}_SOC`, december9.socValues[wb] + wh * 0.9 / (decemberCapacity[wb] * 10)];
+        });
+        await h.replayAt(t + 1000, [['ems.0.Forecast.LastUpdate', t], ...readings]);
+        refreshDecemberForecast(h, december9);
+        await h.advance(30);
+        for (const [wb, slots] of windows.entries()) {
+            const expected = slots.find(s => s.from <= t && t < s.until)?.powerW ?? 0;
+            assert.equal(h.engineContext.vehicleState(wb).departureW, expected, 'live wallbox ' + wb + ' at quarter ' + i);
+        }
+    }
+});
+
+test('December 8: a corrected SoC redistributes all three remaining charges at the next quarter', async () => {
+    const h = await decemberNightTrio();
+    const t = date('2026-12-09T02:05'), next = date('2026-12-09T02:15');
+    const soc = [64.45, 44.28, 44.43];
+    const read = () => [0, 1, 2].map(wb => morningWindows(h, wb));
+    const original = read();
+    await h.replayAt(t, [['ems.0.Forecast.LastUpdate', t], ...soc.map((v, wb) => [`DP_WB${wb}_SOC`, v])]);
+    refreshDecemberForecast(h);
+    const revised = read();
+    assert.ok(revised[0][0].smoothGroup, JSON.stringify(revised));
+    assert.notEqual(revised[0][0].smoothGroup, original[0][0].smoothGroup);
+    assert.equal(new Set(revised.flat().map(s => s.smoothGroup)).size, 1, 'one shared reservation');
+    for (const [wb, slots] of revised.entries()) {
+        assert.equal(slots[0].powerW, original[wb].at(-1).powerW, 'keep the present quarter');
+        assert.equal(slots.at(-1).until, decemberLowEnd - 900000);
+        const wh = slots.reduce((sum, s) => sum + s.powerW * (s.until - Math.max(t, s.from)) / 3600000, 0);
+        const needWh = ([75, 50, 50][wb] - soc[wb]) * decemberCapacity[wb] * 10 / 0.9;
+        assert.ok(wh >= needWh && wh < needWh + 65, JSON.stringify({wb, wh, needWh, slots}));
+    }
+    for (let at = next; at < decemberLowEnd - 900000; at += 900000) {
+        const power = revised.reduce((sum, slots) => sum + slots.find(s => s.from <= at && at < s.until).powerW, 0);
+        assert.ok(power <= 26 * 230 && power >= 24 * 230, String(power));
+    }
+    h.run('updateVehicles()');
+    assert.deepEqual(read(), revised, 'identical readings keep the new group stable');
+});
+
+test('December 8: recover an EQE shortfall jointly within the cheap tariff', async () => {
+    const h = await decemberNightTrio();
+    const t = date('2026-12-09T03:30') + 1000;
+    const soc = [69.7, 47.4, 46.4];
+    await h.replayAt(t, [['ems.0.Forecast.LastUpdate', t], ...soc.map((v, wb) => [`DP_WB${wb}_SOC`, v])]);
+    refreshDecemberForecast(h);
+    const revised = [0, 1, 2].map(wb => morningWindows(h, wb));
+    assert.ok(revised[0][0].smoothGroup, JSON.stringify(revised));
+    assert.equal(new Set(revised.flat().map(s => s.smoothGroup)).size, 1);
+    for (const [wb, slots] of revised.entries()) {
+        assert.equal(slots.at(-1).until, decemberLowEnd, 'use the reserve for a shortfall only');
+        const wh = slots.reduce((sum, s) => sum + s.powerW * (s.until - Math.max(t, s.from)) / 3600000, 0);
+        assert.ok(wh >= ([75, 50, 50][wb] - soc[wb]) * decemberCapacity[wb] * 10 / 0.9);
+    }
+    for (let at = t; at < decemberLowEnd; at += 900000) {
+        const amps = revised.map(slots => slots.find(s => s.from <= at && at < s.until).powerW / 230);
+        assert.ok(amps.every(a => a >= 6 && a <= 20) && amps.reduce((a, b) => a + b) <= 26, String(amps));
+    }
+    h.run('updateVehicles()');
+    assert.deepEqual([0, 1, 2].map(wb => morningWindows(h, wb)), revised);
+
+    // At 04:00 the updated deficits no longer fit if the first quarter is
+    // frozen. Reallocate now, counting only the unelapsed part of that slot.
+    const urgentAt = date('2026-12-09T04:00') + 1000;
+    const corrected = [71.5, 47.2, 47.3];
+    await h.replayAt(urgentAt, [['ems.0.Forecast.LastUpdate', urgentAt],
+        ...corrected.map((v, wb) => [`DP_WB${wb}_SOC`, v])]);
+    refreshDecemberForecast(h);
+    const urgent = [0, 1, 2].map(wb => morningWindows(h, wb));
+    assert.ok(urgent[0][0].smoothGroup, JSON.stringify(urgent));
+    assert.equal(new Set(urgent.flat().map(s => s.smoothGroup)).size, 1);
+    for (const [wb, slots] of urgent.entries()) {
+        assert.equal(slots.at(-1).until, decemberLowEnd);
+        const wh = slots.reduce((sum, s) => sum + s.powerW * (s.until - Math.max(urgentAt, s.from)) / 3600000, 0);
+        assert.ok(wh >= ([75, 50, 50][wb] - corrected[wb]) * decemberCapacity[wb] * 10 / 0.9);
+    }
+    assert.equal(urgent.reduce((sum, slots) => sum + slots[0].powerW, 0), 30 * 230);
+});
+
+test('a scheduled load moves the flexible three-car boost away from the busy quarter', async () => {
+    const h = await decemberNightTrio(december9);
+    const at = date('2026-12-10T03:15');
+    const total = () => december9.socValues.reduce((sum, soc, wb) => {
+        const slots = h.engineContext.datedWallboxChargePlan(wb, h.now(), soc).morning.windows;
+        const active = slots.find(s => s.from <= at && at < s.until);
+        assert.ok(active?.smoothGroup);
+        return sum + active.powerW / 230;
+    }, 0);
+    assert.equal(total(), 27);
+    const grid = JSON.parse(h.value('Plan.GridPower_48h_JSON'));
+    grid.find(p => p.timestamp === at).valueW += 600;
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(grid));
+    assert.equal(total(), 25);
+    h.own('Control.GridOperatorLimitActive', true);
+    assert.ok(h.engineContext.datedWallboxChargePlan(0, h.now(), 38).morning.windows.every(s => !s.smoothGroup));
 });
 
 test('a newly planned non-vehicle load can revoke a future three-car handover', async () => {
