@@ -1,0 +1,341 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {createEngineContext} = require('../lib/engine-loader');
+const {buildNativeMapping} = require('../lib/native-mapping');
+const {HeatPumpOutput} = require('../lib/heatpump-output');
+const {isgProfile, sources, addresses} = require('../lib/heatpump-setpoints');
+const defaults = require('../io-package.json').native;
+const gridConstraints = require('../lib/grid-constraints');
+const heatPumpTelemetryParser = require('../lib/heatpump-telemetry');
+
+const rules = [1, 4].flatMap(quarter => [
+    {quarter, from: '23:00', to: '05:00', level: 'low'},
+    {quarter, from: '05:00', to: '16:30', level: 'standard'},
+    {quarter, from: '16:30', to: '21:00', level: 'high'},
+    {quarter, from: '21:00', to: '23:00', level: 'standard'}
+]).concat([2, 3].map(quarter => ({quarter, from: '00:00', to: '24:00', level: 'standard'})));
+
+function rig(t, local = '01:00', options = {}) {
+    t.mock.timers.enable({apis: ['Date'], now: Date.parse(`2026-12-12T${local}:00+01:00`)});
+    const config = {...defaults, heatPumpPresent: true, globalWriteEnabled: true, heatPumpControlEnabled: true,
+        gridFeeSource: 'schedule', gridTariffYear: 2026, gridTariffRules: rules, gridTariffLowCt: 0.71,
+        gridTariffStandardCt: 7.19, gridTariffHighCt: 10.01, fixedEnergyCt: 21.7, fixedTariffMode: 'components',
+        thermalCheapPriceEnabled: true, thermalCheapPriceMaxCt: 29, thermalCheapGridMaxW: 3000,
+        gridImportId: 'meter.0.import', gridExportId: 'meter.0.export', pvPowerId: 'pv.0.power',
+        heatPumpIsgInstance: 'modbus.6', heatPumpPowerId: 'wp.0.power', heatPumpSetpointMode: 'active',
+        heatPumpHk1Type: 'radiator', heatPumpHk1RoomId: 'room.0.radiator', ...options};
+    const states = new Map(), writes = [], errors = [];
+    const p = isgProfile('modbus.6');
+    const ns = 'ems.0', base = 'ems.0.Devices.HeatPump.';
+    const put = (id, val, extra = {}) => states.set(id, {val, ts: Date.now(), ack: true, q: 0,
+        from: id.startsWith('modbus.') ? 'system.adapter.modbus.6' : 'system.adapter.ems.0', ...extra});
+    const own = (suffix, val) => put(`${ns}.${suffix}`, val);
+    const get = id => states.get(id);
+    const read = key => get(base + key)?.val;
+    const context = createEngineContext(ns, buildNativeMapping(config), {
+        Date, nativeConfig: config, gridConstraints, heatPumpTelemetryParser, getState: get,
+        existsState: id => states.has(id), log() {}, setState: (id, value) => put(id, value),
+        createState: (id, value) => {if (!states.has(id)) put(id, value);}
+    });
+    context.createHeatPumpStates();
+    context.createHeatPumpSetpointStates();
+    for (const suffix of ['System.RealOutputsEnabled', 'System.DataValid', 'Control.Enabled', 'Control.Valid',
+        'Devices.HeatPump.Present', 'Devices.HeatPump.ControlEnabled', 'Config.DynamicGridFeeEnabled']) own(suffix, true);
+    for (const suffix of ['System.LastUpdate', 'Control.LastUpdate']) own(suffix, Date.now());
+    own('Config.DynamicEnergyPriceEnabled', false);
+    for (const id of [config.gridImportId, config.gridExportId, config.pvPowerId, config.heatPumpPowerId,
+        ...Object.values(p.locks)]) put(id, 0);
+    put(p.mode, 3); put(p.outside, 2); put(p.buffer, 36); put(p.flow, 39); put(p.water, 48);
+    put(p.targets.HK1, 21); put(p.targets.HK2, 21); put(p.targets.DHW, 50);
+    put('room.0.radiator', 21); put('room.0.floor', 21);
+    const advance = seconds => {
+        t.mock.timers.tick(seconds * 1000);
+        for (const state of states.values()) state.ts = Date.now();
+        for (const suffix of ['System.LastUpdate', 'Control.LastUpdate']) own(suffix, Date.now());
+    };
+    const adapter = {config, namespace: ns, log: {error: message => errors.push(message)},
+        engineContext: context, registerSchedule() {}, getCachedState: get,
+        setCompatState: async (id, val) => { put(id, val); },
+        getForeignObjectAsync: async id => ({
+            type: 'state', common: {type: 'number', read: true, write: true, unit: id === p.mode ? '' : '°C'},
+            native: {address: id === p.mode ? 1500 : addresses[Object.keys(p.targets).find(k => p.targets[k] === id)],
+                regType: 'holdingRegs', deviceId: 1, poll: true, len: 1, offset: 0,
+                type: id === p.mode ? 'uint16be' : 'int16be', factor: id === p.mode ? 1 : 0.1}
+        }),
+        writeRecordedForeignState: async (id, value) => {
+            const key = Object.keys(p.targets).find(k => p.targets[k] === id);
+            assert.ok(key && read(`Setpoints.${key}.Claim_JSON`), 'durable claim must precede every dispatch');
+            writes.push([id, value]);
+        }
+    };
+    const driver = new HeatPumpOutput(adapter);
+    const start = async () => {driver.start(); await driver.running;};
+    const pv = watts => {put(config.pvPowerId, watts); put(config.gridExportId, watts);};
+    return {get, put, own, p, adapter, read, writes, errors, start, driver, config, advance, pv, context};
+}
+
+test('the profile only derives explicit zero-based WPM paths and cannot subscribe wildcards', () => {
+    assert.equal(isgProfile('modbus.*'), null);
+    assert.deepEqual(sources(defaults), []);
+    const ids = sources({...defaults, heatPumpIsgInstance: 'modbus.6', heatPumpHk1RoomId: 'a.0.*'});
+    assert.equal(ids.length, 15);
+    assert.ok(ids.includes('modbus.6.inputRegisters.517_0517_Systemwerte_actual_buffer_temperature_r'));
+    assert.ok(ids.includes('modbus.6.holdingRegisters.1504_1504_Systemparameter_comfort_temperature_hk_2_rw'));
+});
+
+test('preview works without master, shows separate values and cannot write', async t => {
+    const h = rig(t, '23:00', {heatPumpSetpointMode: 'preview', globalWriteEnabled: false});
+    h.own('System.RealOutputsEnabled', false);
+    await h.start();
+    assert.match(h.read('Setpoints.Status'), /Vorschau.*NT/);
+    assert.equal(h.read('Setpoints.HK1.Target_C'), 21.5, h.read('Setpoints.HK1.Status'));
+    assert.equal(h.read('Setpoints.HK1.Readback_C'), 21);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 0);
+    assert.deepEqual(h.writes, []);
+});
+
+test('NT only writes enabled channels, waits for real poll and returns their individual bases', async t => {
+    const h = rig(t, '04:59', {heatPumpDhwShiftEnabled: true});
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 21.5], [h.p.targets.DHW, 53]], h.read('Setpoints.Status'));
+    assert.equal(h.read('OutputOwned'), true);
+    assert.equal(h.read('OutputActive'), false);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+    h.put(h.p.targets.HK1, 21.5, {ack: false});
+    await h.driver.tick();
+    assert.equal(h.read('OutputActive'), false);
+    h.advance(10); h.put(h.p.targets.HK1, 21.5); h.put(h.p.targets.DHW, 53);
+    await h.driver.tick();
+    h.context.updateHeatPumpAdvice();
+    assert.equal(h.read('OutputActive'), true, 'SG advice cannot clear real ownership');
+    assert.equal(h.writes.length, 2);
+    h.advance(50); await h.driver.tick();
+    assert.deepEqual(h.writes.slice(2), [[h.p.targets.HK1, 21], [h.p.targets.DHW, 50]]);
+    assert.equal(h.read('OutputOwned'), true);
+    h.advance(10); h.put(h.p.targets.HK1, 21); h.put(h.p.targets.DHW, 50);
+    await h.driver.tick();
+    assert.equal(h.read('OutputOwned'), false);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 0);
+});
+
+test('HT starts at 16:30 Berlin and respects the measured room comfort floor immediately', async t => {
+    const h = rig(t, '16:30', {heatPumpDhwShiftEnabled: true, thermalCheapPriceEnabled: false});
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 20.5]]);
+    h.advance(10); h.put(h.p.targets.HK1, 20.5); h.put('room.0.radiator', 20.5);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+    assert.equal(h.read('Setpoints.DHW.Target_C'), 50);
+});
+
+test('different heating types use separate lead times and the future HT price', async t => {
+    const h = rig(t, '13:30', {heatPumpHk2Type: 'floor', heatPumpHk2RoomId: 'room.0.floor'});
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK2, 21.5]]);
+    h.advance(135 * 60); h.put(h.p.targets.HK2, 21.5);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21.5]);
+});
+
+test('PV starts from measured surplus, uses hysteresis and gives up when the flow limit is reached', async t => {
+    const h = rig(t, '12:00');
+    h.pv(2600); await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 22]]);
+    h.advance(10); h.put(h.p.targets.HK1, 22); h.pv(1400); await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    h.put(h.p.flow, 55); await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+    h.advance(10); h.put(h.p.targets.HK1, 21); h.put(h.p.flow, 40); h.pv(4000);
+    await h.driver.tick();
+    assert.equal(h.writes.length, 2, 'no instant restart');
+});
+
+test('reliable PV minus baseload can suppress the night boost but never starts PV heating', async t => {
+    const h = rig(t, '02:00');
+    const slots = valueW => JSON.stringify(Array.from({length: 64}, (_, i) =>
+        ({timestamp: Date.now() + (i + 1) * 900000, valueW})));
+    h.own('Forecast.Confidence_pct', 85); h.own('Forecast.LastUpdate', Date.now());
+    h.own('Forecast.PV_48h_JSON', slots(1000)); h.own('Forecast.Baseload_48h_JSON', slots(500));
+    await h.start();
+    assert.equal(h.read('Setpoints.ForecastSurplus_kWh'), 7.125);
+    assert.match(h.read('Setpoints.HK1.Status'), /PV erwartet/);
+    assert.equal(h.writes.length, 0);
+    h.own('Forecast.PV_48h_JSON', '[]'); await h.driver.tick();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 21.5]]);
+});
+
+for (const [label, change] of Object.entries({
+    'master off': h => h.own('System.RealOutputsEnabled', false),
+    'control off': h => h.own('Devices.HeatPump.ControlEnabled', false),
+    'untrusted room': h => h.put('room.0.radiator', 21, {ack: false}),
+    'stale room': h => h.put('room.0.radiator', 21, {ts: Date.now() - 3600001}),
+    'stale grid': h => h.put(h.config.gridImportId, 0, {ts: Date.now() - 31000}),
+    'partial power for grid boost': h => {h.config.heatPumpPowerScope = 'inverter';},
+    'tariff gap': h => {h.config.gridTariffRules = [];},
+    'missing dynamic energy price': h => h.own('Config.DynamicEnergyPriceEnabled', true),
+    'price threshold': h => h.own('Config.ThermalCheapPriceMax_ct_kWh', 20),
+    'no budget': h => h.own('Config.ThermalCheapGridMax_W', 0),
+    'occupied budget': h => h.own('Control.HeaterCheapGridAllocation_W', 1000),
+    'manual mode': h => h.put(h.p.mode, 2),
+    'manual setpoint': h => h.put(h.p.targets.HK1, 22),
+    'other writer': h => h.put(h.p.targets.HK1, 21, {from: 'system.adapter.javascript.0'}),
+    'wrong metadata': h => {h.adapter.getForeignObjectAsync = async () => ({type: 'state'});},
+    'target collision': h => {h.config.heatingSetpointId = h.p.targets.HK1;},
+    'foreign SG boost': h => {h.config.heatPumpSgReadyStateId = 'sensor.0.sg'; h.put('sensor.0.sg', 3);},
+    'grid limit': h => {h.context.currentConsumptionLimit = () => ({valid: true, active: true});},
+    'invalid grid limit': h => {h.context.currentConsumptionLimit = () => ({valid: false, active: false});},
+    'lost heating status': h => h.put(h.p.locks.Kühlung, 0, {q: 64}),
+    'defrost': h => h.put(h.p.locks.Abtauung, 1),
+    'auxiliary heat': h => h.put(h.p.locks['NHZ 1'], 1),
+    'plant fault': h => h.put(h.p.locks.Anlagenfehler, 1),
+    'buffer full': h => h.put(h.p.buffer, 45),
+    'invalid offset': h => {h.config.heatPumpTariffRiseK = -1;}
+})) test(`no setpoint command on ${label}`, async t => {
+    const h = rig(t); change(h); await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.equal(h.read('OutputOwned'), false);
+});
+
+test('manual change while active wins, even on unload', async t => {
+    const h = rig(t);
+    await h.start(); h.advance(10); h.put(h.p.targets.HK1, 21.5); await h.driver.tick();
+    h.advance(10); h.put(h.p.targets.HK1, 22); await h.driver.tick();
+    h.adapter.unloading = true; await h.driver.stop();
+    assert.equal(h.read('OutputOwned'), false);
+    assert.equal(h.writes.length, 1);
+    assert.match(h.read('Setpoints.HK1.Status'), /Manuelle Änderung/);
+});
+
+test('a restart restores a retained owned value first, even with new output permission off', async t => {
+    const h = rig(t); await h.start();
+    h.advance(10); h.put(h.p.targets.HK1, 21.5); h.config.heatPumpSetpointMode = 'off';
+    const restarted = new HeatPumpOutput(h.adapter);
+    restarted.start(); await restarted.running;
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+    h.advance(10); h.put(h.p.targets.HK1, 21);
+    await restarted.tick();
+    assert.equal(h.read('Setpoints.HK1.Claim_JSON'), '');
+});
+
+test('a failed ownership write cannot reach the ISG', async t => {
+    const h = rig(t); const publish = h.adapter.setCompatState;
+    h.adapter.setCompatState = async (id, val) => {
+        if (id.endsWith('Claim_JSON')) throw new Error('persistence failed');
+        return publish(id, val);
+    };
+    await h.start();
+    assert.equal(h.writes.length, 0);
+    assert.match(h.read('Setpoints.HK1.Status'), /persistence failed/);
+});
+
+test('permission loss while persisting cancels an increase before dispatch', async t => {
+    const h = rig(t); const publish = h.adapter.setCompatState;
+    h.adapter.setCompatState = async (id, val) => {
+        await publish(id, val);
+        if (id.endsWith('Claim_JSON') && val) h.own('System.RealOutputsEnabled', false);
+    };
+    await h.start();
+    assert.equal(h.writes.length, 0);
+    assert.equal(h.read('Setpoints.HK1.Claim_JSON'), '');
+});
+
+test('unload returns a confirmed setpoint once and never sends zero', async t => {
+    const h = rig(t);
+    await h.start(); h.advance(10); h.put(h.p.targets.HK1, 21.5);
+    await h.driver.tick(); h.adapter.unloading = true;
+    await h.driver.stop(); await h.driver.stop();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 21.5], [h.p.targets.HK1, 21]]);
+});
+
+test('unconfirmed write has no blind retry and does not count as an active setpoint', async t => {
+    const h = rig(t);
+    await h.start(); h.advance(50); await h.driver.tick(); h.advance(350); await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    assert.equal(h.read('OutputActive'), false);
+    assert.match(h.read('Setpoints.HK1.Status'), /nicht übernommen/);
+});
+
+test('measured pump uptake sustains a PV boost without permitting a fresh grid purchase', async t => {
+    const h = rig(t, '12:00');
+    h.pv(3000); await h.start();
+    h.advance(10); h.put(h.p.targets.HK1, 22); h.put(h.config.gridExportId, 300);
+    h.put(h.config.heatPumpPowerId, 2100);
+    await h.driver.tick();
+    assert.equal(h.read('OutputActive'), true);
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 22]]);
+    h.advance(10); h.put(h.config.gridExportId, 0); h.put(h.config.gridImportId, 800);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+});
+
+test('connection loss preserves the claim and restores on reconnect after a new observation', async t => {
+    const h = rig(t, '01:00', {heatPumpConnectionId: 'wp.0.online'});
+    h.put(h.config.heatPumpConnectionId, true); await h.start();
+    h.advance(10); h.put(h.p.targets.HK1, 21.5); await h.driver.tick();
+    h.put(h.config.heatPumpConnectionId, false); await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    assert.match(h.read('Setpoints.HK1.Status'), /Rückgabe offen/);
+    h.advance(10); h.put(h.config.heatPumpConnectionId, true); await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+});
+
+test('a different ISG instance after restart never receives the former return or a new command', async t => {
+    const h = rig(t); await h.start(); h.advance(10);
+    h.config.heatPumpIsgInstance = 'modbus.7';
+    const restarted = new HeatPumpOutput(h.adapter);
+    restarted.start(); await restarted.running;
+    assert.equal(h.writes.length, 1);
+    assert.match(h.read('Setpoints.Status'), /frühere ISG-Instanz/);
+});
+
+test('a malformed ownership record cannot supply an arbitrary target or temperature', async t => {
+    const h = rig(t);
+    h.own('Devices.HeatPump.Setpoints.HK1.Claim_JSON', JSON.stringify({
+        version: 1, instance: 'modbus.6', base: 55, target: 21, sentAt: Date.now() - 15000, returnAt: 0}));
+    await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.match(h.read('Setpoints.Status'), /Unklare gespeicherte Zuordnung/);
+});
+
+test('the reserved share waits for the other heater and is freed if the WPM is changed locally', async t => {
+    const h = rig(t);
+    h.own('Control.HeaterCheapGridAllocation_W', 2000);
+    await h.start();
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+    assert.equal(h.writes.length, 0);
+    h.own('Control.HeaterCheapGridAllocation_W', 500);
+    h.advance(10); await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    h.advance(10); h.put(h.p.targets.HK1, 23); await h.driver.tick();
+    h.advance(10); await h.driver.tick();
+    assert.equal(h.read('Setpoints.GridReserve_W'), 0);
+});
+
+test('DHW is independently capped and never gets a negative shift', async t => {
+    const h = rig(t, '10:00', {heatPumpHk1Type: 'off', heatPumpDhwShiftEnabled: true, heatPumpDhwBaseC: 54});
+    h.put(h.p.targets.DHW, 54); h.pv(3000); await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.DHW, 55]]);
+    h.advance(10); h.put(h.p.targets.DHW, 55); h.put(h.p.water, 55);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.DHW, 54]);
+});
+
+test('admin separates optional sections, hides inactive circuits and leaves links inside this instance', () => {
+    const tab = require('../admin/jsonConfig.json').items.heatPumpTab.items;
+    const visible = (name, data) => !new Function('data', 'return ' + (tab[name].hidden || 'false'))(data);
+    assert.ok(!visible('heatPumpHk1RoomId', defaults));
+    assert.ok(!visible('heatPumpCoolingFlowTemperatureId', defaults));
+    const data = {...defaults, heatPumpSetpointMode: 'preview', heatPumpHk2Type: 'floor'};
+    assert.ok(visible('heatPumpHk2RoomId', data));
+    assert.ok(!visible('heatPumpHk1RoomId', data));
+    assert.ok(!visible('heatPumpDhwBaseC', data));
+    assert.ok(!visible('heatPumpFloorLeadMin', data));
+    assert.ok(visible('heatPumpFloorLeadMin', {...data, heatPumpDetails: true}));
+    for (const target of ['pricesTab', 'thermalStrategyTab']) {
+        const link = tab['_hpLink' + target];
+        const hash = '#tab-instances/config/system.adapter.ems-optimizer.2';
+        const destination = new Function('window', 'return `' + link.href + '`')({location: {hash: hash + '/heatPumpTab'}});
+        assert.equal(destination, hash + '/' + target);
+    }
+});

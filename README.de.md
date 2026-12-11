@@ -4,7 +4,7 @@
 
 **Entwicklungs-Alpha für Testinstallationen.** Zum Einstieg kannst du bei ausgeschalteten Stellfreigaben die Messwerte und den Fahrplan deiner Anlage prüfen.
 
-EMS Optimizer verteilt PV- und optionalen BHKW-Strom auf Hausbatterie, bis zu drei Wallboxen und die Heizstäbe für Warmwasser und Heizpuffer. Der Fahrplan berücksichtigt auch Haushaltsprogramme und Strompreise. Für Wärmepumpen stellt der Adapter Messwerte und SG-Ready-Empfehlungen bereit. Du legst je Gerät fest, ob es eingeplant wird und welche Ausgänge das EMS bedienen darf.
+EMS Optimizer verteilt PV- und optionalen BHKW-Strom auf Hausbatterie, bis zu drei Wallboxen und die Heizstäbe für Warmwasser und Heizpuffer. Der Fahrplan berücksichtigt auch Haushaltsprogramme und Strompreise. Für Stiebel-Wärmepumpen kann er zusätzlich die Komfortwerte nach Tarif, PV und Raumtemperatur verschieben. Du legst je Gerät fest, ob es eingeplant wird und welche Ausgänge das EMS bedienen darf.
 
 Der **Fahrplan** rechnet für die nächsten 48 Stunden in Viertelstunden. Die **Echtzeitregelung** prüft laufend, was an der Anlage gerade möglich ist. Zieht eine Wolke vor die PV-Anlage, begrenzen die aktuellen Messwerte die Leistung auch bei einem sonnigen Fahrplan. Die beiden Ebenen findest du in der EMS-Übersicht.
 
@@ -42,7 +42,7 @@ Diese Anleitung beginnt mit einer neuen Testinstanz ohne aktive EMS-Ausgänge. N
 | Warmwasser-Heizstab | **Warmwasser-Heizstab vorhanden / in Planung berücksichtigen** und **Regelfreigabe Warmwasser-Heizstab** aus |
 | Heizpuffer | **Heizpuffer-Heizstab vorhanden / in Planung berücksichtigen** und die Regelfreigabe aus |
 | Batteriespeicher | **Batteriespeicher vorhanden / in Planung berücksichtigen** und die Regelfreigabe aus |
-| Wärmepumpe | **Wärmepumpe vorhanden** und die Teilnahme an EMS-Empfehlungen aus |
+| Wärmepumpe | **Wärmepumpe vorhanden**, **WPM-Sollwertsteuerung** und **Teilnahme am EMS** aus |
 | Messwerte | **BHKW vorhanden** aus, wenn du kein BHKW hast |
 | Geräte | Noch keine Temperatur-Sollwertoptimierung einrichten; Programmzeilen leer lassen oder auf **Aus** stellen |
 
@@ -104,7 +104,7 @@ Beginne beispielsweise mit einer Wallbox:
 
 Folge jetzt der [Ausgangsinbetriebnahme unter Allgemein](#admin-allgemein): konkurrierende Stellskripte dieses Ausgangs beenden, Geräte- und gegebenenfalls gemeinsame Freigaben gezielt setzen, eine niedrige Inbetriebnahmegrenze wählen und erst dann die Master-Freigabe aktivieren. Vorhandene Schutz- und Hilfsfunktionen entsprechend ihrer Aufgabe beibehalten.
 
-**Die Kontrolle ist erst vollständig, wenn du Auftrag, Gerätebestätigung, gemessene Wirkung und anschließenden Stopp geprüft hast.** Danach das nächste Gerät einzeln ergänzen. Die Wärmepumpenanbindung liefert derzeit Empfehlungen; sie ist keine externe SG-Ready-Stellfreigabe.
+**Die Kontrolle ist erst vollständig, wenn du Auftrag, Gerätebestätigung, gemessene Wirkung und anschließenden Stopp geprüft hast.** Danach das nächste Gerät einzeln ergänzen. Bei der Wärmepumpe zuerst die WPM-Vorschau prüfen. SG Ready bleibt eine separate Empfehlung.
 
 
 ## Energiefluss-Dashboard
@@ -144,7 +144,7 @@ In **Objekte** kannst du Einheiten, Zustände und Zeitstempel ansehen. Ein als o
 | [Warmwasser-Heizstab](#admin-warmwasser-heizstab) | Trinkwarmwasser mit einem my-PV-Heizstab einplanen oder regeln |
 | [Heizpuffer](#admin-heizpuffer) | Einen separaten Heizstab für den Heizkreis einrichten |
 | [Batteriespeicher](#admin-batteriespeicher) | Stationären Speicher einrichten und seine Strategie festlegen |
-| [Wärmepumpe](#admin-wärmepumpe) | Elektrische Leistung, Temperaturen und Empfehlungen anzeigen |
+| [Wärmepumpe](#admin-wärmepumpe) | WPM-Komfortwerte nach Tarif und PV planen und prüfen |
 | [Wärmestrategie](#admin-wärmestrategie) | Kühlstatus und optionales Heizen bei günstigen Preisen einrichten |
 | [Echtzeitregelung](#admin-echtzeitregelung) | Netzsollwert und Toleranzen einstellen |
 | [Erweiterte Datenpunkte](#admin-erweiterte-datenpunkte) | Alte Zuordnungen bei einem Update prüfen |
@@ -166,7 +166,7 @@ Unter **Objekte** ergänzen `Plan.Valid` und `Control.Valid` die Übersicht. Bei
 
 ## Admin: Allgemein
 
-Die **Master-Freigabe für konfigurierte reale Ausgänge** erlaubt grundsätzlich Stellbefehle. Die Schalter **vorhanden**, **Regelfreigabe** und **Ausgang freigeben** geben zusätzlich das jeweilige Gerät und seinen Steuerpfad frei. Für die gemeinsame Wallbox-/Warmwasserregelung gibt es die **ALPHA-Regelung** und beim Heizstab eine **gemeinsame Produktivfreigabe**. Die Wärmepumpen-Empfehlung hat ihren eigenen lesenden Pfad.
+Die **Master-Freigabe für konfigurierte reale Ausgänge** erlaubt grundsätzlich Stellbefehle. Die Schalter **vorhanden**, **Regelfreigabe** und **Ausgang freigeben** geben zusätzlich das jeweilige Gerät und seinen Steuerpfad frei. Für die gemeinsame Wallbox-/Warmwasserregelung gibt es die **ALPHA-Regelung** und beim Heizstab eine **gemeinsame Produktivfreigabe**. Für WPM-Schreibzugriffe gelten zusätzlich die separaten Freigaben im Reiter Wärmepumpe.
 
 1. Prüfe die Messung des betroffenen Geräts bei ausgeschaltetem Master. Der Schattenbetrieb modelliert eine Wallboxreaktion für die Diagnose.
 2. Kläre, wer den Strom-, Leistungs- oder Startdatenpunkt schreibt. Beende konkurrierende Stellskripte des betreffenden Ausgangs. Getrennte Mess-, Schutz- und gegebenenfalls Phasen- oder Pumpenfunktionen bleiben entsprechend ihrer Zuordnung in Betrieb.
@@ -386,11 +386,14 @@ Zur Diagnose zeigen `Plan.BatteryForecastReserve_JSON` die erwartete Unterschrei
 
 ## Admin: Wärmepumpe
 
-Der Reiter liest die Wärmepumpe und kann interne Empfehlungen anzeigen. Die Wärmepumpe, ihr SG-Ready-Eingang und KNX-Aktoren werden weiterhin von ihrer vorhandenen Steuerung bedient.
+Das EMS kann die WPM-Komfortwerte für Heizkreis 1, Heizkreis 2 und Warmwasser getrennt verschieben. Nach einem Update bleibt die Sollwertsteuerung aus.
 
-1. Aktiviere **Wärmepumpe vorhanden** und ordne Leistung, Einheit **W** oder **kW** sowie Messumfang zu. Eine Invertermessung bildet nur diesen Teil der Aufnahme ab. Ergänze, soweit vorhanden, Verbindung, die tatsächliche dekodierte SG-Ready-Stufe 1–4 und Temperaturen.
-2. Für interne Empfehlungen aktiviere **An EMS-Empfehlungen teilnehmen** und **Passive SG-Ready-Empfehlungen aktivieren**. Setze passende Temperaturziele und eine Überschuss-Einschaltschwelle oberhalb der Ausschaltschwelle. Stufe 4 braucht zusätzlich ihre eigene Freigabe.
-3. Prüfe **tatsächlichen SG-Ready-Zustand**, **empfohlenen SG-Ready-Zustand** und **Grund** getrennt. Für die optionale interne Kühl-Empfehlung braucht das EMS gültige Raum-, Vorlauf- und Taupunktwerte. Prüfe auch dort die getrennte Anzeige. [Quellen, SG Ready und Kühl-Empfehlung](docs/admin-reference.de.md#admin-wärmepumpe)
+1. Ordne die gemessene elektrische WP-Leistung mit Einheit und Messumfang zu. Aktiviere **Wärmepumpe vorhanden** erst, wenn die Messung läuft.
+2. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Ordne jedem verwendeten Heizkreis den Heizflächentyp und einen Raumfühler zu. Übernimm den Komfortwert vom WPM als Normalwert und setze die Komfortuntergrenze.
+3. Prüfe Ziel, Grund und WPM-Rücklesung. Unter **Grenzen und Zeiten anzeigen** kannst du Vorheizzeiten, PV-Schwellen und Netzanteil anpassen. Tarifzeiten kommen aus **Preise & Tarife**, Preisgrenze und Netzbudget aus **Wärmestrategie**.
+4. Zum begleiteten Test eines Kreises wähle **Komfortwerte schreiben** und prüfe die EMS-Teilnahme sowie die globale Freigabe. Kontrolliere Übernahme und Rückgabe am WPM. Bei Strom- oder Verbindungsausfall kann der zuletzt geschriebene Wert bestehen bleiben.
+
+[Inbetriebnahme und Register](docs/heatpump-preparation.md) · [Felder und optionale SG-Ready-Empfehlungen](docs/admin-reference.de.md#admin-wärmepumpe)
 
 ## Admin: Wärmestrategie
 

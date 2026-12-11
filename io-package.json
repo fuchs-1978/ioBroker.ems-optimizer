@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.369",
+    "version": "0.17.0-alpha.370",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.370": {
+        "en": "Add optional WPM comfort setpoints for heating and hot water, with tariff and PV preview in a clearer heat pump tab.",
+        "de": "Optionale WPM-Komfortwerte für Heizkreise und Warmwasser mit Tarif- und PV-Vorschau im überarbeiteten Wärmepumpen-Reiter.",
+        "es": "Consignas WPM opcionales para calefacción y ACS con vista previa de tarifas y FV en la pestaña renovada.",
+        "fr": "Consignes WPM facultatives pour chauffage et ECS avec aperçu tarifaire et solaire dans l’onglet rénové.",
+        "it": "Valori WPM facoltativi per riscaldamento e ACS con anteprima tariffaria e FV nella scheda rinnovata.",
+        "nl": "Optionele WPM-comfortwaarden voor verwarming en tapwater met tarief- en PV-voorbeeld op het vernieuwde tabblad.",
+        "pl": "Opcjonalne nastawy WPM ogrzewania i CWU z podglądem taryf i PV na nowej karcie.",
+        "pt": "Valores WPM opcionais de aquecimento e AQS com pré-visualização tarifária e solar no separador renovado.",
+        "ru": "Добавлены уставки WPM отопления и ГВС с просмотром тарифов и солнечной энергии на обновлённой вкладке.",
+        "uk": "Додано уставки WPM опалення та ГВП з переглядом тарифів і сонячної енергії на оновленій вкладці.",
+        "zh-cn": "新版热泵页面支持可选的 WPM 供暖和热水舒适设定值以及电价和光伏预览。"
+      },
       "0.17.0-alpha.369": {
         "en": "Quarantine empty temporary journal segments at startup and record that their SQL delivery is unknown.",
         "de": "Leere temporäre Journaldateien beim Start in Quarantäne verschieben und die ungeklärte SQL-Zustellung vermerken.",
@@ -81,19 +94,6 @@
         "ru": "Аккумулятор возвращается к подтверждённому нулю, если после существующего срока отклик AC остаётся противоположным.",
         "uk": "Акумулятор повертається до підтвердженого нуля, якщо після наявного строку відгук AC залишається протилежним.",
         "zh-cn": "若在现有反馈时限之后交流功率仍与指令方向相反，储能设备将通过确认的零功率重新启动。"
-      },
-      "0.17.0-alpha.363": {
-        "en": "Use the available phase capacity for morning charging before scheduling grid energy at a higher price.",
-        "de": "Die Morgenladung schöpft die verfügbare Phasenleistung im günstigen Tarif aus, bevor sie teurere Netzenergie einplant.",
-        "es": "La carga matutina aprovecha la capacidad disponible por fase antes de programar energía de red más cara.",
-        "fr": "La recharge du matin utilise la puissance disponible par phase avant de prévoir un achat plus cher sur le réseau.",
-        "it": "La ricarica mattutina usa la potenza disponibile per fase prima di programmare acquisti di energia a un prezzo più alto.",
-        "nl": "Het laden in de ochtend benut de beschikbare capaciteit per fase voordat duurdere netstroom wordt ingepland.",
-        "pl": "Poranne ładowanie wykorzystuje dostępną moc na fazach przed zaplanowaniem zakupu droższej energii.",
-        "pt": "O carregamento matinal usa a potência disponível por fase antes de programar a compra de energia mais cara.",
-        "ru": "Утренняя зарядка использует доступную мощность по фазам, прежде чем планировать покупку более дорогой энергии.",
-        "uk": "Ранкове заряджання використовує доступну потужність за фазами перед плануванням закупівлі дорожчої енергії.",
-        "zh-cn": "早晨充电会先利用低价时段各相的可用容量，再考虑价格较高的电网时段。"
       }
     },
     "titleLang": {
@@ -774,7 +774,29 @@
     "batteryHead1GridPhase": 0,
     "batteryHead2GridPhase": 0,
     "batteryHead3GridPhase": 0,
-    "appliancePhaseLearningEnabled": true
+    "appliancePhaseLearningEnabled": true,
+    "heatPumpSetpointMode": "off",
+    "heatPumpIsgInstance": "",
+    "heatPumpHk1Type": "off",
+    "heatPumpHk1RoomId": "",
+    "heatPumpHk1BaseC": 21,
+    "heatPumpHk1FloorC": 20.5,
+    "heatPumpHk2Type": "off",
+    "heatPumpHk2RoomId": "",
+    "heatPumpHk2BaseC": 21,
+    "heatPumpHk2FloorC": 20.5,
+    "heatPumpDhwShiftEnabled": false,
+    "heatPumpDhwBaseC": 50,
+    "heatPumpDhwRiseK": 3,
+    "heatPumpTariffRiseK": 0.5,
+    "heatPumpHighDropK": 0.5,
+    "heatPumpPvRiseK": 1,
+    "heatPumpDetails": false,
+    "heatPumpFloorLeadMin": 180,
+    "heatPumpRadiatorLeadMin": 45,
+    "heatPumpForecastKWh": 4,
+    "heatPumpGridReserveW": 2500,
+    "heatPumpFlowMaxC": 55
   },
   "objects": [],
   "instanceObjects": [

@@ -121,10 +121,16 @@ test('battery measurement and command conventions are documented independently',
     assert.equal(native.batteryAcPowerId, '');
 });
 
-test('heat-pump extension exposes advice only and uses the shared cooling source', () => {
-    assert.deepEqual(Object.keys(native).filter(name => /^heatPump.*(?:Setpoint|Output|ModeId|ProductionArmed)/.test(name)), []);
+test('heat-pump setpoints require explicit opt-in and use the shared cooling guard', () => {
+    assert.equal(native.heatPumpSetpointMode, 'off');
+    assert.equal(native.heatPumpIsgInstance, '');
+    assert.equal(native.heatPumpHk1Type, 'off');
+    assert.equal(native.heatPumpHk2Type, 'off');
+    assert.equal(native.heatPumpDhwShiftEnabled, false);
+    assert.deepEqual(fields.heatPumpSetpointMode.options.map(x => x.value), ['off', 'preview', 'active']);
+    for (const [key, value] of Object.entries(native).filter(([k]) => k.startsWith('heatPump')))
+        assert.equal(fields[key].default, value, key);
     assert.match(fields._heatPumpAdviceHelp.text, /No ISG mode endpoint is written/);
-    assert.match(fields.heatPumpControlEnabled.label, /no external actuator write/);
     assert.equal(native.heatingCoolingActiveId, '');
     assert.equal(native.heatingCoolingHeartbeatId, '');
     assert.match(fields.heatingCoolingActiveId.label, /true\/1 = cooling/);

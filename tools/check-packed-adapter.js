@@ -20,6 +20,8 @@ function npm(args, cwd) {
 }
 try {
     const packed = JSON.parse(npm(['pack', '--json', '--pack-destination', directory], root))[0];
+    assert.ok(packed.files.some(file => file.path === 'lib/heatpump-setpoints.js'));
+    assert.ok(packed.files.some(file => file.path === 'lib/heatpump-output.js'));
     assert.ok(packed.files.some(file => file.path === 'lib/wallbox-allocation.js'));
     assert.ok(packed.files.some(file => file.path === 'lib/room-temperature-history.js'));
     assert.ok(packed.files.some(file => file.path === 'lib/wallbox-source-diagnostics.js'));
@@ -79,8 +81,11 @@ try {
         writeForeignState() {assert.fail('artifact check attempted a foreign write');},
         gridConstraints: localRequire('./lib/grid-constraints')
     });
-    vm.runInContext('createStates(); createBatteryStates(); createHeatingStates(); createHeatPumpStates(); createEnergyCoordinationStates()', context);
+    vm.runInContext('createStates(); createBatteryStates(); createHeatingStates(); createHeatPumpStates(); createHeatPumpSetpointStates(); createEnergyCoordinationStates()', context);
     assert.ok(states.size > 100);
+    assert.equal(typeof localRequire('./lib/heatpump-output').HeatPumpOutput, 'function');
+    for (const channel of ['HK1', 'HK2', 'DHW'])
+        assert.equal(states.get(`ems.0.Devices.HeatPump.Setpoints.${channel}.Target_C`).val, null);
     assert.equal(vm.runInContext('splitRealtimePair(6000, 9000, 7360, 50).wallboxW', context), 3000);
     assert.equal(vm.runInContext('quantizeWallbox(1380, {phaseSwitchEnabled:false, maximumPhases:1, minCurrent1pA:6, maxCurrent1pA:16, maximumPowerW:3680}, 0).amps', context), 6);
     assert.equal(typeof localRequire('./lib/wallbox-output'), 'function');
