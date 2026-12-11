@@ -15,6 +15,25 @@ function snapshot(ts, watts = 1000) {
         wallboxes: [0, 1, 2].map(wb => ({wb, actual_W: 1000, LastStopAt: 0, ConfirmedPhases: 1}))};
 }
 const at = Date.parse('2026-10-24T10:00:00Z');
+test('shutdown before the first sample never replaces a saved day with an empty checkpoint', async () => {
+    const seed = adapter(), active = new DailySummary(seed);
+    await active.initialize();
+    active.sample(snapshot(at)); active.sample(snapshot(at + 5000)); await active.stop();
+    const saved = seed.writes.at(-1).val;
+    for (const stage of ['queueCompatState', 'getStateAsync', 'ready']) {
+        const a = adapter(saved), summary = new DailySummary(a);
+        let resume;
+        if (stage !== 'ready') a[stage] = () => new Promise(resolve => {resume = resolve;});
+        const init = summary.initialize();
+        if (stage === 'ready') await init;
+        else await Promise.resolve();
+        await summary.stop();
+        if (stage !== 'ready') resume({val: saved});
+        await init;
+        summary.sample(snapshot(at + 10000));
+        assert.deepEqual(a.writes, [], stage);
+    }
+});
 test('recorder counter increases across a same-period sampling gap remain counted without energy coverage', async () => {
     const d = new DailySummary(adapter()); await d.initialize();
     d.sample(snapshot(at), {dropped: 0, writeErrors: 0});

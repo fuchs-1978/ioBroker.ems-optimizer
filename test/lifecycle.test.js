@@ -28,6 +28,15 @@ function adapter(adapterCore = {}) {
     return instance;
 }
 
+test('daily diagnostics do not initialize displays after an interrupted startup', async () => {
+    const a = adapter();
+    a.dailySummary = {initialize: async () => {a.unloading = true;}};
+    let displays = 0;
+    a.operatorDiagnostics.initialize = async () => {displays++;};
+    await a.startDailySummary();
+    assert.equal(displays, 0);
+});
+
 test('engine timeouts release their handles and suppress callbacks once unloading starts', () => {
     const a = adapter();
     let fire;

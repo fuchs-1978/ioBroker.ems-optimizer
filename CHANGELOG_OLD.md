@@ -2,6 +2,122 @@
 
 Older release summaries for EMS Optimizer. See [README.md](README.md#changelog) for the current release.
 
+## 0.17.0-alpha.365 (2026-12-07)
+
+- Adjust overlapping morning charges on separate phases to reduce the modeled peak within the low tariff. [Release notes](docs/release-0.17.0-alpha.365.md)
+
+## 0.17.0-alpha.364 (2026-12-06)
+
+- Use the existing confirmed-zero return after a blocked live storage reversal with persistent opposite AC feedback and an expired feedback deadline. [Release notes](docs/release-0.17.0-alpha.364.md)
+
+## 0.17.0-alpha.363 (2026-12-06)
+
+- Use available phase capacity in the low-price window when several vehicles need their morning minimum. [Release notes](docs/release-0.17.0-alpha.363.md)
+
+## 0.17.0-alpha.362 (2026-12-06)
+
+- Schedule flexible morning charges in vehicle priority order within a shared low-price window when there is time for both vehicles and a reserve. [Release notes](docs/release-0.17.0-alpha.362.md)
+
+## 0.17.0-alpha.361 (2026-12-04)
+
+- Continue an unfinished departure charge while the vehicle remains plugged in. The booking keeps its existing grid permission. Reaching the target or unplugging ends the overdue charge. [Release notes](docs/release-0.17.0-alpha.361.md)
+
+## 0.17.0-alpha.360 (2026-12-04)
+
+- Use the smallest sufficient whole-amp step during a running morning charge. Use measured wallbox energy to pace the charge between rounded vehicle SoC reports. [Release notes](docs/release-0.17.0-alpha.360.md)
+
+## 0.17.0-alpha.359 (2026-12-03)
+
+- Stagger two flexible morning minimum charges within the same cheap tariff block when it lowers the forecast grid peak without changing energy or the deadline fallback. [Release notes](docs/release-0.17.0-alpha.359.md)
+
+## 0.17.0-alpha.358 (2026-12-02)
+
+- Reduce the number of subscribed forecast states and the memory needed for historical load profiles, recorder recovery and shadow previews. [Memory benchmarks and release notes](docs/release-0.17.0-alpha.358.md)
+
+## 0.17.0-alpha.357 (2026-12-02)
+
+- Use the full vehicle SoC for morning charging and keep the granted current through small changes in the remaining energy. Include a running appliance's reported remaining time and measured average power in the 48-hour forecast. [Release notes](docs/release-0.17.0-alpha.357.md)
+
+## 0.17.0-alpha.356 (2026-12-01)
+
+- After a one-amp PV charging reduction, require three grid readings over at least ten seconds before returning to the higher current. [Release notes](docs/release-0.17.0-alpha.356.md)
+
+## 0.17.0-alpha.355 (2026-12-01)
+
+- Keep estimating vehicle SoC from continuously metered charging energy when a delayed vehicle report predates the retained counter samples. [Release notes](docs/release-0.17.0-alpha.355.md)
+
+## 0.17.0-alpha.354 (2026-11-30)
+
+- Use local generation for scheduled EV grid charging first. Storage can absorb the surplus measured after the car draws power. [Release notes](docs/release-0.17.0-alpha.354.md)
+
+## 0.17.0-alpha.353 (2026-11-30)
+
+- Avoid a transient additional EV ramp reservation on a repeated same-current ACK during mandatory PV-rise qualification. [Release notes](docs/release-0.17.0-alpha.353.md)
+
+## 0.17.0-alpha.352 (2026-11-30)
+
+- Set up the grid meter and PV in one place and check all three readings in the EMS overview. [Release notes](docs/release-0.17.0-alpha.352.md)
+
+## 0.17.0-alpha.351 (2026-11-30)
+
+- Keep booked charging continuous across consecutive quarters with the same tariff. Rolling forecasts hold the confirmed current while later quarters still need it. [Release notes](docs/release-0.17.0-alpha.351.md)
+
+## 0.17.0-alpha.350 (2026-11-29)
+
+- Authorized tariff charging starts as soon as the wallbox is ready. A booked departure uses the lowest feasible peak current and spreads the energy across the cheap window in whole-amp steps. The configured start delay still applies to solar surplus. [Release notes](docs/release-0.17.0-alpha.350.md)
+
+## 0.17.0-alpha.349 (2026-11-29)
+
+- A stopped wallbox can start a booked departure charge on the three phases specified by its tariff plan. The EMS checks the remaining current on every house phase and waits for the charger to confirm the phase change. [Release notes](docs/release-0.17.0-alpha.349.md)
+
+## 0.17.0-alpha.348 (2026-11-29)
+
+- When the latest start for the daily minimum is reached, the forecast and wallbox calculate the current from the remaining energy and time. A reserve charge can continue at 6 A and catch up after a delay. [Release notes](docs/release-0.17.0-alpha.348.md)
+
+## 0.17.0-alpha.347 (2026-11-29)
+
+- Spread charging for the daily 06:00 minimum across the cheapest tariff window at the lowest feasible whole-amp current. The forecast and wallbox use the same current and adjust to the remaining charge. [Release notes](docs/release-0.17.0-alpha.347.md)
+
+## 0.17.0-alpha.346 (2026-11-28)
+
+- Pace dated EV charging with metered AC energy and spread equal-price purchases in the last feasible tariff window. An optional Modul 3 discharge block lets the battery hold its charge throughout the low tariff and buy forecast demand alongside a charging vehicle. [Release notes](docs/release-0.17.0-alpha.346.md)
+
+## 0.17.0-alpha.345 (2026-11-28)
+
+- Use the solar allocation before a booked departure and buy the remaining energy in the cheapest feasible quarters when that trip allows grid charging. [Release notes](docs/release-0.17.0-alpha.345.md)
+
+## 0.17.0-alpha.344 (2026-11-27)
+
+- Edit each vehicle’s immediate reserve in the dashboard. Schedule the minimum by 06:00 in cheaper tariff windows and set a separate SoC for a booked departure. [Release notes](docs/release-0.17.0-alpha.344.md)
+
+## 0.17.0-alpha.343 (2026-11-27)
+
+- Keep an established EV charging current through a SunEnergy telemetry outage while current grid measurements and phase limits permit it. [Release notes](docs/release-0.17.0-alpha.343.md)
+
+## 0.17.0-alpha.342 (2026-11-27)
+
+- Let the home battery absorb surplus PV during the wallbox start delay. The car starts when the meter confirms sufficient power. [Release notes](docs/release-0.17.0-alpha.342.md)
+
+## 0.17.0-alpha.341 (2026-11-27)
+
+- Keep a running EQV at 6 A through a forecast PV dip with up to 0.5 kWh of battery support per gap. [Release notes](docs/release-0.17.0-alpha.341.md)
+
+## 0.17.0-alpha.340 (2026-11-27)
+
+- Forecast battery charging from surplus PV left by the house and car after a daily charge target has been reached, including after a later discharge. [Release notes](docs/release-0.17.0-alpha.340.md)
+
+## 0.17.0-alpha.339 (2026-11-26)
+
+- Use less memory to aggregate dense SQL measurements, build multi-day history and record diagnostics. [Release notes](docs/release-0.17.0-alpha.339.md)
+
+## 0.17.0-alpha.338 (2026-11-26)
+
+- Set a one-off departure date, local time and optional charge target in the web dashboard. Allow grid charging to that target for the individual trip. [Release notes](docs/release-0.17.0-alpha.338.md)
+
+## 0.17.0-alpha.337 (2026-11-26)
+
+- When one car is charging to its minimum, qualify multi-amp PV current swings against 45 seconds of sustained surplus. [Release notes](docs/release-0.17.0-alpha.337.md)
+
 ## 0.17.0-alpha.336 (2026-11-26)
 
 - With price charging off, schedule the departure minimum against a PV-independent grid slot. Give untimed cars priority up to their minimum and use surplus PV whenever available. [Release notes](docs/release-0.17.0-alpha.336.md)

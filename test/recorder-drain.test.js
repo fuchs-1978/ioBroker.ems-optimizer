@@ -172,3 +172,64 @@ test('larger raw batches split by actual encoded bytes and count only an unwritt
     assert.equal(recorder.durablePendingBytes, 0);
     assert.equal(journal.health().integrityValid, true);
 });
+
+test('batched queue freezes UTF-8 data on admission and uses health at append time', async t => {
+    const {journal} = await fixture(t);
+    const recorder = new ShadowController({namespace: 'ems.0', config: {}, decisionRecordJournal: journal},
+        {now: () => 4000});
+    recorder.publish = () => {};
+    const record = {schema: 2, timestamp: 1000, production: {reason: 'Äußere Wärme 🌡', nested: [null, 0, false]},
+        event: {type: 'source.update', value: 1}};
+    const expected = structuredClone(record);
+    recorder.enqueueRecord(record);
+    const bytes = Buffer.byteLength(JSON.stringify({...record, recordSession: recorder.recordSession, recordSequence: 1}));
+    assert.equal(recorder.durablePendingBytes, bytes);
+    record.production.nested[1] = 100;
+    record.production.reason = 'changed';
+    record.event.value = 2;
+    recorder.recordLastError = 'after admission';
+    await recorder.recordAppendTail;
+    const rows = await journal.readBatch();
+    assert.equal(rows.length, 1);
+    const result = new DecisionRecordDecoder().decode(JSON.parse(rows[0].payload));
+    assert.deepEqual(result.production, expected.production);
+    assert.deepEqual(result.event, expected.event);
+    assert.equal(result.recording.lastError, 'after admission');
+    assert.equal(recorder.durablePendingBytes, 0);
+});
+
+test('awaiting SQL proof skips repeat file reads but remains readable for replay and a new delivery instance', async t => {
+    const {journal} = await fixture(t);
+    const Delivery = require('../lib/decision-record-delivery');
+    const {unpackOriginals} = require('../lib/decision-record-transport');
+    const entries = await journal.appendBatch([payload(1), payload(2)]);
+    let reads = 0;
+    const read = journal._readBoundedFile.bind(journal);
+    journal._readBoundedFile = (...args) => {reads++; return read(...args);};
+    const published = [];
+    const create = () => new Delivery({journal, bundleOriginals: true, maxPublishPerTick: 2,
+        publish: async value => {published.push(...unpackOriginals(value)); return {publishedAt: 100000};},
+        now: () => 100000, readHistory: async () => ({result: []})});
+    const delivery = create();
+    await delivery.publishBatch(true);
+    assert.equal(reads, 2);
+    await delivery.publishBatch(true);
+    assert.equal(reads, 2, 'wraparound must not read tracked files again');
+    await journal.append(payload(3));
+    await delivery.publishBatch(true);
+    assert.equal(reads, 3);
+    assert.deepEqual(published, [payload(1), payload(2), payload(3)]);
+    const tracked = delivery.entries.get(entries[0].id);
+    tracked.completeMisses = 2;
+    tracked.attemptedAt = 1;
+    await delivery.publishBatch(true);
+    assert.equal(reads, 4);
+    assert.equal(published.at(-1), payload(1));
+    assert.equal(delivery.replayRequests, 1);
+    delivery.stop();
+    const restarted = create();
+    await restarted.publishBatch(true);
+    assert.deepEqual(published.slice(-2), [payload(1), payload(2)]);
+    assert.equal(journal.health().unconfirmedRecords, 3);
+    restarted.stop();
+});

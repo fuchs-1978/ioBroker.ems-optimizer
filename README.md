@@ -1,16 +1,24 @@
 # EMS Optimizer for ioBroker
 
-![EMS Optimizer logo](admin/ems-optimizer.png)
+<img align="right" src="admin/ems-optimizer.png" width="104" alt="EMS Optimizer">
 
 [![Test and Release](https://github.com/fuchs-1978/ioBroker.ems-optimizer/actions/workflows/test-and-release.yml/badge.svg?branch=main)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/actions/workflows/test-and-release.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[Deutsche Anleitung und Einrichtung](README.de.md)** · [Admin field reference (German)](docs/admin-reference.de.md) · [Changelog](#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
+**[Deutsche Anleitung](README.de.md)** · [Quick start](#from-the-grid-meter-to-the-first-device) · [Devices](#integrations) · [Diagnostics](#diagnostics) · [Changelog](#changelog)
 
-EMS Optimizer plans how to use local generation for the home battery, electric vehicles, hot water and appliances. **Development alpha for test installations.** You can inspect the plan and all three grid/PV readings with actuator outputs disabled.
+EMS Optimizer coordinates home battery storage, up to three EVs, heating and appliances. It uses measured power, solar forecasts and electricity prices to decide when to charge, heat or wait.
+
+**Development alpha for test installations.** You can check the measurements and the proposed plan with all outputs disabled.
 
 ## How it works
 
-The rolling 48-hour plan combines PV and household demand forecasts, vehicle deadlines and electricity prices in 15-minute slots. The live controller reads the grid meter and device feedback to decide how much power each device can use now. The EMS overview shows the request and its reason. Measured power or current shows how the device responded.
+| When | What the EMS does | Where to check |
+| --- | --- | --- |
+| Next 48 hours | Plans in 15-minute slots using PV, household demand, tariff windows and vehicle deadlines. | [Forecast and prices](#configuration) · `Plan.Valid` |
+| During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
+| After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
+
+**Recent changes on GitHub** · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ## Requirements
 
@@ -81,8 +89,22 @@ In the wallbox state paths below, replace `N` with `0`, `1` or `2`.
 | Power flows into the house battery while a connected car waits | Check the current battery target and priority, then `Control.WallboxN.AllocationDiagnostics_JSON` and `Vehicles.WallboxN.StartDelayRemaining_s`. At 230 V a car drawing 6 A on one phase needs 1,380 W. To begin the ordinary PV start countdown, the budget must also cover the configured start reserve. Once the timer runs, the physical minimum is sufficient. The diagnostics show the limiting condition. [Storage priority](README.de.md#kleine-leistungen-pv-vorrang-und-netzladen) |
 | A car charges before the expected PV window | Compare its SoC with the immediate reserve, morning minimum and booked trip. Check manual current and low-SoC settings. The effective trip is in `Vehicles.WallboxN.DeparturePlan_JSON`. For a delayed vehicle report, compare `ReportedSoC_pct`, `EstimatedSoC_pct` and `SocEstimateStatus` under the same vehicle. [SoC estimation](docs/release-0.17.0-alpha.355.md) |
 | A device is planned but idle | Compare `Plan.Valid`, `Control.Valid`, `Control.Status` and the device's output status. For a battery setpoint conflict, check each head's fresh `GS` and `GP` and `Devices.Battery.OutputStatus`. [Battery feedback and restart](docs/admin-reference.de.md#live-regelung-des-speichers) |
-| A daily total is incomplete or SQL confirmation lags | Check time coverage and gaps. Under `Debug.Shadow`, `RecordJournalStatus` reports local storage, `RecordSQLPending` counts records awaiting confirmation and `RecordSQLLastError` reports the latest SQL error. `RecordDeliveryStatus` describes transport and independent readback. [Data quality](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) |
-| The adapter process uses more RAM than expected | In **Objects**, compare `system.adapter.ems-optimizer.0.memRss` (resident process memory), `memHeapUsed` (used JavaScript heap) and `memHeapTotal` (allocated heap) over similar intervals. Record the version, uptime, `History.Building` and device activity alongside the readings. Compare startup with startup and steady operation with steady operation. [Memory benchmarks](docs/release-0.17.0-alpha.358.md) |
+| The heat pump stays at its normal setting | Check preview mode, room temperature, tariff, PV and the actual WPM reading for the selected circuit. [WPM setup](docs/heatpump-preparation.md) |
+| The recorded day has a gap | Check the queue, the time of the last successful append and the SQL readback for that interval. [Recording and SQL](#recording-and-sql) |
+| RAM or CPU usage rises | Compare `memRss`, `memHeapUsed`, `cpu` and `uptime` under `system.adapter.ems-optimizer.0` with similar device activity and `History.Building`. [Benchmark and limitations](docs/release-0.17.0-alpha.371.md) |
+
+### Recording and SQL
+
+All IDs below are under `Debug.Shadow`. Check whether each count changes over time.
+
+| Signal | Interpretation |
+| --- | --- |
+| `RecordQueueDepth` and `RecordJournalStatus.recorderQueue` | Records waiting for local storage. Check both record count and bytes. The queue holds up to 128 records or 8 MiB, whichever fills first. |
+| `RecordJournalRecords` and `RecordJournalBytes` | Local files include records still needed to reconstruct a sequence, even after SQL confirmation. |
+| `RecordSQLPending` and `RecordSQLConfirmed` | A small pending count can be normal between checks. If it keeps growing, compare `RecordWriterStatus` and `RecordReaderStatus`. A readback must match the session, sequence and SHA-256 of the original. |
+| `RecordDropped` and `RecordWriteErrors` | An increase calls for checking coverage. One failed admission can increment both counters. Keep the affected period marked as incomplete. |
+
+For a delay, compare the SQL callback time with the time spent finishing the local journal operation. A late callback can still confirm a stored original. Keep any unverified originals for recovery. [German troubleshooting guide](README.de.md#aufzeichnung-und-sql-prüfen) · [Admin field reference](docs/admin-reference.de.md) · [Open work](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
 ## Development
 
@@ -98,9 +120,13 @@ npm run test:equivalence
 npm run test:integration
 ```
 
-Run the equivalence checks in a checkout with the historical comparison commits available. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
+Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-alpha.371 (2026-12-12)
+
+- Reduce queue memory, reuse unchanged diagnostic rows and refresh ordered history in place. Compress fitting SQL bundles once and skip repeat reads of files awaiting confirmation. Preserve the last daily summary when startup is interrupted. [Measurements and release notes](docs/release-0.17.0-alpha.371.md)
 
 ### 0.17.0-alpha.370 (2026-12-12)
 
@@ -122,129 +148,11 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 - End a completed morning grid charge when its next valid allocation has no further charging budget. Compare tariff windows to millisecond precision to avoid brief current spikes near the end of the cheap block. [Release notes](docs/release-0.17.0-alpha.366.md)
 
-### 0.17.0-alpha.365 (2026-12-07)
-
-- Adjust overlapping morning charges on separate phases to reduce the modeled peak within the low tariff. [Release notes](docs/release-0.17.0-alpha.365.md)
-
-### 0.17.0-alpha.364 (2026-12-06)
-
-- Use the existing confirmed-zero return after a blocked live storage reversal with persistent opposite AC feedback and an expired feedback deadline. [Release notes](docs/release-0.17.0-alpha.364.md)
-
-### 0.17.0-alpha.363 (2026-12-06)
-
-- Use available phase capacity in the low-price window when several vehicles need their morning minimum. [Release notes](docs/release-0.17.0-alpha.363.md)
-
-### 0.17.0-alpha.362 (2026-12-06)
-
-- Schedule flexible morning charges in vehicle priority order within a shared low-price window when there is time for both vehicles and a reserve. [Release notes](docs/release-0.17.0-alpha.362.md)
-
-### 0.17.0-alpha.361 (2026-12-04)
-
-- Continue an unfinished departure charge while the vehicle remains plugged in. The booking keeps its existing grid permission. Reaching the target or unplugging ends the overdue charge. [Release notes](docs/release-0.17.0-alpha.361.md)
-
-### 0.17.0-alpha.360 (2026-12-04)
-
-- Use the smallest sufficient whole-amp step during a running morning charge. Use measured wallbox energy to pace the charge between rounded vehicle SoC reports. [Release notes](docs/release-0.17.0-alpha.360.md)
-
-### 0.17.0-alpha.359 (2026-12-03)
-
-- Stagger two flexible morning minimum charges within the same cheap tariff block when it lowers the forecast grid peak without changing energy or the deadline fallback. [Release notes](docs/release-0.17.0-alpha.359.md)
-
-### 0.17.0-alpha.358 (2026-12-02)
-
-- Reduce the number of subscribed forecast states and the memory needed for historical load profiles, recorder recovery and shadow previews. [Memory benchmarks and release notes](docs/release-0.17.0-alpha.358.md)
-
-### 0.17.0-alpha.357 (2026-12-02)
-
-- Use the full vehicle SoC for morning charging and keep the granted current through small changes in the remaining energy. Include a running appliance's reported remaining time and measured average power in the 48-hour forecast. [Release notes](docs/release-0.17.0-alpha.357.md)
-
-### 0.17.0-alpha.356 (2026-12-01)
-
-- After a one-amp PV charging reduction, require three grid readings over at least ten seconds before returning to the higher current. [Release notes](docs/release-0.17.0-alpha.356.md)
-
-### 0.17.0-alpha.355 (2026-12-01)
-
-- Keep estimating vehicle SoC from continuously metered charging energy when a delayed vehicle report predates the retained counter samples. [Release notes](docs/release-0.17.0-alpha.355.md)
-
-### 0.17.0-alpha.354 (2026-11-30)
-
-- Use local generation for scheduled EV grid charging first. Storage can absorb the surplus measured after the car draws power. [Release notes](docs/release-0.17.0-alpha.354.md)
-
-### 0.17.0-alpha.353 (2026-11-30)
-
-- Avoid a transient additional EV ramp reservation on a repeated same-current ACK during mandatory PV-rise qualification. [Release notes](docs/release-0.17.0-alpha.353.md)
-
-### 0.17.0-alpha.352 (2026-11-30)
-
-- Set up the grid meter and PV in one place and check all three readings in the EMS overview. [Release notes](docs/release-0.17.0-alpha.352.md)
-
-### 0.17.0-alpha.351 (2026-11-30)
-
-- Keep booked charging continuous across consecutive quarters with the same tariff. Rolling forecasts hold the confirmed current while later quarters still need it. [Release notes](docs/release-0.17.0-alpha.351.md)
-
-### 0.17.0-alpha.350 (2026-11-29)
-
-- Authorized tariff charging starts as soon as the wallbox is ready. A booked departure uses the lowest feasible peak current and spreads the energy across the cheap window in whole-amp steps. The configured start delay still applies to solar surplus. [Release notes](docs/release-0.17.0-alpha.350.md)
-
-### 0.17.0-alpha.349 (2026-11-29)
-
-- A stopped wallbox can start a booked departure charge on the three phases specified by its tariff plan. The EMS checks the remaining current on every house phase and waits for the charger to confirm the phase change. [Release notes](docs/release-0.17.0-alpha.349.md)
-
-### 0.17.0-alpha.348 (2026-11-29)
-
-- When the latest start for the daily minimum is reached, the forecast and wallbox calculate the current from the remaining energy and time. A reserve charge can continue at 6 A and catch up after a delay. [Release notes](docs/release-0.17.0-alpha.348.md)
-
-### 0.17.0-alpha.347 (2026-11-29)
-
-- Spread charging for the daily 06:00 minimum across the cheapest tariff window at the lowest feasible whole-amp current. The forecast and wallbox use the same current and adjust to the remaining charge. [Release notes](docs/release-0.17.0-alpha.347.md)
-
-### 0.17.0-alpha.346 (2026-11-28)
-
-- Pace dated EV charging with metered AC energy and spread equal-price purchases in the last feasible tariff window. An optional Modul 3 discharge block lets the battery hold its charge throughout the low tariff and buy forecast demand alongside a charging vehicle. [Release notes](docs/release-0.17.0-alpha.346.md)
-
-### 0.17.0-alpha.345 (2026-11-28)
-
-- Use the solar allocation before a booked departure and buy the remaining energy in the cheapest feasible quarters when that trip allows grid charging. [Release notes](docs/release-0.17.0-alpha.345.md)
-
-### 0.17.0-alpha.344 (2026-11-27)
-
-- Edit each vehicle’s immediate reserve in the dashboard. Schedule the minimum by 06:00 in cheaper tariff windows and set a separate SoC for a booked departure. [Release notes](docs/release-0.17.0-alpha.344.md)
-
-### 0.17.0-alpha.343 (2026-11-27)
-
-- Keep an established EV charging current through a SunEnergy telemetry outage while current grid measurements and phase limits permit it. [Release notes](docs/release-0.17.0-alpha.343.md)
-
-### 0.17.0-alpha.342 (2026-11-27)
-
-- Let the home battery absorb surplus PV during the wallbox start delay. The car starts when the meter confirms sufficient power. [Release notes](docs/release-0.17.0-alpha.342.md)
-
-### 0.17.0-alpha.341 (2026-11-27)
-
-- Keep a running EQV at 6 A through a forecast PV dip with up to 0.5 kWh of battery support per gap. [Release notes](docs/release-0.17.0-alpha.341.md)
-
-### 0.17.0-alpha.340 (2026-11-27)
-
-- Forecast battery charging from surplus PV left by the house and car after a daily charge target has been reached, including after a later discharge. [Release notes](docs/release-0.17.0-alpha.340.md)
-
-### 0.17.0-alpha.339 (2026-11-26)
-
-- Use less memory to aggregate dense SQL measurements, build multi-day history and record diagnostics. [Release notes](docs/release-0.17.0-alpha.339.md)
-
-### 0.17.0-alpha.338 (2026-11-26)
-
-- Set a one-off departure date, local time and optional charge target in the web dashboard. Allow grid charging to that target for the individual trip. [Release notes](docs/release-0.17.0-alpha.338.md)
-
-### 0.17.0-alpha.337 (2026-11-26)
-
-- When one car is charging to its minimum, qualify multi-amp PV current swings against 45 seconds of sustained surplus. [Release notes](docs/release-0.17.0-alpha.337.md)
-
-Versions between these entries are listed in the [changelog archive](CHANGELOG_OLD.md).
+[Changes from Alpha 365 through earlier versions](CHANGELOG_OLD.md) · [Alpha 351](docs/release-0.17.0-alpha.351.md) · [Published versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions)
 
 ### 0.17.0-alpha.331 (2026-11-25)
 
 - The regular departure charge ends at the vehicle’s minimum SoC. PV can continue charging to the normal target. Charging to that upper target from the grid requires the wallbox’s separate permission. [Release notes](docs/release-0.17.0-alpha.331.md)
-
-[Earlier releases](CHANGELOG_OLD.md) cover the full version history and commissioning limits.
 
 ## Support
 

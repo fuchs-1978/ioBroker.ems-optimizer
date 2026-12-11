@@ -211,9 +211,9 @@ class EmsOptimizer extends utils.Adapter {
     async startDailySummary() {
         try {
             await this.dailySummary.initialize();
+            if (this.unloading) return;
             // Optional display setup must not delay the existing daily sampler.
             void this.operatorDiagnostics.initialize().catch(error => this.warnDebug(error));
-            if (this.unloading) return;
             const sample = () => {
                 if (this.unloading) return;
                 try {

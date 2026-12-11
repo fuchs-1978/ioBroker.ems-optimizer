@@ -1,14 +1,24 @@
 # EMS Optimizer – Anleitung für ioBroker
 
-[English overview](README.md) · [Admin-Feldreferenz](docs/admin-reference.de.md) · [Versionsänderungen](README.md#changelog) · [Offene Arbeiten auf GitHub](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
+<img align="right" src="admin/ems-optimizer.png" width="104" alt="EMS Optimizer">
 
-**Entwicklungs-Alpha für Testinstallationen.** Zum Einstieg kannst du bei ausgeschalteten Stellfreigaben die Messwerte und den Fahrplan deiner Anlage prüfen.
+[English overview](README.md) · [Admin-Feldreferenz](docs/admin-reference.de.md) · [Versionsänderungen](README.md#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
-EMS Optimizer verteilt PV- und optionalen BHKW-Strom auf Hausbatterie, bis zu drei Wallboxen und die Heizstäbe für Warmwasser und Heizpuffer. Der Fahrplan berücksichtigt auch Haushaltsprogramme und Strompreise. Für Stiebel-Wärmepumpen kann er zusätzlich die Komfortwerte nach Tarif, PV und Raumtemperatur verschieben. Du legst je Gerät fest, ob es eingeplant wird und welche Ausgänge das EMS bedienen darf.
+**Entwicklungs-Alpha für Testinstallationen.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
 
-Der **Fahrplan** rechnet für die nächsten 48 Stunden in Viertelstunden. Die **Echtzeitregelung** prüft laufend, was an der Anlage gerade möglich ist. Zieht eine Wolke vor die PV-Anlage, begrenzen die aktuellen Messwerte die Leistung auch bei einem sonnigen Fahrplan. Die beiden Ebenen findest du in der EMS-Übersicht.
+Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei Fahrzeugen, Wärme und Haushaltsgeräten auf die nächsten 48 Stunden. Jede Viertelstunde hat eine PV-Prognose, eine erwartete Hauslast und bei eingerichteten Tarifen einen Preis. Die **Echtzeitregelung** prüft am Netzanschluss, welche Leistung jetzt verfügbar ist. Zieht eine Wolke vor die PV-Anlage, kann ein geplanter Ladevorgang deshalb mit weniger Strom weiterlaufen.
 
-[Erste Inbetriebnahme](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Alle 19 Admin-Reiter](#die-admin-reiter-in-bildschirmreihenfolge) · [Warum wartet mein Auto?](#start-stopp-übergabe-und-phasenwechsel) · [Geräteprogramme und Fernstart](#programmplanung-für-haushaltsgeräte) · [Fehlersuche](#typische-einrichtung-und-fehlersuche)
+### Was möchtest du tun?
+
+| Aufgabe | Hier geht es weiter |
+| --- | --- |
+| Zum ersten Mal einrichten | [Installieren](#installation-und-aktualisierung) · [Erste Messwerte und Freigaben](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Alle 19 Admin-Reiter](#die-admin-reiter-in-bildschirmreihenfolge) |
+| Strombezug und Preise verstehen | [Historie und Prognose](#admin-historie-und-prognose) · [Tarifzeiten und Modul 3](#admin-preise--tarife) · [Energiefluss-Dashboard](#energiefluss-dashboard) |
+| Auto und Batteriespeicher abstimmen | [Ladeziele](#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Warum wartet mein Auto?](#start-stopp-übergabe-und-phasenwechsel) · [Speicherreserve](#entladegrenzen-und-fahrzeugvorrang) |
+| Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
+| Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
+
+**Neu auf GitHub** · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Installation und Aktualisierung
 
@@ -487,9 +497,26 @@ Bei einem Störungsbericht helfen laufende Version, Uhrzeit mit Zeitzone, Gerät
 | --- | --- |
 | `memRss` (MB) | Vom Prozess im Arbeitsspeicher belegte Seiten, einschließlich V8, Code und nativer Speicherbereiche. Im Kompaktmodus teilen sich mehrere Adapter einen Prozess. |
 | `memHeapUsed` und `memHeapTotal` (MB) | Von JavaScript-Objekten belegter Heap und von V8 aktuell bereitgestellter Heap. Der belegte Heap ist Teil des bereitgestellten Heaps. Für den Vergleich mit RSS betrachte die Werte einzeln. |
+| `cpu` und `eventLoopLag` | CPU-Auslastung und Verzögerung bei der Verarbeitung von Ereignissen. Vergleiche mehrere Messpunkte bei gleicher Geräteaktivität. |
 | `uptime` (s), `compactMode` | Laufzeit seit dem letzten Start und Information darüber, ob der Adapter in einem gemeinsamen Prozess läuft. |
 
 Für einen Versionsvergleich erfasse mehrere Messungen unter ähnlichen Bedingungen, etwa nach abgeschlossenem Historienaufbau bei vergleichbarer Wallboxaktivität. Ein Neustart unterbricht die Messreihe. Für einen Rückblick brauchst du bereits aufgezeichnete Prozesswerte. Die Byte-Angaben in `ems-optimizer.0.Debug.Shadow.RecordJournalStatus` beschreiben die Journaldateien auf dem Datenträger. [Historienaufbau und Recorder-Diagnose](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) · [Speichervergleich für Alpha 358](docs/release-0.17.0-alpha.358.md)
+
+### Aufzeichnung und SQL prüfen
+
+Das EMS legt die Entscheidungen zuerst lokal ab. Danach veröffentlicht es Pakete über ioBroker. Für die SQL-Bestätigung muss der Adapter das Original aus der Datenbank zurücklesen und Sitzung, Sequenznummer sowie SHA-256-Prüfsumme abgleichen. Du findest die folgenden Datenpunkte unter `ems-optimizer.0.Debug.Shadow`.
+
+| Was fällt auf? | Was du prüfen kannst |
+| --- | --- |
+| Die Warteschlange wächst | Öffne `RecordJournalStatus`. Unter `recorderQueue` stehen Anzahl und Bytes der wartenden Einträge. Schon vor 128 Einträgen können 8 MiB erreicht sein. Vergleiche `activeOperation` und `lastAppendBatch` mit der Uhrzeit des Vorfalls. |
+| Es liegen noch Dateien auf dem Datenträger | `RecordJournalRecords` und `RecordJournalBytes` zählen auch bestätigte Einträge, die zur Rekonstruktion einer Folge noch gebraucht werden. Für offene Bestätigungen ist `RecordSQLPending` maßgeblich. |
+| Die Zahl offener Bestätigungen steigt | Prüfe zuerst `RecordWriterStatus` und danach `RecordReaderStatus`. Steigt `RecordSQLConfirmed` weiter und sinkt der Rückstand wieder, arbeitet der Adapter die offenen Einträge ab. |
+| Ein Fehler liegt länger zurück | In `RecordSQLFailures_JSON` stehen die zuletzt erfassten Fehler. Vergleiche die Zeitpunkte derselben Anfrage. Eine frühe SQL-Antwort mit langem `journal-complete` deutet auf den lokalen Abschluss hin. Bei `transport` wartet der Adapter auf die Antwort. |
+| `RecordDropped` oder `RecordWriteErrors` steigen | Beide Zähler können denselben Verlust erfassen. Addiere sie daher nicht. Markiere den Zeitraum als lückenhaft und prüfe `RecordJournalStatus` auf die damalige Warteschlange und die Schreibdauer. |
+
+**Beispiel** · Sind 11 Bestätigungen offen, die lokale Warteschlange leer und die Verlustzähler unverändert, vergleiche die Werte nach einigen weiteren Prüfzyklen. Eine verspätete SQL-Antwort kann Originale noch bestätigen. Ein früherer Verlust bleibt auch bei später leerer Warteschlange eine Lücke.
+
+[Aufzeichnung und Datenqualität](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) · [Wiederherstellung](docs/admin-reference.de.md#sql-wiederherstellung-und-historische-lücken) · [Messverfahren und Grenzen](docs/release-0.17.0-alpha.371.md)
 
 ## Aktuelle Änderungen
 
