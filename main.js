@@ -303,7 +303,10 @@ class EmsOptimizer extends utils.Adapter {
             const directory = await journalDirectory(dataDirectory, this.config.recorderJournalRoot, this.namespace);
             const journal = new DecisionRecordJournal({directory,
                 maxRecordBytes: 512 * 1024, segmentBatches: true});
-            await journal.initialize();
+            const startup = await journal.initialize();
+            if (startup.quarantinedEmptySegmentsThisStart) {
+                this.log.warn(`EMS-Journal hat ${startup.quarantinedEmptySegmentsThisStart} leere temporäre Segmente in Quarantäne verschoben. Letzter Fund ${startup.lastEmptySegmentTemp.file}. Die SQL-Zustellung ist ungeklärt.`);
+            }
             if (this.unloading) { await journal.close(); return; }
             this.decisionRecordJournal = journal;
             let queryFailures;

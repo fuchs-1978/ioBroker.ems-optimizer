@@ -21,6 +21,11 @@ async function setup(t) {
 }
 for (const legacy of [false, true]) test(`offline copy preserves exact hashes, age and unresolved SQL fence; legacy=${legacy}`, async t => {
     const {root, source, originals} = await setup(t), destination = path.join(root, 'copy');
+    const empty = '0000000000000008-0000000000000008.segment-tmp';
+    await fs.writeFile(path.join(source, empty), '');
+    const recovered = new Journal({directory: source});
+    const observation = (await recovered.initialize()).lastEmptySegmentTemp;
+    await recovered.close();
     const names = await fs.readdir(source), before = await Promise.all(names.map(name => fs.readFile(path.join(source, name))));
     const originalTime = new Date(123000); for (const name of names) if (name.endsWith('.segment')) await fs.utimes(path.join(source, name), originalTime, originalTime);
     const result = await copyJournal({source, destination, legacy, stopped: true}); assert.equal(result.sourceUnchanged, true);
@@ -30,9 +35,29 @@ for (const legacy of [false, true]) test(`offline copy preserves exact hashes, a
         assert.equal((await fs.stat(path.join(destination, name))).mtimeMs, originalTime.getTime());
     assert.deepEqual(await fs.readdir(source), names); assert.deepEqual(await Promise.all(names.map(name => fs.readFile(path.join(source, name)))), before);
     const r = new Journal({directory: destination}); await r.initialize();
+    assert.equal((await fs.stat(path.join(destination, empty + '.quarantined'))).size, 0);
+    assert.deepEqual(r.health().lastEmptySegmentTemp, observation);
+    assert.equal(r.health().quarantinedEmptySegmentsThisStart, 0);
     assert.deepEqual((await r.readBatch()).map(entry => entry.payload), originals);
     assert.equal(r.health().sqlVerificationQuery.verificationId, 'unresolved-query'); await r.close();
 });
+test('legacy offline export finishes interrupted quarantine on the copy and preserves the source links', async t => {
+    const {root, source} = await setup(t), destination = path.join(root, 'copy');
+    const name = '0000000000000008-0000000000000008.segment-tmp';
+    const file = path.join(source, name);
+    await fs.writeFile(file, '');
+    await fs.link(file, file + '.quarantined');
+    await copyJournal({source, destination, legacy: true, stopped: true});
+    assert.equal((await fs.stat(file)).ino, (await fs.stat(file + '.quarantined')).ino);
+    await assert.rejects(fs.stat(path.join(destination, name)), {code: 'ENOENT'});
+    const copied = new Journal({directory: destination});
+    const health = await copied.initialize();
+    assert.equal(health.integrityValid, true);
+    assert.equal(health.lastEmptySegmentTemp.sqlCoverage, 'unknown');
+    assert.equal(health.sqlVerificationPending, true);
+    await copied.close();
+});
+
 test('offline copy refuses online claims, existing targets and damaged sources without a ready marker', async t => {
     const {root, source} = await setup(t), destination = path.join(root, 'target');
     await assert.rejects(copyJournal({source, destination}), /Stop the adapter/);

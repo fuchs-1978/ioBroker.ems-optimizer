@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.368",
+    "version": "0.17.0-alpha.369",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.369": {
+        "en": "Quarantine empty temporary journal segments at startup and record that their SQL delivery is unknown.",
+        "de": "Leere temporäre Journaldateien beim Start in Quarantäne verschieben und die ungeklärte SQL-Zustellung vermerken.",
+        "es": "Al iniciar, poner en cuarentena los segmentos temporales vacíos del diario y registrar que su entrega a SQL es desconocida.",
+        "fr": "Au démarrage, placer en quarantaine les segments temporaires vides du journal et signaler que leur enregistrement dans SQL reste incertain.",
+        "it": "All’avvio, mettere in quarantena i segmenti temporanei vuoti del registro e segnalare che la consegna a SQL è incerta.",
+        "nl": "Plaats lege tijdelijke journaalsegmenten bij het opstarten in quarantaine en leg vast dat hun opslag in SQL onzeker is.",
+        "pl": "Przy uruchomieniu przenoś puste tymczasowe segmenty dziennika do kwarantanny i odnotuj brak potwierdzenia zapisu w SQL.",
+        "pt": "Ao iniciar, colocar em quarentena os segmentos temporários vazios do diário e registar que a entrega ao SQL é incerta.",
+        "ru": "При запуске помещать пустые временные сегменты журнала в карантин и отмечать, что их запись в SQL не подтверждена.",
+        "uk": "Під час запуску переносити порожні тимчасові сегменти журналу до карантину та зазначати, що їхній запис у SQL не підтверджено.",
+        "zh-cn": "启动时隔离空的临时日志分段，并记录其 SQL 写入状态未知。"
+      },
       "0.17.0-alpha.368": {
         "en": "Smooth three overnight charges with small current adjustments in low-load quarters. Replan the remaining energy together after significant changes in vehicle charge levels.",
         "de": "Drei Nachtladungen mit kleinen Stromänderungen in Viertelstunden mit geringer Last glätten. Bei deutlichen Änderungen der Ladestände den Restbedarf gemeinsam neu verteilen.",
@@ -81,19 +94,6 @@
         "ru": "Утренняя зарядка использует доступную мощность по фазам, прежде чем планировать покупку более дорогой энергии.",
         "uk": "Ранкове заряджання використовує доступну потужність за фазами перед плануванням закупівлі дорожчої енергії.",
         "zh-cn": "早晨充电会先利用低价时段各相的可用容量，再考虑价格较高的电网时段。"
-      },
-      "0.17.0-alpha.362": {
-        "en": "Schedule flexible morning charges in priority order when they fit in the same cheap tariff window with time to spare.",
-        "de": "Flexible Morgenladungen folgen der Fahrzeugpriorität, wenn sie mit Zeitreserve in dasselbe günstige Tariffenster passen.",
-        "es": "Las cargas flexibles de la mañana siguen la prioridad de los vehículos si caben con margen en el mismo periodo de tarifa reducida.",
-        "fr": "Les recharges flexibles du matin suivent la priorité des véhicules si le créneau à tarif réduit laisse une marge suffisante.",
-        "it": "Le ricariche flessibili del mattino seguono la priorità dei veicoli quando rientrano con margine nella stessa fascia economica.",
-        "nl": "Flexibele ochtendlaadbeurten volgen de voertuigprioriteit als ze met tijd over binnen hetzelfde goedkope tariefvenster passen.",
-        "pl": "Elastyczne ładowanie poranne odbywa się według priorytetu pojazdów, jeśli w tym samym tanim przedziale pozostaje zapas czasu.",
-        "pt": "Os carregamentos flexíveis da manhã seguem a prioridade dos veículos se couberem com margem no mesmo período de tarifa reduzida.",
-        "ru": "Гибкая утренняя зарядка учитывает приоритет автомобилей, если для них хватает времени с запасом в одном окне низкого тарифа.",
-        "uk": "Гнучке ранкове заряджання враховує пріоритет автомобілів, якщо в одному вікні низького тарифу вистачає часу із запасом.",
-        "zh-cn": "如果同一低价时段内的时间充足并有余量，早晨的灵活充电会按车辆优先级依次安排。"
       }
     },
     "titleLang": {

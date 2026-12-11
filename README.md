@@ -102,6 +102,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-alpha.369 (2026-12-11)
+
+- Quarantine empty temporary recorder segments during startup. The journal keeps the filename and records that SQL delivery for the interrupted write is unknown. [Release notes](docs/release-0.17.0-alpha.369.md)
+
 ### 0.17.0-alpha.368 (2026-12-09)
 
 - Smooth three overnight charges across low-load quarters and recalculate their remaining currents together after a significant SoC correction. [Release notes](docs/release-0.17.0-alpha.368.md)
