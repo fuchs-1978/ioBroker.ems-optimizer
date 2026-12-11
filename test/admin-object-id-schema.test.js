@@ -79,6 +79,8 @@ test('all state displays follow the pinned official Admin state property contrac
 test('heat-pump status widgets only display internal states without write or save controls', () => {
     const fields = collectFields(config.items.heatPumpTab, 'state');
     const expected = [
+        'Setpoints.Status',
+        ...['HK1', 'HK2', 'DHW'].flatMap(key => [`Setpoints.${key}.Status`, `Setpoints.${key}.Readback_C`]),
         'PowerStatus', 'Power_W', 'SGReadyFeedbackState', 'SGReadyFeedbackStatus',
         'SGReadyRequestedState', 'SGReadyRecommendationValid', 'SGReadyRecommendationReason',
         'HeatingBoostRequested', 'CoolingBoostRequested', 'CoolingBoostReason', 'CoolingBoostValid',

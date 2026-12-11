@@ -863,63 +863,34 @@ Verwirft die Ausgabeprüfung einen GS-Auftrag vor der Übertragung, nimmt das EM
 
 ## Admin: Wärmepumpe
 
-Dieser Reiter ist eine Mess- und Empfehlungsintegration. NORMAL/BOOST/MAX sind interne Empfehlungen; SG Ready 2/3/4 kein direktes elektrisches Leistungs-Soll. Teuerpreis-Sperrbetrieb/SG Ready 1 ist nicht automatisch implementiert. Herstellerspezifische Register wie 4259 dürfen ohne geprüften Wertevertrag nicht als Schaltregister verwendet werden.
+Oben stehen die aktuelle Entscheidung, elektrische Leistung und je aktivem Kreis Ziel, Begründung und Rücklesung. Der WPM verwaltet die Heizkurve. Im EMS stellst du die Verschiebung des Komfortwerts ein. [Inbetriebnahme, Register und Diagnose](heatpump-preparation.md)
 
-### 1. Messwerte und tatsächliche Rückmeldung
-
-| Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
+| Einstellung | Standard | Bedeutung |
 | --- | --- | --- |
-| Wärmepumpe vorhanden<br>`heatPumpPresent` | AUS | Kennzeichnet tatsächlich vorhandene Ressource für Planung/Diagnose. Bedeutet keine reale Regelfreigabe. Noch nicht eingebaute Geräte deaktiviert lassen; deren Nullplanung ist kein bestandener Gerätetest. |
-| Gemessene elektrische Wärmepumpenleistung<br>`heatPumpPowerId` | leer | Echte aktuelle elektrische WP-Leistung. Kein thermischer kW-Wert, Verdichterfrequenz oder Leistungsprozent. Einheit und Messumfang in den nächsten Feldern zwingend passend wählen. |
-| Einheit des Wärmepumpen-Leistungsdatenpunkts<br>`heatPumpPowerUnit` | W | W oder kW der Quelle; das EMS normiert auf W. Nicht bereits umgerechnete Werte nochmals als kW deklarieren. Auswahl: `W` = W, `kW` = kW. |
-| Umfang der elektrischen Leistungsmessung<br>`heatPumpPowerScope` | total | Gesamte WP-Leistung oder nur Inverter/Verdichter. Ein Teilwert belegt nicht vollständige WP-Leistung einschließlich Zusatzheizer/Pumpen und ist kein vollständiger §14a-Messnachweis. Auswahl: `total` = Elektrische Gesamtleistung der Wärmepumpe, `inverter` = Nur Inverter (keine vollständige §14a-Messung). |
-| Maximales Alter der elektrischen Leistungsmessung<br>`heatPumpPowerMaxAgeS` | 30 s | Maximales Alter der WP-Leistungsmessung in s. Fehlend/ungültig bleibt unbekannt, nicht 0 W. |
-| Optionaler Wärmepumpen-Verbindungsstatus (bei Zuordnung bestätigtes true erforderlich)<br>`heatPumpConnectionId` | leer | Optionaler bestätigter WP-/Treiber-Verbindungsstatus true. Wenn eingetragen, muss die Quelle gültig und frisch sein. |
-| Tatsächliche SG-Ready-Rückmeldung (dekodierte Ganzzahl 1–4)<br>`heatPumpSgReadyStateId` | leer | Tatsächlich dekodierte SG-Ready-Rückmeldung als Ganzzahl 1–4. Hersteller-Rohregister erst korrekt dekodieren; kein ungeprüftes Modbus-Register oder EMS-Empfehlungsobjekt als Istzustand. |
-| Puffertemperatur für die Wärmepumpe (leer = konfigurierte Heizpuffer-Temperaturquelle)<br>`heatPumpBufferTemperatureId` | leer | Echter Heizpufferfühler in °C für thermischen Spielraum der WP-Empfehlung. Leer nutzt die konfigurierte Heizpuffer-Temperaturquelle, falls vorhanden. |
-| Warmwassertemperatur für die Wärmepumpe (explizite Quelle; keine automatische Sensorwahl)<br>`heatPumpDhwTemperatureId` | leer | Explizite echte Warmwassertemperaturquelle in °C. Keine automatische Auswahl irgendeines der vier Sensoren; die für die WP relevante Temperatur bewusst zuordnen. |
-| Maximales Alter von Verbindung und SG-Ready-Rückmeldung<br>`heatPumpFeedbackMaxAgeS` | 120 s | Maximales Quellenalter von optionaler Verbindung und SG-Ready-Rückmeldung in s. Nicht gleich Mindesthaltezeit einer Empfehlung. |
-| Maximales Alter der Wärmepumpentemperaturen<br>`heatPumpTemperatureMaxAgeS` | 3600 s | Maximales Alter der WP-Temperaturquellen in s. Kühlboost prüft seine Eingänge zusätzlich passend zum Rückmeldevertrag; eine große Temperaturfrist ist kein Freibrief für alte Kühlwerte. |
-| Gemessene Leistung und Quellenqualität<br>`_heatPumpPowerStatus` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Gemessene Leistung und Quellenqualität. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Geprüfte elektrische Leistung (W; unbekannt bleibt leer)<br>`_heatPumpPowerValue` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Geprüfte elektrische Leistung (W; unbekannt bleibt leer). Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Tatsächlicher dekodierter SG-Ready-Zustand<br>`_heatPumpActualSgFeedback` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Tatsächlicher dekodierter SG-Ready-Zustand. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Qualität der SG-Ready-Rückmeldung<br>`_heatPumpActualSgStatus` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Qualität der SG-Ready-Rückmeldung. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
+| Wärmepumpe vorhanden · `heatPumpPresent` | Aus | Bindet die tatsächliche WP-Leistung in die Bilanz ein. Erst mit verlässlicher Leistungsmessung einschalten. |
+| WPM-Sollwertsteuerung · `heatPumpSetpointMode` | Aus | `off`, `preview` oder `active`. Vorschau berechnet die Ziele ohne neue Aufträge. Offene eigene Aufträge können noch zurückgegeben werden. |
+| Teilnahme am EMS · `heatPumpControlEnabled` | Aus | Für aktive Komfortwerte zusätzlich zum aktiven Modus, dem Regler und der Master-Freigabe erforderlich. Auch für die bisherigen SG-Empfehlungen verwendet. |
+| Leistung · `heatPumpPowerId`, `heatPumpPowerUnit`, `heatPumpPowerScope` | leer, W, gesamte WP | Elektrische Leistung in W oder kW. `inverter` erfasst eine Teilleistung. `total` ist für die tarifbedingte Netzvorwärmung erforderlich. |
+| ISG-Instanz · `heatPumpIsgInstance` | leer | Z. B. `modbus.6` für den unterstützten WPMsystem-Import mit Geräte-ID 1. Betriebsart Komfort muss zurückgemeldet werden. |
+| Verbindung · `heatPumpConnectionId` | leer | Wenn belegt, muss der Online-Status aktuell bestätigt sein. |
+| Speicher · `heatPumpBufferTemperatureId`, `heatPumpDhwTemperatureId` | leer | Bei leerem Feld verwendet das WPM-Profil die jeweilige ISG-Temperatur. Bei den separaten Empfehlungen gelten Heizpuffer-Ersatzquelle und expliziter Warmwasserfühler. |
+| Heizkreis 1 und 2 · `heatPumpHk1Type`, `heatPumpHk2Type` | Aus | Heizkörper oder Fußbodenheizung nach tatsächlicher Zuordnung wählen. |
+| Raumthermik · `heatPumpHk1RoomId`, `heatPumpHk1BaseC`, `heatPumpHk1FloorC` | leer, 21 °C, 20,5 °C | Raum-Istwert, unveränderter WPM-Komfortwert und Komfortuntergrenze. Für HK2 dieselben Felder mit `heatPumpHk2`. |
+| Warmwasser · `heatPumpDhwShiftEnabled`, `heatPumpDhwBaseC`, `heatPumpDhwRiseK` | Aus, 50 °C, 3 K | Separate Anhebung mit PV oder im NT. Der Normalwert muss zum WPM passen. |
+| Tarife · `heatPumpTariffRiseK`, `heatPumpHighDropK`, `heatPumpPvRiseK` | 0,5 K, 0,5 K, 1 K | Anhebung bei NT und vor HT, Absenkung bei HT, PV-Anhebung. 0 K deaktiviert die jeweilige Verschiebung. |
+| Vorheizzeiten · `heatPumpFloorLeadMin`, `heatPumpRadiatorLeadMin` | 180 und 45 min | Zeit vor einem teureren HT-Fenster. Standardtarif muss durch die Wärmestrategie freigegeben sein. |
+| Prognose · `heatPumpForecastKWh` | 4 kWh | Ab dieser erwarteten PV-Menge nach Grundlast entfällt die Nachtanhebung. 0 deaktiviert die Prognoseprüfung. |
+| Netzanteil · `heatPumpGridReserveW` | 2.500 W | Anteil am gemeinsamen Netzbudget für Wärme. Das EMS reserviert ihn gegenüber den Heizstäben. Der WPM bestimmt die tatsächliche Aufnahme. |
+| Obergrenzen · `heatPumpFlowMaxC`, `heatPumpHeatingTargetC`, `heatPumpDhwTargetC` | 55, 45 und 60 °C | Grenzen für Vorlauf, Puffer und Warmwasser. Die zusätzliche WPM-Warmwasseranforderung endet spätestens bei 55 °C. |
+| PV-Hysterese · `heatPumpPvBoostOnW`, `heatPumpPvBoostOffW`, `heatPumpMinHoldS` | 2.500 W, 1.200 W, 300 s | Start, Ende und Mindestpause nach der Rückgabe. Für SG Ready ist die Zeit eine Mindesthaltezeit. |
+| Aktualität · `heatPumpPowerMaxAgeS`, `heatPumpFeedbackMaxAgeS`, `heatPumpTemperatureMaxAgeS` | 30, 120 und 3.600 s | Leistung, Rückmeldungen, Temperaturdaten. Beim Schreiben gelten höchstens 120 s für ISG-Rückmeldungen und eine Stunde für Raumfühler. |
+| Grenzen und Zeiten anzeigen · `heatPumpDetails` | Aus | Blendet erweiterte Felder ein. Gespeicherte Einstellungen gelten auch bei geschlossener Ansicht. |
 
-### 2. Passive SG-Ready-Empfehlungen
+### Optionale Empfehlungen
 
-| Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
-| --- | --- | --- |
-| An EMS-Empfehlungen teilnehmen (kein externer Stellbefehl)<br>`heatPumpControlEnabled` | AUS | Teilnahme an internen EMS-Empfehlungen, ausdrücklich kein externer WP-Stellbefehl. Aktueller Adapter schreibt keine SG-Ready-/Modbus-/KNX-Ausgänge der WP. |
-| Passive SG-Ready-Empfehlungen aktivieren<br>`heatPumpAdviceEnabled` | AUS | Aktiviert passive SG-Ready-Empfehlungen. Mit vorhandenem Gerät, Master-/Regelfreigabe und gültigen Eingängen zusammen betrachten. Angezeigte Empfehlung ist keine tatsächliche Betriebsbestätigung. |
-| Heizpuffer-Zieltemperatur für die Wärmepumpenempfehlung<br>`heatPumpHeatingTargetC` | 45 °C | Zieltemperatur in °C für Heizpuffer bzw. Warmwasser beim Prüfen des thermischen Spielraums. Keine direkte Temperaturvorgabe an die WP. |
-| Warmwasser-Zieltemperatur für die Wärmepumpenempfehlung<br>`heatPumpDhwTargetC` | 60 °C | Zieltemperatur in °C für Heizpuffer bzw. Warmwasser beim Prüfen des thermischen Spielraums. Keine direkte Temperaturvorgabe an die WP. |
-| Mindesthaltezeit einer Empfehlung<br>`heatPumpMinHoldS` | 300 s | Mindesthaltezeit einer Empfehlung in s gegen häufiges Wechseln. Ungültige/sperrende Schutzbedingungen ziehen Wünsche dennoch zurück. |
-| PV-Überschuss für den Beginn einer SG-Ready-3-Empfehlung<br>`heatPumpPvBoostOnW` | 2500 W | EIN-/AUS-Schwelle des gemessenen PV-Überschusses in W für SG-Ready-3-Empfehlung. EIN höher als AUS wählen; thermischer Bedarf und gültige Quellen erforderlich. |
-| PV-Überschuss für das Ende einer SG-Ready-3-Empfehlung<br>`heatPumpPvBoostOffW` | 1200 W | EIN-/AUS-Schwelle des gemessenen PV-Überschusses in W für SG-Ready-3-Empfehlung. EIN höher als AUS wählen; thermischer Bedarf und gültige Quellen erforderlich. |
-| SG-Ready-4-Maximalanforderung empfehlen dürfen (nur Heizung/Warmwasser)<br>`heatPumpMaxBoostEnabled` | AUS | Erlaubt separate SG-Ready-4-Maximalempfehlung für Heizen/Warmwasser. Default AUS. SG Ready 4 startet keinen Kühlboost und ist kein direkt vorgebbarer elektrischer kW-Sollwert. |
-| PV-Überschuss für den Beginn einer SG-Ready-4-Empfehlung<br>`heatPumpMaxBoostOnW` | 5000 W | Höhere EIN-/AUS-PV-Schwellen in W für ausdrücklich freigegebene SG-Ready-4-Empfehlung. Keine reale WP-Leistungsgarantie. |
-| PV-Überschuss für das Ende einer SG-Ready-4-Empfehlung<br>`heatPumpMaxBoostOffW` | 4000 W | Höhere EIN-/AUS-PV-Schwellen in W für ausdrücklich freigegebene SG-Ready-4-Empfehlung. Keine reale WP-Leistungsgarantie. |
-| Empfohlener SG-Ready-Zustand (nur intern)<br>`_heatPumpRecommendedSgState` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Empfohlener SG-Ready-Zustand (nur intern). Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| SG-Ready-Empfehlung gültig<br>`_heatPumpSgAdviceValidity` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. SG-Ready-Empfehlung gültig. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Grund der SG-Ready-Empfehlung<br>`_heatPumpSgAdviceReason` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Grund der SG-Ready-Empfehlung. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
+`heatPumpAdviceEnabled` aktiviert mit den bestehenden Freigaben die interne SG-Ready-Empfehlung. `heatPumpSgReadyStateId` erwartet den dekodierten Zustand 1–4. Die Sollwertsteuerung respektiert ein zugeordnetes Signal auch bei deaktivierter Empfehlung. `heatPumpMaxBoostEnabled` lässt Stufe 4 ab `heatPumpMaxBoostOnW` zu und nimmt sie unter `heatPumpMaxBoostOffW` zurück. Alle SG- und KNX-Wünsche bleiben intern.
 
-### 3. Getrennte KNX-Boostwünsche für Heizen und Kühlen
-
-| Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
-| --- | --- | --- |
-| Separate Kühlboost-Empfehlung aktivieren (nur intern)<br>`heatPumpCoolingBoostEnabled` | AUS | Separate interne Kühlboost-Empfehlung erlauben. Nur bei tatsächlichem Kühlstatus, Bedarf, frischen Raum-/Taupunkt-/Vorlaufquellen und Sicherheitsabstand. Schreibt keinen KNX-Boost. |
-| Raumtemperatur für den Kühlboost (°C)<br>`heatPumpCoolingRoomTemperatureId` | leer | Echte Raumtemperatur in °C oder nachgewiesen passende Aggregation mehrerer Räume. Kein Sollwert. Aggregationsskript muss vollständige/frische Quellen prüfen; EMS kann fehlende Einzelräume hinter einem scheinbar frischen Sammelwert nicht erkennen. |
-| Taupunkttemperatur für den Kühlboost (°C)<br>`heatPumpCoolingDewPointId` | leer | Taupunkttemperatur in °C, für mehrere relevante Räume vorzugsweise konservativer maximaler gültiger Taupunkt. Kein Feuchteprozentwert. Aus realer Temperatur/Feuchte berechnen; alte/fehlende Quellen nicht durch periodischen Jetzt-Stempel legitimieren. |
-| Gemessene Kühl-Vorlauftemperatur (°C)<br>`heatPumpCoolingFlowTemperatureId` | leer | Gemessene Kühl-Vorlauftemperatur in °C. Nicht WP-Sollregister. Ohne gültige Messung kein belegter Abstand zum Taupunkt. |
-| Gewünschte Raumtemperatur beim Kühlen<br>`heatPumpCoolingRoomTargetC` | 23 °C | Gewünschte Raumtemperatur in °C zum Ermitteln des Kühlbedarfs. Nur Empfehlung, kein Raumregler-Stellbefehl. |
-| Gewünschte Kühl-Vorlauftemperatur<br>`heatPumpCoolingFlowTargetC` | 20 °C | Gewünschte Vorlauftemperatur in °C; tatsächlicher empfehlbarer Wert muss mindestens Taupunkt plus Sicherheitsabstand berücksichtigen. Keine Aufforderung zur Unterschreitung des Taupunkts. |
-| Sicherheitsabstand zum Taupunkt beim Kühlen<br>`heatPumpCoolingDewPointMarginK` | 2 K | Sicherheitsabstand in Kelvin über Taupunkt. Beispiel 17 °C Taupunkt + 2 K → mindestens 19 °C Vorlauf im Empfehlungsvertrag. Kein alleiniger Kondensationsschutz für jede Fläche. |
-| Interner KNX-Heizboostwunsch<br>`_heatPumpKnxHeatingStatus` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Interner KNX-Heizboostwunsch. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Interner KNX-Kühlboostwunsch<br>`_heatPumpKnxCoolingStatus` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Interner KNX-Kühlboostwunsch. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Grund des Kühlboosts<br>`_heatPumpCoolingStatus` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Grund des Kühlboosts. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-| Kühlboost-Empfehlung gültig<br>`_heatPumpCoolingValidity` | Anzeige | Nur Anzeige eines aktuellen EMS-Diagnoseobjekts, kein einzutragender Datenpunkt und kein Schalter. Kühlboost-Empfehlung gültig. Empfehlung, Istwert und Quellenqualität getrennt lesen. |
-
-### 4. ISG-Schnittstelle und §14a-Grenzen (nur Hinweise)
+`heatPumpCoolingBoostEnabled` erlaubt eine Kühl-Empfehlung bei bestätigtem Kühlbetrieb und PV-Überschuss. `heatPumpCoolingRoomTemperatureId`, `heatPumpCoolingDewPointId` und `heatPumpCoolingFlowTemperatureId` liefern Raum-, Taupunkt- und Vorlauftemperatur. `heatPumpCoolingRoomTargetC`, `heatPumpCoolingFlowTargetC` und `heatPumpCoolingDewPointMarginK` legen Raumziel, Vorlaufziel und Abstand zum Taupunkt fest. Die gemeinsame Kühlstatusquelle findest du in der Wärmestrategie.
 
 ## Admin: Wärmestrategie
 

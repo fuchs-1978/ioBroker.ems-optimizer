@@ -1,153 +1,64 @@
-# Wärmepumpe vorbereiten: Messung und Empfehlungen
+# Stiebel-Wärmepumpe im EMS einrichten
 
-Stand: 0.17.0-alpha.57. Der Adapter erzeugt ausschließlich eigene Diagnose-
-und Anforderungsobjekte. Er schreibt weder Modbus-/ISG-Register noch KNX-
-Objekte, SG-Ready-Eingänge, Verdichterfreigaben oder Temperatursollwerte.
-Die lokale WP-Regelung und ihre Geräteschutzfunktionen bleiben verantwortlich.
-Ein Update aktiviert keine Wärmepumpe oder zusätzliche Geräteausgänge.
+Ab Alpha 370 kann der Adapter die Komfortwerte von zwei Heizkreisen und Warmwasser getrennt verändern. Der WPM regelt die Heizkurve, die Leistung des Verdichters und die Geräteschutzfunktionen. **Nach dem Update bleibt die Sollwertsteuerung aus.** Die bisherigen Schalter für Empfehlungen allein erlauben keine Schreibbefehle.
 
-## Admin: Wärmepumpe
+## Vor dem ersten Schreibzugriff
 
-Der Reiter trennt Messung/Rückmeldung, SG-Ready-Empfehlungen, getrennte
-Heiz-/Kühlwünsche und den noch offenen Ausführungsvertrag. Quellen können
-vorbereitet werden, während Anwesenheit und Empfehlungen ausgeschaltet sind.
+1. Prüfe an der Anlage WPM-Typ, Firmware, Betriebsart, Zuordnung der Heizkreise und die tatsächlich unterstützten Register. Das Profil erwartet den unten beschriebenen Import mit Geräte-ID 1, zyklischem Lesen und aktualisierten Zeitstempeln auch bei unverändertem Wert. Wähle den festen Komfortbetrieb am WPM nur, wenn er zum Heiz- und Warmwasserkonzept passt. Prüfe auch die lokale Fernbedienung und bisherige Zeitprogramme.
+2. Unter **Wärmepumpe** trägst du die elektrische Leistungsquelle, Einheit und Messumfang ein. Eine Invertermessung wie ISG 3680 in kW erfasst nur einen Teil. Für Netzvorwärmung und das gemeinsame Leistungsbudget braucht das EMS die gesamte elektrische Aufnahme samt Zusatzheizung. Aktiviere **Wärmepumpe vorhanden** erst mit gültiger Leistungsmessung. Fehlende Messwerte können sonst auch die übrige EMS-Regelung sperren.
+3. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Beispielsweise bedeutet `modbus.6` genau diese Instanz. Wähle zunächst einen Heizkreis und ordne seinen realen Raumfühler zu. Bei mehreren Räumen sollte die Messung den Komfort in den empfindlichsten Räumen abbilden. Für den zweiten Kreis lässt sich der Heizflächentyp unabhängig einstellen. Warmwasser hat eine separate Freigabe.
+4. Übernimm den unveränderten Komfortwert am WPM als **Normalwert**. Vergleiche nach dem Speichern die WPM-Rücklesung mit diesem Wert und dem errechneten Ziel. Beobachte mindestens einen Tarifwechsel. Bei aktiver Abweichung vom Normalwert startet keine neue Verstellung. Die Vorschau braucht keine globale Schreibfreigabe.
+5. Lege unter **Preise & Tarife** den vollständigen Jahreszeitplan an und aktiviere die zeitvariablen Netzentgelte. Für eine Anhebung mit Netzstrom müssen unter **Wärmestrategie** die Preisfreigabe, die Obergrenze des Gesamtpreises und ein ausreichendes Netzbudget gesetzt sein. Diese Einstellungen betreffen auch die Heizstäbe. Prüfe deren Freigaben vorab.
+6. Erst für den begleiteten Test **Komfortwerte schreiben**, **Teilnahme am EMS freigeben** und die globale Schreibfreigabe verwenden. Prüfe einen einzelnen Kreis auf Übernahme am WPM, Raumtemperatur, Verdichterleistung und Rückgabe auf den Normalwert. Beende konkurrierende Stellskripte für diese Register. Prüfe danach weitere Kreise einzeln.
 
-- **Leistung:** Ein Originalobjekt mit bestätigter, frischer elektrischer
-  Leistungsaufnahme auswählen; Einheit ausdrücklich W oder kW einstellen.
-  kWh-/MWh-Zähler sind Energie und gehören nicht in dieses Feld.
-- **Messumfang:** Gesamt-WP einschließlich relevanter Zusatzverbraucher oder
-  ausschließlich Inverter. Eine Invertermessung ist keine vollständige
-  WP-Messung für das gemeinsame §14a-/LPC-Budget.
-- **Verbindung:** Optionale bestätigte boolesche Rückmeldung. Wenn eine Quelle
-  eingetragen ist, sind unbekannt, veraltet oder AUS kein Verbindungsnachweis.
-- **SG-Ready-Rückmeldung:** Optional ein bereits dekodierter Zustand 1–4;
-  keine zwei Rohbits und kein allgemeines Betriebsstatus-Bitfeld. Die
-  Rückmeldung bestätigt einen Zustand, noch keinen ausgeführten EMS-Befehl.
-- **Temperaturen:** Frische Heizpuffer-/Warmwasserquellen und begrenzte
-  Speicherziele. Mindesthaltezeit und PV-Hysterese stabilisieren Empfehlungen.
-- **Maximalanforderung:** Eigene, standardmäßig ausgeschaltete Freigabe mit
-  höheren Ein-/Ausschaltschwellen. Eine Anforderung ist kein genauer Watt-Sollwert.
-- **Kühlwunsch:** Eigene, standardmäßig ausgeschaltete Freigabe mit Raum-,
-  Taupunkt- und Vorlauftemperatur sowie Raum-/Vorlaufziel und Taupunktabstand.
-  Der gemeinsame bestätigte Kühlstatus kommt aus der thermischen Strategie.
+## Wann verändert sich der Sollwert?
 
-Sämtliche WP-Teilnahme- und Boostfreigaben bleiben im Paketstandard AUS;
-Quellen sind leer. Leistung verfällt standardmäßig nach 30 s,
-Verbindungs-/SG-Rückmeldungen nach 120 s, Heizpuffer-/Warmwassertemperaturen
-nach 3600 s. Die Kühl-Raum-/Taupunkt-/Vorlaufdaten verwenden die kürzere
-der Temperatur- und Rückmeldungsfristen, standardmäßig höchstens 120 s.
-Vorhandene ungültige oder `null`-Einstellungen bleiben unbekannt; sie
-werden nicht durch freigebende Standardwerte ersetzt.
-Für einen späteren Livebetrieb müssen die tatsächlichen Abtast- und
-Reaktionsfristen passend zur Anlage geprüft werden.
+Das EMS wertet die aktuellen Daten alle zehn Sekunden aus. Die Preisberechnung verwendet die in Europa/Berlin gültige Viertelstunde mit Tarifjahr und Quartal. NT, ST und HT entsprechen `low`, `standard` und `high` im Netzentgelt-Zeitplan. Bei fehlender gültiger Tarifstufe entfällt die tarifabhängige Verschiebung. Ein günstiger Börsenpreis allein löst keine WPM-Verstellung aus.
 
-## Eigene Diagnoseobjekte
+| Situation | Beispiel mit Normalwert 21 °C | Voraussetzung |
+| --- | --- | --- |
+| Niedertarif | 21,5 °C | Wärmebedarf, Preis- und Netzfreigabe, keine ausreichende PV-Prognose |
+| Standardtarif | 21 °C | Außerhalb der Vorheizzeit |
+| Vor dem HT | 21,5 °C | Aktueller ST-Gesamtpreis günstiger als die erste HT-Viertelstunde und innerhalb der Preisgrenze. Fußbodenheizung ab 180 Minuten vorher, Heizkörper ab 45 Minuten |
+| Hochtarif | 20,5 °C | Raum hat Reserve. Am eingestellten Minimum endet die Absenkung sofort. Zum erneuten Absenken sind mehr als 0,2 K Reserve nötig |
+| PV-Überschuss | 22 °C | Reale Erzeugung und verfügbarer Überschuss. PV hat Vorrang vor den Tarifstufen |
+| Warmwasser | Beispiel 50 auf 53 °C | Nur bei zusätzlicher Freigabe im NT oder mit PV. Keine HT-Absenkung und keine Änderung der Hygieneparameter |
 
-Unter `Devices.HeatPump.*` werden Leistung, Messumfang, Quellenalter und
-Gültigkeit getrennt veröffentlicht. Unbekannte numerische Werte sind `null`;
-nur eine gültige bestätigte Nullmessung ist 0 W. `Actual.HeatPump_W` verwendet
-dieselbe normierte Quelle. Fehlende Werte einer nicht vorhandenen WP machen
-die übrige Anlage nicht ungültig.
+**Prognose.** Im NT addiert der Adapter den positiven Unterschied aus PV und Grundlast für die folgenden vollen Viertelstunden bis zum nächsten HT, höchstens 16 Stunden. Bei mindestens 4 kWh entfällt die Nachtanhebung für Heizung und Warmwasser. 0 kWh deaktiviert diese Funktion. Lücken, doppelte Zeitstempel, ein Alter über 20 Minuten oder weniger als 75 % Prognosevertrauen verwerfen die Schätzung. Die Prognose ist keine Reservierung gegenüber Auto und Speicher.
 
-`SGReadyRequestedState` ist eine semantische Empfehlung:
+**PV.** Die voreingestellten Schwellen betragen 2.500 W zum Starten und 1.200 W zum Beenden. Berücksichtigt werden der gemessene Netzfluss und der tatsächlich genutzte, umverteilbare PV-Anteil der EMS-Heizstäbe, höchstens die reale PV-Erzeugung. Damit ein laufender Kreis seinen eigenen Überschuss nicht verdrängt, kann die bestätigte WP-Mehrleistung beim Weiterbetrieb angerechnet werden. Netzbezug über 100 W nach dieser Heizstabverrechnung beendet die PV-Freigabe. Die Mindestpause nach der Rückgabe beträgt standardmäßig 300 Sekunden.
 
-| Zustand | Bedeutung in klassischem SG Ready | Umsetzung in alpha.57 |
-|---|---|---|
-| 1 | Sperrbetrieb, nur Frostschutz | Keine automatische Anforderung |
-| 2 | Normalbetrieb | NORMAL und die ältere REDUCED-Empfehlung |
-| 3 | Erhöhte Heiz-/Warmwasser-Ziele | BOOST bei gültiger Freigabe und Wärmebedarf |
-| 4 | Maximalbetrieb für Heizung/Warmwasser | MAX nur mit eigener Freigabe und ausreichend hohem belegtem PV-Budget |
+**Netzbudget.** Die WP teilt sich das freigegebene thermische Budget mit den Heizstäben. Beispiel mit 3.000 W Gesamtbudget und 2.500 W WP-Anteil. Vor dem Anheben muss der zugeteilte Netzanteil der Heizstäbe auf höchstens 500 W fallen. Der WP-Anteil gilt für alle drei Kanäle gemeinsam. Überschreitet die gemessene WP-Gesamtleistung diesen Anteil, entfällt die tarifbedingte Anhebung. Der WPM kann unabhängig vom EMS Wärme anfordern. Das Budget ist daher keine physikalische Leistungsbegrenzung.
 
-Die bestehende interne `RequestedModeValue`-Skala bleibt erhalten:
-REDUCED=0, NORMAL=1, BOOST=2; MAX=3 ergänzt sie. Diese Zahlen sind keine
-SG-Ready-Zustände und dürfen nicht unmittelbar an Herstellerregister
-geschrieben werden. REDUCED=0 bedeutet insbesondere keinen Verdichterstopp.
+**Temperaturen.** Das EMS beendet zusätzliche Raumwärme bei erreichtem Raum- oder Pufferziel, ab 18 °C Außentemperatur oder ab der eingestellten gemessenen Vorlauftemperatur von maximal 55 °C. Die Begrenzung am WPM selbst bleibt erforderlich. Für Warmwasser begrenzen der eingestellte Zielwert und 55 °C die zusätzliche Anhebung. Ein bereits höherer Normalwert bleibt unberührt. Bei aktivem Warmwasser-Heizstab entfällt der zusätzliche Warmwasserwunsch.
 
-`HeatingBoostRequested` und `CoolingBoostRequested` sind ausschließlich
-interne Wünsche für eine zukünftige, separat abgenommene KNX-Anbindung.
-Der Heizwunsch benötigt freie Heizpufferkapazität; reiner Warmwasserbedarf
-erzeugt keinen KNX-Heizwunsch.
-`OutputOwned` und `OutputActive` bleiben immer false. Die Empfehlungen
-begründen keine bestätigte Stellwirkung.
+## Geprüftes Adressschema
 
-## Kühlen ist ein eigener Vertrag
+Die Herstelleradressen zählen ab 1. Die linke Zahl im ioBroker-Objekt zählt ab 0. Das Profil erwartet die importierten Namen, z. B. `modbus.6.holdingRegisters.1501_1501_Systemparameter_comfort_temperature_hk_1_rw`. Prüfe die für deine Anlage geltenden Tabellen der [Stiebel-Modbus-Anleitung](https://www.stiebel-eltron.com/content/dam/ste/cdbassets/current/commissioning_manual/commissioning_manual_doc-00081716.pdf), insbesondere die Systemparameter und Kapitel 10.3.
 
-Die Stiebel-ISG-Anleitung, Kapitel 7.8.1, erklärt ausdrücklich, dass ihr
-SG-Ready-Energiemanagement den Kühlbetrieb nicht beeinflusst. Deshalb
-erzeugt aktives Kühlen keine Heiz-SG-Ready-3/4-Anforderung.
+| ioBroker-Adresse | Herstelleradresse | Bedeutung |
+| --- | --- | --- |
+| 1500 | 1501 | Betriebsart, nur Lesen. Erwartet wird Komfortbetrieb 3 |
+| 1501 / 1504 | 1502 / 1505 | HK1 / HK2 Komfort-Raumsoll in °C |
+| 1509 | 1510 | Komfort-Warmwasser in °C |
+| 506 / 514 / 517 / 521 | 507 / 515 / 518 / 522 | Außenluft, Vorlauf, Puffer und Warmwasser |
+| 2503 / 2504 / 2505 / 2519 | 2504 / 2505 / 2506 / 2520 | Störung, Busstatus, Abtauung und Kühlung |
+| 2524 / 2525 / 2526 | 2525 / 2526 / 2527 | Elektrische Zusatzheizung NHZ |
 
-Ein separater PV-Kühlwunsch benötigt bestätigten Kühlbetrieb, gültige
-elektrische/Netz-/Raum-/Taupunkt-/Vorlaufdaten und zum Start tatsächlich
-verfügbaren PV-Überschuss. Die PV-Hysterese und Mindesthaltezeit können
-einen bereits begonnenen Wunsch bei weiterhin gültigen Quellen vorübergehend
-auch unterhalb der PV-AUS-Schwelle halten. Das ist keine Bestätigung eines
-weiterhin ausreichenden momentanen PV-Angebots. Der vorgeschlagene
-Vorlaufsollwert liegt mindestens bei Taupunkt plus eingestelltem Abstand.
-Raumziel 16–30 °C, Vorlaufziel 15–30 °C und Abstand 0,5–10 K entsprechen
-den Admin-Grenzen; ein taupunktbedingt nötiger Vorlauf über 30 °C ist
-für diesen Vertrag ungültig und erzeugt keinen Kühlwunsch. Ohne tatsächlichen Kühlbedarf oder
-ohne mögliche weitere Vorlaufabsenkung entsteht kein Boostwunsch.
-Ein Ende der Freigabe, ungültige Daten oder eine Schutzbegrenzung verwirft
-den Wunsch sofort. Diese Softwaregrenze ersetzt nicht die lokale
-Taupunkt-/Feuchteüberwachung und deren Herstelleranforderungen.
+Nur die drei Komfortregister sind Schreibziele. Der Treiber prüft vor der Ausgabe Adresse, Gerät, Datenformat, Lesbarkeit, Schreibrecht, Skalierung und Polling. Der Modbus-Adapter skaliert Temperaturen mit Faktor 0,1. Das EMS sendet direkt °C. Falsche oder fehlende Register erfordern eine Prüfung vor Ort. Bei leerem Puffersensor oder Warmwasserfühler liest die Sollwertsteuerung die ISG-Quelle. Manuell zugeordnete Quellen haben Vorrang. Der separate SG-Ready-Pfad verwendet weiterhin seine bisherige Sensorzuordnung.
 
-## Netzbilanz und §14a
+## Diagnose und Rückgabe
 
-Der WP-Verbrauch wirkt bereits auf den gemessenen SMA-Netzfluss. In der
-gewöhnlichen PV-Verteilung wird er nicht nochmals abgezogen oder als
-flexibel zurückgewinnbare Leistung gutgeschrieben.
+Die Angaben unter `Devices.HeatPump.Setpoints` trennen das gewünschte Ziel `Target_C` von der Rücklesung `Readback_C` und der Erklärung `Status` je `HK1`, `HK2` und `DHW`. `GridReserve_W` und `ForecastSurplus_kWh` zeigen Budget und erwarteten Überschuss. Ein bestätigter Komfortwert belegt noch keinen Verdichterstart und keine Einsparung.
 
-Bei aktivem gemeinsamem §14a-/LPC-Budget wird eine gültige vollständige
-WP-Messung zuerst abgezogen, beispielsweise 4200 W minus 2000 W = 2200 W
-Rest für die anderen begrenzten Verbraucher. Fehlende oder nur teilweise
-erfasste WP-Leistung ergibt ein unbekanntes/sicher gesperrtes Restbudget,
-keinen angeblichen 0-W-WP-Verbrauch. Das ist noch keine Drosselung der WP.
+- Nur aktuelle, bestätigte Daten mit guter Qualität sind verwendbar. Die Standardfristen betragen 30 Sekunden für die Leistung, 120 Sekunden für das ISG und höchstens eine Stunde für den Raumfühler. Bei zugeordneter Verbindung muss diese aktuell online sein. Eine optionale SG-Ready-Rückmeldung muss den Normalzustand 2 zeigen.
+- Fehler, Abtauung, aktive elektrische Nachheizung, Kühlung, ungültige Netzdaten, §14a-/LPC-Begrenzung oder eine entzogene Freigabe beenden die automatische Verschiebung. Der WPM bleibt für Schutz, Mindestlaufzeiten und Nachheizung zuständig. Auch eine moderate Anhebung kann die Nachheizung auslösen.
+- Vor der Ausgabe speichert der Adapter Normalwert und Auftrag in `Claim_JSON`. Erst eine spätere bestätigte Rücklesung vom Modbus-Adapter zählt als aktiver Wert. Bleibt die Rückmeldung aus, folgt keine blinde Wiederholung. Bei einem abweichenden lokalen Wert gibt das EMS die Regelung für diesen Kanal ab. Prüfe die Einstellung und starte nach Klärung neu.
+- Bei Abschaltung oder Neustart wird ein noch eigener, eindeutig zurückgelesener Wert auf den gespeicherten Normalwert zurückgestellt. Das kann auch im Modus **Aus** oder **Nur Vorschau** einen ausstehenden Rückgabebefehl auslösen. Vor einem Wechsel der ISG-Instanz die Rückgabe am alten Ziel prüfen. `OutputOwned` bleibt bis zur Klärung eines offenen Auftrags gesetzt.
+- Bei Strom-, Bus- oder Rechnerausfall kann der letzte Sollwert im WPM bestehen bleiben. Kontrolliere ihn vor Ort. Eine automatische Rückgabe setzt einen laufenden Adapter und eindeutige Rückmeldungen voraus.
 
-Eine aktive oder ungültige Netzbetreiberbegrenzung verwirft Boostwünsche
-sofort. Der Adapter hat weiterhin keinen WP-Leistungsbegrenzungsausgang.
+## SG Ready und Kühlung
 
-## Stiebel-Register und offene Ausführung
+Die optionalen Empfehlungen bleiben intern. NORMAL und REDUCED stehen für SG Ready 2, BOOST für 3 und MAX für 4. Stufe 1, die Eingangsbits und das Leistungsregister 4259 werden nicht angesteuert. Die HT-Absenkung erfolgt ausschließlich über den Komfortwert.
 
-Herstelleradressen sind 1-basiert; ioBroker-Importadressen können um 1
-kleiner sein. Geräte- und Firmwareverfügbarkeit sind vor Nutzung zu lesen.
-
-- Input **3680**: Inverteraufnahme IWS 1, kW; gemäß WPMsystem-Tabelle
-  Rohwert × 0,1. Das ioBroker-Objekt muss bereits richtig skaliert sein;
-  im EMS wird nur die ausgewählte Einheit W/kW normiert.
-- Holding **4002/4003**: Eingänge 1/2. Ihre Wirkung hängt vom Eingabemodus ab.
-- **4257**: verfügbare Leistungsaufnahmesteuerung prüfen.
-- Holding **4258**: Eingabemodus. Klassisches SG Ready und
-  Power Limitation / Load Up interpretieren dieselben Bits verschieden.
-  Beide Eingänge EIN bedeutet bei PL/LU eine Begrenzung, nicht SG-Ready-Maximalbetrieb.
-- Holding **4259**: Leistungsbegrenzung. Einheit, Skalierung und Wertebereich
-  sind in der vorliegenden Modbus-Tabelle nicht vollständig beschrieben.
-  Deshalb wird kein Schreibwert geraten oder Ausgang eingerichtet.
-- Holding **1604–1608 / 1704–1708**: Raum-/Vorlaufsollwerte der Kühlkreise;
-  Input **2520**: Kühlbetriebsstatus. Das Vorhandensein dieser Register ist
-  noch kein bestätigter Kühlfreigabe- oder Boostvertrag.
-
-Quellen, geprüft am 09.10.2026:
-
-- [Stiebel Modbus-Anleitung](https://www.stiebel-eltron.com/content/dam/ste/cdbassets/current/commissioning_manual/commissioning_manual_doc-00081716.pdf), WPMsystem- und Energiemanagementtabellen.
-- [ISG Connect Bedienung und Installation](https://www.stiebel-eltron.com/static/ste/docportal/manual/DM0000117548-gxg.pdf), Kapitel 7.7–7.8.
-
-Offen bleiben der konkrete WP-/ISG-Firmwarestand, vollständige elektrische
-Messung, sichere Registerkodierung/Schreibreihenfolge, Rückmeldung und
-Reaktionsfrist, Verhalten bei Kommunikationsausfall, Übergabe und Rückgabe.
-Eine automatische Preissperre in Zustand 1 benötigt zusätzlich geprüfte
-Komfort-Untergrenzen und eine maximale Sperrdauer. Diese Vorbereitung
-enthält weder eine vollständige WP-Prognose noch eine reale Abnahme.
-
-## Nächste Betriebsprüfung
-
-Nach einer späteren, bewusst konfigurierten Messanbindung zuerst lesend
-prüfen: richtige Einheit, tatsächlicher Messumfang, Quellenalter/ACK/q,
-Nullmessung gegenüber unbekannt und §14a-Restbudget. SG-Rückmeldung und
-Empfehlung bleiben getrennt. PV-Hysterese, MAX-Freigabe, Kühlstatus und
-Taupunktgrenze mit Originalquellen vergleichen. Keine positive Empfehlung
-als beobachteten Verdichterstart, Wärmeertrag oder Kühlleistung darstellen.
-Bestehende SQL-Einstellungen werden nicht verändert; fehlende historische
-WP-Aufzeichnung bleibt unbekannt.
-
-Softwaretests prüfen die Rechen- und Freigabeverträge. Sie ersetzen keinen
-begleiteten Geräteversuch und erzeugen keine vorweggenommenen Scorepunkte.
+Die getrennte Kühl-Empfehlung braucht bestätigten Kühlbetrieb, elektrische Leistung, gemessenen PV-Überschuss, Raum-, Vorlauf- und Taupunktmessung. Der vorgeschlagene Vorlauf liegt mindestens beim Taupunkt plus Sicherheitsabstand. Die Feuchte- und Taupunktüberwachung der Anlage bleibt maßgeblich. Weitere Angaben stehen in der [ISG-Installationsanleitung](https://www.stiebel-eltron.com/static/ste/docportal/manual/DM0000117548-gxg.pdf).

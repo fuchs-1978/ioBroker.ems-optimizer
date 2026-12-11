@@ -7896,22 +7896,180 @@
       "type": "panel",
       "label": "Heat pump",
       "items": {
-        "heatPumpHeader": {
-          "type": "header",
-          "text": "1. Measurements and actual feedback",
-          "size": 2,
-          "newLine": true
-        },
         "heatPumpPresent": {
           "type": "checkbox",
           "label": "Heat pump present",
           "default": false,
-          "sm": 4,
-          "newLine": true,
           "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true
+        },
+        "heatPumpSetpointMode": {
+          "type": "select",
+          "label": "WPM setpoint control",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Preview only",
+              "value": "preview"
+            },
+            {
+              "label": "Write comfort setpoints",
+              "value": "active"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
           "md": 4,
           "lg": 4,
           "xl": 4
+        },
+        "heatPumpControlEnabled": {
+          "type": "checkbox",
+          "label": "Allow EMS participation",
+          "default": false,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "_hpintro": {
+          "type": "staticText",
+          "text": "Start with the preview. Writing also requires EMS participation and the global output permission.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_hpStatus": {
+          "type": "state",
+          "label": "Current decision",
+          "oid": "Devices.HeatPump.Setpoints.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true
+        },
+        "_heatPumpPowerValue": {
+          "type": "state",
+          "label": "Validated electrical power (W; unknown remains empty)",
+          "oid": "Devices.HeatPump.Power_W",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "_hpHK1Status": {
+          "type": "state",
+          "label": "Heating circuit 1",
+          "oid": "Devices.HeatPump.Setpoints.HK1.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "_hpHK1Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK1.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "_hpHK2Status": {
+          "type": "state",
+          "label": "Heating circuit 2",
+          "oid": "Devices.HeatPump.Setpoints.HK2.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "_hpHK2Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK2.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "_hpDHWStatus": {
+          "type": "state",
+          "label": "Hot water target and reason",
+          "oid": "Devices.HeatPump.Setpoints.DHW.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
+        },
+        "_hpDHWReadback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.DHW.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
+        },
+        "_hpdata": {
+          "type": "header",
+          "text": "Measurements and connection",
+          "size": 2,
+          "newLine": true
         },
         "heatPumpPowerId": {
           "type": "objectId",
@@ -7920,18 +8078,17 @@
             "state"
           ],
           "default": "",
-          "sm": 8,
           "xs": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
         },
         "heatPumpPowerUnit": {
           "type": "select",
-          "label": "Heat-pump power source unit",
+          "label": "Power unit",
           "default": "W",
-          "sm": 4,
-          "newLine": true,
           "options": [
             {
               "value": "W",
@@ -7943,15 +8100,15 @@
             }
           ],
           "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3
         },
         "heatPumpPowerScope": {
           "type": "select",
           "label": "Scope of the electrical power measurement",
           "default": "total",
-          "sm": 4,
           "options": [
             {
               "value": "total",
@@ -7963,123 +8120,10 @@
             }
           ],
           "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "heatPumpPowerMaxAgeS": {
-          "type": "number",
-          "label": "Maximum electrical power measurement age",
-          "unit": "s",
-          "default": 30,
-          "min": 5,
-          "max": 300,
-          "sm": 4,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "_heatPumpPowerHelp": {
-          "type": "staticText",
-          "text": "Select the source unit explicitly: W or kW. ISG register 3680 reports IWS inverter power, not proven total heat-pump consumption including auxiliary heaters and pumps. Select inverter scope for that source unless a separate total measurement is verified. Inverter scope is not complete §14a telemetry. Missing, stale, unacknowledged or bad-quality power remains unknown, never 0 W. Valid measured power is required for SG Ready 3/4 recommendations.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpConnectionId": {
-          "type": "objectId",
-          "label": "Optional heat-pump connection status (confirmed true when configured)",
-          "types": [
-            "state"
-          ],
-          "default": "",
           "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpSgReadyStateId": {
-          "type": "objectId",
-          "label": "Actual SG Ready feedback (decoded integer 1–4)",
-          "types": [
-            "state"
-          ],
-          "default": "",
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "_heatPumpFeedbackHelp": {
-          "type": "staticText",
-          "text": "An empty connection mapping is optional; a configured source must confirm a valid online state. SG Ready feedback must already be decoded to logical state 1, 2, 3 or 4; do not map raw input bits, an unrelated operating status or legacy EMS mode values. Device feedback describes the actual state, not acknowledgement of an EMS command. No command is sent.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpBufferTemperatureId": {
-          "type": "objectId",
-          "label": "Heat-pump buffer temperature (empty = configured heating-buffer temperature source)",
-          "types": [
-            "state"
-          ],
-          "default": "",
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpDhwTemperatureId": {
-          "type": "objectId",
-          "label": "Heat-pump DHW temperature (explicit source; no automatic sensor selection)",
-          "types": [
-            "state"
-          ],
-          "default": "",
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpFeedbackMaxAgeS": {
-          "type": "number",
-          "label": "Maximum connection/SG Ready feedback age",
-          "unit": "s",
-          "default": 120,
-          "min": 5,
-          "max": 3600,
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpTemperatureMaxAgeS": {
-          "type": "number",
-          "label": "Maximum heat-pump temperature age",
-          "unit": "s",
-          "default": 3600,
-          "min": 10,
-          "max": 7200,
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
+          "md": 3,
+          "lg": 3,
+          "xl": 3
         },
         "_heatPumpPowerStatus": {
           "type": "state",
@@ -8088,25 +8132,614 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 8,
-          "newLine": true,
           "xs": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
         },
-        "_heatPumpPowerValue": {
-          "type": "state",
-          "label": "Validated electrical power (W; unknown remains empty)",
-          "oid": "Devices.HeatPump.Power_W",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "sm": 4,
+        "heatPumpIsgInstance": {
+          "type": "text",
+          "label": "ISG instance (for example modbus.6)",
+          "default": "",
           "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpConnectionId": {
+          "type": "objectId",
+          "label": "Online signal (optional)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "heatPumpBufferTemperatureId": {
+          "type": "objectId",
+          "label": "Heating buffer sensor",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpDhwTemperatureId": {
+          "type": "objectId",
+          "label": "DHW sensor",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "_hpprofile": {
+          "type": "staticText",
+          "text": "Use WPM comfort mode. The ISG profile reads the buffer and hot water if their sensors are blank. Grid preheating needs total electrical power.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpcircuits": {
+          "type": "header",
+          "text": "Heating circuits and hot water",
+          "size": 2,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpbasehelp": {
+          "type": "staticText",
+          "text": "Match each normal value to the WPM reading. A different value gives local settings priority. After a connection failure check the WPM.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpHk1Type": {
+          "type": "select",
+          "label": "Heating circuit 1",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Radiators",
+              "value": "radiator"
+            },
+            {
+              "label": "Underfloor heating",
+              "value": "floor"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpHk1RoomId": {
+          "type": "objectId",
+          "label": "Actual room temperature source",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 5,
+          "lg": 5,
+          "xl": 5,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "heatPumpHk1BaseC": {
+          "type": "number",
+          "label": "Normal value",
+          "default": 21,
+          "unit": "°C",
+          "min": 16,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 2,
+          "lg": 2,
+          "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "heatPumpHk1FloorC": {
+          "type": "number",
+          "label": "Room comfort floor",
+          "default": 20.5,
+          "unit": "°C",
+          "min": 15,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 2,
+          "lg": 2,
+          "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "heatPumpHk2Type": {
+          "type": "select",
+          "label": "Heating circuit 2",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Radiators",
+              "value": "radiator"
+            },
+            {
+              "label": "Underfloor heating",
+              "value": "floor"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpHk2RoomId": {
+          "type": "objectId",
+          "label": "Actual room temperature source",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 5,
+          "lg": 5,
+          "xl": 5,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "heatPumpHk2BaseC": {
+          "type": "number",
+          "label": "Normal value",
+          "default": 21,
+          "unit": "°C",
+          "min": 16,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 2,
+          "lg": 2,
+          "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "heatPumpHk2FloorC": {
+          "type": "number",
+          "label": "Room comfort floor",
+          "default": 20.5,
+          "unit": "°C",
+          "min": 15,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 2,
+          "lg": 2,
+          "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "heatPumpDhwShiftEnabled": {
+          "type": "checkbox",
+          "label": "Preheat hot water",
+          "default": false,
+          "xs": 12,
+          "sm": 6,
           "md": 4,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpDhwBaseC": {
+          "type": "number",
+          "label": "Normal value",
+          "default": 50,
+          "unit": "°C",
+          "min": 35,
+          "max": 60,
+          "step": 0.5,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
+        },
+        "heatPumpDhwRiseK": {
+          "type": "number",
+          "label": "DHW increase",
+          "default": 3,
+          "unit": "K",
+          "min": 0.5,
+          "max": 5,
+          "step": 0.5,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
+        },
+        "_hpshift": {
+          "type": "header",
+          "text": "Tariffs and solar surplus",
+          "size": 2,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpTariffRiseK": {
+          "type": "number",
+          "label": "Low tariff and preheating increase",
+          "default": 0.5,
+          "unit": "K",
+          "min": 0,
+          "max": 1,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpHighDropK": {
+          "type": "number",
+          "label": "Peak tariff reduction",
+          "default": 0.5,
+          "unit": "K",
+          "min": 0,
+          "max": 1,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpPvRiseK": {
+          "type": "number",
+          "label": "Solar increase",
+          "default": 1,
+          "unit": "K",
+          "min": 0,
+          "max": 1.5,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpguidance": {
+          "type": "staticText",
+          "text": "Use the price schedule for tariff times. Set the price ceiling and grid budget in Thermal strategy.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpLinkpricesTab": {
+          "type": "staticLink",
+          "label": "Prices & tariffs",
+          "href": "${window.location.hash.split('/').slice(0, 3).join('/')}/pricesTab",
+          "button": true,
+          "variant": "outlined",
+          "color": "primary",
+          "target": "_self",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpLinkthermalStrategyTab": {
+          "type": "staticLink",
+          "label": "Thermal strategy",
+          "href": "${window.location.hash.split('/').slice(0, 3).join('/')}/thermalStrategyTab",
+          "button": true,
+          "variant": "outlined",
+          "color": "primary",
+          "target": "_self",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpDetails": {
+          "type": "checkbox",
+          "label": "Show limits and timing",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpFloorLeadMin": {
+          "type": "number",
+          "label": "Underfloor lead time before peak",
+          "default": 180,
+          "unit": "min",
+          "min": 0,
+          "max": 240,
+          "step": 15,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDetails"
+        },
+        "heatPumpRadiatorLeadMin": {
+          "type": "number",
+          "label": "Radiator lead time before peak",
+          "default": 45,
+          "unit": "min",
+          "min": 0,
+          "max": 120,
+          "step": 15,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDetails"
+        },
+        "heatPumpForecastKWh": {
+          "type": "number",
+          "label": "Skip night boost above forecast surplus",
+          "default": 4,
+          "unit": "kWh",
+          "min": 0,
+          "max": 100,
+          "step": 0.5,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDetails"
+        },
+        "heatPumpGridReserveW": {
+          "type": "number",
+          "label": "Heat pump share of grid heating budget",
+          "default": 2500,
+          "unit": "W",
+          "min": 500,
+          "max": 12000,
+          "step": 100,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDetails"
+        },
+        "heatPumpFlowMaxC": {
+          "type": "number",
+          "label": "Stop boost at flow temperature",
+          "default": 55,
+          "unit": "°C",
+          "min": 25,
+          "max": 55,
+          "step": 1,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDetails"
+        },
+        "heatPumpPvBoostOnW": {
+          "type": "number",
+          "label": "PV surplus to start",
+          "unit": "W",
+          "default": 2500,
+          "min": 1,
+          "max": 30000,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpPvBoostOffW": {
+          "type": "number",
+          "label": "PV surplus to stop",
+          "unit": "W",
+          "default": 1200,
+          "min": 0,
+          "max": 30000,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpMinHoldS": {
+          "type": "number",
+          "label": "Minimum pause after return",
+          "unit": "s",
+          "default": 300,
+          "min": 60,
+          "max": 3600,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpHeatingTargetC": {
+          "type": "number",
+          "label": "Heating buffer limit",
+          "unit": "°C",
+          "default": 45,
+          "min": 10,
+          "max": 70,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpDhwTargetC": {
+          "type": "number",
+          "label": "DHW boost limit",
+          "unit": "°C",
+          "default": 60,
+          "min": 10,
+          "max": 80,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpPowerMaxAgeS": {
+          "type": "number",
+          "label": "Maximum electrical power measurement age",
+          "unit": "s",
+          "default": 30,
+          "min": 5,
+          "max": 300,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpFeedbackMaxAgeS": {
+          "type": "number",
+          "label": "Maximum connection/SG Ready feedback age",
+          "unit": "s",
+          "default": 120,
+          "min": 5,
+          "max": 3600,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "heatPumpTemperatureMaxAgeS": {
+          "type": "number",
+          "label": "Maximum heat-pump temperature age",
+          "unit": "s",
+          "default": 3600,
+          "min": 10,
+          "max": 7200,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpDetails"
+        },
+        "_hpadvice": {
+          "type": "header",
+          "text": "Optional recommendations",
+          "size": 2,
+          "newLine": true
+        },
+        "heatPumpAdviceEnabled": {
+          "type": "checkbox",
+          "label": "Enable passive SG Ready recommendations",
+          "default": false,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpSgReadyStateId": {
+          "type": "objectId",
+          "label": "Actual SG Ready feedback (decoded integer 1–4)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "_heatPumpAdviceHelp": {
+          "type": "staticText",
+          "text": "SG Ready and cooling are advisory only. No ISG mode endpoint is written.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled"
         },
         "_heatPumpActualSgFeedback": {
           "type": "state",
@@ -8115,12 +8748,13 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 4,
-          "newLine": true,
           "xs": 12,
+          "sm": 6,
           "md": 4,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpSgReadyStateId"
         },
         "_heatPumpActualSgStatus": {
           "type": "state",
@@ -8129,173 +8763,12 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 8,
           "xs": 12,
+          "sm": 12,
           "md": 8,
           "lg": 8,
-          "xl": 8
-        },
-        "_heatPumpSgReadyHeader": {
-          "type": "header",
-          "text": "2. Passive SG Ready recommendations",
-          "size": 2,
-          "newLine": true
-        },
-        "heatPumpControlEnabled": {
-          "type": "checkbox",
-          "label": "Participate in EMS recommendations (no external actuator write)",
-          "default": false,
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpAdviceEnabled": {
-          "type": "checkbox",
-          "label": "Enable passive SG Ready recommendations",
-          "default": false,
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "_heatPumpAdviceHelp": {
-          "type": "staticText",
-          "text": "Recommendations are EMS-owned information, not commands to the heat pump. No ISG mode endpoint is written. Advice uses measured electrical power, buffer/DHW temperatures, PV surplus, the optional shared cheap-price policy and the cooling status configured in Thermal strategy. Independent heat-pump safety and its own temperature control remain authoritative.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "_heatPumpSgReadyHelp": {
-          "type": "staticText",
-          "text": "SG Ready 1 = block; 2 = normal; 3 = raised heating/DHW request; 4 = maximum heating/DHW request. These states are demand levels, not exact watt targets. SG Ready 4 is not a cooling request. Automatic price-based SG Ready 1 blocking is not implemented. Legacy REDUCED = 0 is an internal EMS inhibition recommendation, never SG Ready 1.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpHeatingTargetC": {
-          "type": "number",
-          "label": "Heating buffer target for heat-pump advice",
-          "unit": "°C",
-          "default": 45,
-          "min": 10,
-          "max": 70,
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpDhwTargetC": {
-          "type": "number",
-          "label": "DHW target for heat-pump advice",
-          "unit": "°C",
-          "default": 60,
-          "min": 10,
-          "max": 80,
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpMinHoldS": {
-          "type": "number",
-          "label": "Minimum recommendation holding time",
-          "unit": "s",
-          "default": 300,
-          "min": 60,
-          "max": 3600,
-          "sm": 4,
-          "newLine": true,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "heatPumpPvBoostOnW": {
-          "type": "number",
-          "label": "PV surplus to enter SG Ready 3 advice",
-          "unit": "W",
-          "default": 2500,
-          "min": 1,
-          "max": 30000,
-          "sm": 4,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "heatPumpPvBoostOffW": {
-          "type": "number",
-          "label": "PV surplus to leave SG Ready 3 advice",
-          "unit": "W",
-          "default": 1200,
-          "min": 0,
-          "max": 30000,
-          "sm": 4,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "heatPumpMaxBoostEnabled": {
-          "type": "checkbox",
-          "label": "Allow SG Ready 4 maximum-demand recommendation (heating/DHW only)",
-          "default": false,
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpMaxBoostOnW": {
-          "type": "number",
-          "label": "PV surplus to enter SG Ready 4 advice",
-          "unit": "W",
-          "default": 5000,
-          "min": 1,
-          "max": 30000,
-          "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpMaxBoostOffW": {
-          "type": "number",
-          "label": "PV surplus to leave SG Ready 4 advice",
-          "unit": "W",
-          "default": 4000,
-          "min": 0,
-          "max": 30000,
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "_heatPumpHysteresisHelp": {
-          "type": "staticText",
-          "text": "For SG Ready 3 and 4, each entry threshold must be positive and greater than its exit threshold. The maximum-demand recommendation has a separate opt-in and remains a heating/DHW request. Safety blocks, unavailable sources and loss of price permission can end advice before the normal holding time expires.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "xl": 8,
+          "hidden": "!data.heatPumpSgReadyStateId"
         },
         "_heatPumpRecommendedSgState": {
           "type": "state",
@@ -8304,12 +8777,13 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 4,
-          "newLine": true,
           "xs": 12,
+          "sm": 6,
           "md": 4,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled"
         },
         "_heatPumpSgAdviceValidity": {
           "type": "state",
@@ -8318,133 +8792,12 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 8,
           "xs": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8
-        },
-        "_heatPumpSgAdviceReason": {
-          "type": "state",
-          "label": "SG Ready recommendation reason",
-          "oid": "Devices.HeatPump.SGReadyRecommendationReason",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "_heatPumpKnxHeader": {
-          "type": "header",
-          "text": "3. Separate KNX heating and cooling boost requests",
-          "size": 2,
-          "newLine": true
-        },
-        "_heatPumpKnxHelp": {
-          "type": "staticText",
-          "text": "These are internal request/status states only. There is no KNX output mapping or external write release in this version. Heating boost requests available heating-buffer capacity; a DHW-only SG Ready recommendation does not set the KNX heating flag. Cooling boost is a separate optional request and is never SG Ready 4. Cooling requires valid room, flow and dew-point measurements, confirmed cooling status and measured electrical power. The flow target must respect dew point plus safety margin. Existing heat-pump, FET and dew-point protection remains authoritative.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpCoolingBoostEnabled": {
-          "type": "checkbox",
-          "label": "Enable separate cooling boost recommendation (internal only)",
-          "default": false,
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpCoolingRoomTemperatureId": {
-          "type": "objectId",
-          "label": "Room temperature for cooling boost (°C)",
-          "types": [
-            "state"
-          ],
-          "default": "",
           "sm": 6,
-          "newLine": true,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpCoolingDewPointId": {
-          "type": "objectId",
-          "label": "Dew-point temperature for cooling boost (°C)",
-          "types": [
-            "state"
-          ],
-          "default": "",
-          "sm": 6,
-          "xs": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpCoolingFlowTemperatureId": {
-          "type": "objectId",
-          "label": "Measured cooling flow temperature (°C)",
-          "types": [
-            "state"
-          ],
-          "default": "",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "heatPumpCoolingRoomTargetC": {
-          "type": "number",
-          "label": "Requested cooling room target",
-          "unit": "°C",
-          "default": 23,
-          "min": 16,
-          "max": 30,
-          "sm": 4,
-          "newLine": true,
-          "xs": 12,
           "md": 4,
           "lg": 4,
-          "xl": 4
-        },
-        "heatPumpCoolingFlowTargetC": {
-          "type": "number",
-          "label": "Requested cooling flow target",
-          "unit": "°C",
-          "default": 20,
-          "min": 15,
-          "max": 30,
-          "sm": 4,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "heatPumpCoolingDewPointMarginK": {
-          "type": "number",
-          "label": "Cooling dew-point safety margin",
-          "unit": "K",
-          "default": 2,
-          "min": 0.5,
-          "max": 10,
-          "sm": 4,
-          "xs": 12,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "hidden": "!data.heatPumpAdviceEnabled"
         },
         "_heatPumpKnxHeatingStatus": {
           "type": "state",
@@ -8453,12 +8806,167 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 6,
-          "newLine": true,
           "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpAdviceEnabled"
+        },
+        "_heatPumpSgAdviceReason": {
+          "type": "state",
+          "label": "SG Ready recommendation reason",
+          "oid": "Devices.HeatPump.SGReadyRecommendationReason",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled"
+        },
+        "heatPumpMaxBoostEnabled": {
+          "type": "checkbox",
+          "label": "Allow SG Ready 4 maximum-demand recommendation (heating/DHW only)",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled"
+        },
+        "heatPumpMaxBoostOnW": {
+          "type": "number",
+          "label": "PV surplus to enter SG Ready 4 advice",
+          "unit": "W",
+          "default": 5000,
+          "min": 1,
+          "max": 30000,
+          "xs": 12,
+          "sm": 6,
           "md": 6,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpMaxBoostEnabled"
+        },
+        "heatPumpMaxBoostOffW": {
+          "type": "number",
+          "label": "PV surplus to leave SG Ready 4 advice",
+          "unit": "W",
+          "default": 4000,
+          "min": 0,
+          "max": 30000,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpMaxBoostEnabled"
+        },
+        "heatPumpCoolingBoostEnabled": {
+          "type": "checkbox",
+          "label": "Enable separate cooling boost recommendation (internal only)",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled"
+        },
+        "heatPumpCoolingRoomTemperatureId": {
+          "type": "objectId",
+          "label": "Room temperature for cooling boost (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
+        },
+        "heatPumpCoolingDewPointId": {
+          "type": "objectId",
+          "label": "Dew-point temperature for cooling boost (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
+        },
+        "heatPumpCoolingFlowTemperatureId": {
+          "type": "objectId",
+          "label": "Measured cooling flow temperature (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
+        },
+        "heatPumpCoolingRoomTargetC": {
+          "type": "number",
+          "label": "Requested cooling room target",
+          "unit": "°C",
+          "default": 23,
+          "min": 16,
+          "max": 30,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
+        },
+        "heatPumpCoolingFlowTargetC": {
+          "type": "number",
+          "label": "Requested cooling flow target",
+          "unit": "°C",
+          "default": 20,
+          "min": 15,
+          "max": 30,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
+        },
+        "heatPumpCoolingDewPointMarginK": {
+          "type": "number",
+          "label": "Cooling dew-point safety margin",
+          "unit": "K",
+          "default": 2,
+          "min": 0.5,
+          "max": 10,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
         },
         "_heatPumpKnxCoolingStatus": {
           "type": "state",
@@ -8467,11 +8975,12 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 6,
           "xs": 12,
+          "sm": 6,
           "md": 6,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
         },
         "_heatPumpCoolingStatus": {
           "type": "state",
@@ -8480,12 +8989,13 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 12,
-          "newLine": true,
           "xs": 12,
+          "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
         },
         "_heatPumpCoolingValidity": {
           "type": "state",
@@ -8494,38 +9004,13 @@
           "control": "text",
           "controlled": false,
           "doNotSave": true,
-          "sm": 12,
-          "newLine": true,
           "xs": 12,
+          "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "_heatPumpInterfaceHeader": {
-          "type": "header",
-          "text": "4. ISG interface and §14a limits (information only)",
-          "size": 2,
-          "newLine": true
-        },
-        "_heatPumpInterfaceHelp": {
-          "type": "staticText",
-          "text": "ISG register 4258 selects the input mode: SG Ready and PL/LU interpret the input bits differently. In PL/LU mode, input bits 11 mean a power limit, not SG Ready 4. Decode feedback according to the actual configured interface mode. Register 4259 is not implemented here; its unit/scaling is not confirmed, so no writable power-limit field is offered. SG Ready recommendations do not establish a §14a power limit or prove compliance.",
-          "sm": 12,
+          "xl": 12,
           "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "_heatPumpReadOnlyHelp": {
-          "type": "staticText",
-          "text": "The status rows above are read-only Devices.HeatPump states. They show recommendation and feedback separately and do not enable any heat-pump, KNX or ISG output. Source mappings remain visible while recommendations are disabled, so they can be configured and checked before use.",
-          "sm": 12,
-          "newLine": true,
-          "xs": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
         }
       }
     },

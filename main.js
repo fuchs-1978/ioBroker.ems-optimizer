@@ -28,6 +28,8 @@ const {shouldPreserveWallboxOnUnload} = require("./lib/unload-policy");
 const {EXTENSION_SETTINGS} = require("./lib/extension-settings");
 const {OutputMetadata, SUN_SETPOINT, batteryHeadOwnership} = require("./lib/output-metadata");
 const {MarketPrices} = require("./lib/market-prices");
+const {HeatPumpOutput} = require("./lib/heatpump-output");
+const {sources: heatPumpSources} = require("./lib/heatpump-setpoints");
 const heatPumpTelemetryParser = require("./lib/heatpump-telemetry");
 const {normalizeWallboxPowerKW} = require("./lib/wallbox-measurement");
 const batteryTemperatureReserve = require("./lib/battery-temperature-reserve");
@@ -78,6 +80,7 @@ class EmsOptimizer extends utils.Adapter {
         this.unloading = false;
         this.outputInitialization = null;
         this.wallboxOutput = new WallboxOutput(this);
+        this.heatPumpOutput = new HeatPumpOutput(this);
         this.outputMetadata = new OutputMetadata(this);
         this.debugRecorder = new DebugRecorder(this);
         this.dailySummary = new DailySummary(this);
@@ -146,6 +149,7 @@ class EmsOptimizer extends utils.Adapter {
         if (dhwActualMirrorId) this.allowedForeignWriteIds.add(dhwActualMirrorId);
         await this.startEngine();
         this.runEngine('createStates(); createBatteryStates(); createHeatingStates(); createHeatPumpStates(); createEnergyCoordinationStates();');
+        this.engineContext?.createHeatPumpSetpointStates?.();
         await Promise.all([...this.objectPromises.values()]);
         await this.applyNativeVehicleSettings();
         await this.applyNativeEmsSettings();
@@ -164,6 +168,7 @@ class EmsOptimizer extends utils.Adapter {
         await this.outputInitialization;
         if (this.unloading) return;
         this.runEngine(fs.readFileSync(path.join(__dirname, 'lib/engine/bootstrap.js'), 'utf8'));
+        if (this.engineContext) this.heatPumpOutput.start();
         await this.setStateAsync("info.connection", true, true);
         this.appliancePhasesInitialization = this.appliancePhases.initialize().catch(error =>
             this.log.warn(`Appliance phase learning unavailable: ${error.message}`));
@@ -390,6 +395,7 @@ class EmsOptimizer extends utils.Adapter {
             ...(typeof batteryTemperature === "string" && batteryTemperature.trim() ? [batteryTemperature.trim()] : []),
             ...diagnosticIds,
             ...appliancePowerSourceIds(this.config),
+            ...heatPumpSources(this.config),
             ...this.batteryHeadSourceIds()
         ])];
         for (const pattern of patterns) {
@@ -1345,6 +1351,7 @@ class EmsOptimizer extends utils.Adapter {
                 return null;
             }
         };
+        const heatPumpStop = this.heatPumpOutput.stop();
         let instanceRead, batteryStop;
         if (this.engineContext) {
             for (const stop of ['stopDhwOutput', 'stopBatteryOutput', 'stopHeatingOutput', 'stopHeatPumpOutput']) {
@@ -1384,6 +1391,7 @@ class EmsOptimizer extends utils.Adapter {
             stops.push(this.wallboxOutput.stopAll());
             this.setCompatState(`${this.namespace}.Control.RestartHandoffActive`, false, true);
         }
+        stops.push(heatPumpStop);
         if (batteryStop) stops.push(batteryStop);
         stops.push(...this.pendingForeignWrites);
         const results = await Promise.allSettled(stops);

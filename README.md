@@ -38,7 +38,7 @@ Create an instance on first installation. After an install or update, check `ems
 | Up to three go-e wallboxes | Configure connection state, current, power, SoC, charging limits and feedback for each car. Several cars can charge in parallel within the available power and phase limits. Dynamic phase switching uses a separately installed follower script. [Wallbox setup](README.de.md#admin-wallboxen-allgemein) · [Phase follower](docs/phase-follower-v2.md) |
 | SunEnergy XT500 battery | Charge and discharge one to three heads. Each head reports a setpoint (`GS`) and measured AC power (`GP`). The EMS can reserve energy for a high-price window, charge during an authorized cheap window or share PV with a vehicle according to the current storage target. [Battery setup and limits](README.de.md#admin-batteriespeicher) |
 | my-PV heaters | Domestic hot water and the heating buffer each use a separate power command and feedback. Check tank temperatures, available power and releases before commissioning the heaters. [Hot water](README.de.md#admin-warmwasser-heizstab) · [Heating buffer](README.de.md#admin-heizpuffer) |
-| Heat pump | Map electrical power, temperatures and measured SG Ready status, for example from Stiebel Eltron WPM/ISG. The EMS publishes recommendations. The heat pump's existing controller operates its actuators. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
+| Heat pump | Preview optional Stiebel WPM/ISG comfort setpoints for two heating circuits and hot water. Separate write permission enables tariff and PV shifts. SG Ready stays advisory. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
 | Household appliances | Schedule dishwasher and dryer programs with remote start, status and a metered power profile. A compatible refrigerator with a writable temperature setpoint and feedback can pre-cool during surplus or a cheap window. [Device setup](README.de.md#admin-geräte) |
 
 ## Energy dashboard and vehicle charging
@@ -101,6 +101,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-alpha.370 (2026-12-12)
+
+- Preview and optionally adjust WPM comfort temperatures by tariff, measured PV surplus and room temperature. The redesigned heat pump tab shows the target, reason and readback for each circuit. [Release notes](docs/release-0.17.0-alpha.370.md)
 
 ### 0.17.0-alpha.369 (2026-12-11)
 
