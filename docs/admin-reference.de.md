@@ -1069,6 +1069,10 @@ Elektrische Leistung mit richtiger W/kW-Einheit und Gesamt-/Invertermessumfang z
 
 ## Diagnose, SQL und Datenqualität
 
+Findet der Adapter beim Start eine reguläre `.segment-tmp` mit 0 Byte, sichert er sie im selben Journalverzeichnis unter der zusätzlichen Endung `.quarantined`. Das Startprotokoll nennt die Anzahl neu verschobener Dateien. Der JSON-Datenpunkt `Debug.Shadow.RecordJournalStatus` enthält anschließend im Feld `lastEmptySegmentTemp` den ursprünglichen Dateinamen, den Beobachtungszeitpunkt und `sqlCoverage: "unknown"`. Die SQL-Zustellung des damaligen Schreibversuchs bleibt ungeklärt.
+
+Ist das übrige Journal intakt, kann `Diagnostics.Recorder` wieder „arbeitsfähig“ melden. Eine unlesbare temporäre Datei mit Inhalt oder ein beschädigtes fertiges Segment löst „gestört“ aus und bleibt zur Prüfung erhalten.
+
 Wichtige Bereiche unter `ems-optimizer.0`:
 
 | Objektbereich | Aussage |

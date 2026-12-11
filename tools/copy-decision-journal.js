@@ -6,7 +6,7 @@ const {createHash} = require('node:crypto');
 const Journal = require('../lib/decision-record-journal');
 const {syncJournalPath} = require('../lib/journal-location');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const allowed = /^(?:\d{16}\.(?:json|tmp|retired|retire-tmp)|\d{16}-\d{16}\.(?:segment|segment-tmp)|health\.json|verification\.json|\.health\.tmp|\.verification\.tmp|\.ems-journal-copy-ready)$/;
+const allowed = /^(?:\d{16}\.(?:json|tmp|retired|retire-tmp)|\d{16}-\d{16}\.(?:segment|segment-tmp(?:\.quarantined)?)|health\.json|verification\.json|\.health\.tmp|\.verification\.tmp|\.ems-journal-copy-ready)$/;
 const MAX_FILE = 8 * 1024 * 1024 + 8192, MAX_TOTAL = 256 * 1024 * 1024;
 async function bounded(file) {
     const stat = await fs.lstat(file);
@@ -45,10 +45,23 @@ async function copyJournal({source, destination, namespace = 'ems-optimizer.0', 
     for (const name of names) {
         const original = await bounded(path.join(realSource, name)); totalBytes += original.size;
         if (totalBytes > MAX_TOTAL) throw new Error('Journal exceeds bounded copy capacity');
+        if (name.endsWith('.quarantined')) {
+            if (original.size !== 0) throw new Error('Quarantined segment contains data; source retained for inspection');
+            const active = name.slice(0, -'.quarantined'.length);
+            if (snapshot.has(active)) {
+                // Preserve both names of an interrupted quarantine so the copy can finish it.
+                const [sourceTemp, archived] = await Promise.all([active, name].map(item =>
+                    fs.lstat(path.join(realSource, item), {bigint: true})));
+                if (sourceTemp.dev === archived.dev && sourceTemp.ino === archived.ino) {
+                    await fs.link(path.join(destination, active), path.join(destination, name));
+                    continue;
+                }
+            }
+        }
         snapshot.set(name, hash(original.data));
         if (name === '.ems-journal-copy-ready') continue;
         const segment = /^(\d{16})-(\d{16})\.(segment|segment-tmp)$/.exec(name);
-        if (legacy && segment) {
+        if (legacy && segment && !(segment[3] === 'segment-tmp' && original.size === 0)) {
             const records = parser._parseSegment(original.data.toString('utf8'), segment[1], segment[2]);
             for (const record of records) {
                 const envelope = {schema: 1, id: record.id, recordSession: record.recordSession,

@@ -133,6 +133,109 @@ test('a pinned segment read neither blocks new appends nor allows its checkpoint
     } finally {gate.resolve(); await reading; await j.close();}
 });
 
+test('startup quarantines empty segment temporaries once and preserves originals and unknown SQL coverage', async t => {
+    const j = await journal(t), originals = frames(2);
+    await j.appendBatch(originals);
+    const final = [...j.segments.keys()][0];
+    await j.close();
+    const orphan = '0000000012039146-0000000012039146.segment-tmp';
+    const file = name => path.join(j.directory, name);
+    await fs.writeFile(file(final + '-tmp'), '');
+    await fs.writeFile(file(orphan), '');
+    const recovered = new Journal({directory: j.directory, now: () => 4000});
+    const health = await recovered.initialize();
+    assert.equal(health.integrityValid, true);
+    assert.equal(health.invalidFiles, 0);
+    assert.equal(health.capacityVerified, true);
+    assert.equal(health.quarantinedEmptySegmentsThisStart, 2);
+    const observation = {file: orphan, observedAt: 4000, sqlCoverage: 'unknown'};
+    assert.deepEqual(health.lastEmptySegmentTemp, observation);
+    assert.equal(health.recoveredRecords, 0);
+    assert.equal(health.sqlConfirmedRecords, 0);
+    assert.equal(health.bytes, (await fs.stat(file(final))).size);
+    assert.deepEqual((await recovered.readBatch()).map(entry => entry.payload), originals);
+    for (const temporary of [final + '-tmp', orphan]) {
+        await assert.rejects(fs.stat(file(temporary)), {code: 'ENOENT'});
+        assert.equal((await fs.stat(file(temporary + '.quarantined'))).size, 0);
+    }
+    await recovered.close();
+    const next = new Journal({directory: j.directory});
+    const nextHealth = await next.initialize();
+    assert.equal(nextHealth.quarantinedEmptySegmentsThisStart, 0);
+    assert.deepEqual(nextHealth.lastEmptySegmentTemp, observation);
+    assert.equal((await next.append(frames(1, 'next')[0])).id, '0000000012039147');
+    await next.close();
+    await fs.unlink(file(orphan + '.quarantined'));
+    const cleaned = new Journal({directory: j.directory});
+    assert.deepEqual((await cleaned.initialize()).lastEmptySegmentTemp, observation);
+    await cleaned.close();
+});
+
+test('archived empty segments reserve ordinals without consuming active capacity', async t => {
+    const directory = await dir(t);
+    for (let n = 1; n <= 4; n++) {
+        const id = String(n).padStart(16, '0');
+        await fs.writeFile(path.join(directory, `${id}-${id}.segment-tmp.quarantined`), '');
+    }
+    const j = new Journal({directory, maxRecords: 1, maxPendingRecords: 1});
+    assert.equal((await j.initialize()).integrityValid, true);
+    assert.equal((await j.append(frames(1)[0])).id, '0000000000000005');
+    await j.close();
+});
+
+test('truncated temporaries, empty final segments and legacy temporaries stay invalid', async t => {
+    const directory = await dir(t);
+    const damaged = [
+        ['0000000000000001-0000000000000001.segment-tmp', '{"schema":'],
+        ['0000000000000002-0000000000000002.segment', ''],
+        ['0000000000000003.tmp', ''],
+    ];
+    for (const [name, content] of damaged) await fs.writeFile(path.join(directory, name), content);
+    const j = new Journal({directory});
+    const health = await j.initialize();
+    assert.equal(health.invalidFiles, damaged.length);
+    assert.equal(health.integrityValid, false);
+    assert.equal(health.lastEmptySegmentTemp, undefined);
+    for (const [name, content] of damaged)
+        assert.equal(await fs.readFile(path.join(directory, name), 'utf8'), content);
+    await j.close();
+});
+
+test('interrupted quarantine keeps the active file until its evidence is durable and retries on startup', async t => {
+    const directory = await dir(t);
+    const name = '0000000000000007-0000000000000007.segment-tmp';
+    const file = path.join(directory, name);
+    await fs.writeFile(file, '');
+    const interrupted = new Journal({directory, fileSystem: {...fs, async rename(from, to) {
+        if (to.endsWith('health.json')) throw new Error('injected health checkpoint failure');
+        return fs.rename(from, to);
+    }}});
+    assert.equal((await interrupted.initialize()).integrityValid, false);
+    assert.equal((await fs.stat(file)).size, 0);
+    assert.equal((await fs.stat(file + '.quarantined')).size, 0);
+    await interrupted.close();
+    const retry = new Journal({directory});
+    const health = await retry.initialize();
+    assert.equal(health.integrityValid, true);
+    assert.equal(health.quarantinedEmptySegmentsThisStart, 1);
+    await assert.rejects(fs.stat(file), {code: 'ENOENT'});
+    await retry.close();
+});
+
+test('an occupied quarantine filename retains both files for inspection', async t => {
+    const directory = await dir(t);
+    const file = path.join(directory, '0000000000000005-0000000000000005.segment-tmp');
+    await fs.writeFile(file, '');
+    await fs.writeFile(file + '.quarantined', 'earlier evidence');
+    const j = new Journal({directory});
+    const health = await j.initialize();
+    assert.equal(health.invalidFiles, 2);
+    assert.equal(health.quarantinedEmptySegmentsThisStart ?? 0, 0);
+    assert.equal((await fs.stat(file)).size, 0);
+    assert.equal(await fs.readFile(file + '.quarantined', 'utf8'), 'earlier evidence');
+    await j.close();
+});
+
 test('corrupt segment checksum yields no prefix; restart retains all bytes and invalid coverage', async t => {
     const j = await journal(t); await j.appendBatch(frames(4));
     const file = path.join(j.directory, [...j.segments.keys()][0]), before = await fs.readFile(file, 'utf8');
