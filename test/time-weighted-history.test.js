@@ -239,3 +239,19 @@ test('invalid timestamps in a limit-sized reply cannot hide raw response truncat
     assert.equal(calls, 3); assert.equal(result.length, 2);
     assert.ok(result.every(row => row.val === 400));
 });
+
+test('ordered SQL repairs replace the half-open interval and keep old samples after empty replies', async () => {
+    const calls = [];
+    const h = harness({read: (id, from, to) => {
+        calls.push([from, to]);
+        if (from === STEP) return [{ts: String(STEP), val: 9}, {ts: 3 * STEP, val: 7}, {ts: to, val: 99}];
+        return [];
+    }});
+    h.run(`getHistory = read;
+        historySourceCache.set(historySourceKey('temp','average',false), {start: 0, end: 86400000,
+            empty: [[900000,3600000]], values: [0,1,2,3,4,94,95].map(i=>({ts:i*900000,val:i}))})`);
+    const result = await h.run("getHistoryChunked('temp',0,86400000,'average')");
+    assert.deepEqual(calls, [[STEP, 4 * STEP], [94 * STEP, DAY]]);
+    assert.deepEqual(Array.from(result, row => [row.ts, row.val]), [[0, 0], [String(STEP), 9], [3 * STEP, 7],
+        [4 * STEP, 4], [94 * STEP, 94], [95 * STEP, 95]]);
+});

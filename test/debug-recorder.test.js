@@ -999,3 +999,22 @@ test('decision snapshot retains the structured GZF provenance and rejects malfor
     f.put('ems.0.Control.GridOperatorCalculation_JSON',JSON.stringify({large:'x'.repeat(20001)}));
     assert.equal(f.recorder.snapshot().control.gridOperatorCalculation,null);
 });
+
+test('incremental history handles multibyte trimming, escapes, eviction and independent rings byte-exactly', () => {
+    const {recorder} = fixture();
+    const ring = [], expected = [], other = [{label: 'unrelated'}];
+    for (let i = 0; i < 12; i++) {
+        const item = {i, label: '🌡ä"\\\n'.repeat(15000 + i * 1200)};
+        ring.push(item); expected.push(item);
+        let json = JSON.stringify(expected);
+        while (Buffer.byteLength(json) > 2 * 1024 * 1024) {
+            expected.splice(0, Math.max(1, Math.ceil(expected.length * (1 - 2 * 1024 * 1024 / Buffer.byteLength(json)))));
+            json = JSON.stringify(expected);
+        }
+        assert.equal(recorder.serializeRing(ring), json);
+        assert.equal(recorder.serializeRing(other), JSON.stringify(other));
+    }
+    assert.ok(ring.length < 12);
+    assert.deepEqual(ring, expected);
+    assert.equal(recorder.serializeRing([{text: 'ä'.repeat(1024 * 1024)}]), '[]');
+});

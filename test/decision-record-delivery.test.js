@@ -1425,3 +1425,22 @@ test('alpha144 real journal persists a late exact confirmation across restart', 
         assert.equal(journal.health().sqlConfirmedRecords, 1);
     } finally {t.mock.timers.reset(); await journal.close(); await fs.rm(directory, {recursive: true, force: true});}
 });
+
+test('a tight encoded batch budget publishes the fitting prefix and resumes without an accidental skip', async () => {
+    const h = fixture(8, {bundleOriginals: true, maxWritesPerTick: 4, maxOriginalsPerTick: 8,
+        maxReadOriginalBytes: 512 * 1024});
+    for (const [i, entry] of h.entries.entries()) {
+        const padding = Array.from({length: 40}, (_, j) => createHash('sha256').update(i + '-' + j).digest('hex'));
+        entry.payload = JSON.stringify({...JSON.parse(entry.payload), padding});
+        entry.payloadBytes = Buffer.byteLength(entry.payload);
+        entry.sha256 = createHash('sha256').update(entry.payload).digest('hex');
+    }
+    const first = packOriginals(h.entries.slice(0, 3).map(entry => entry.payload));
+    h.delivery.maxBatchBytes = Buffer.byteLength(first);
+    await h.delivery.publishBatch(true);
+    assert.deepEqual(h.publications, [first]);
+    assert.equal(h.delivery.cursor, h.entries[2].id);
+    for (let i = 0; i < 5; i++) await h.delivery.publishBatch(true);
+    assert.deepEqual(h.publications.flatMap(unpackOriginals), h.entries.map(entry => entry.payload));
+    assert.equal(h.stored.size, 8);
+});

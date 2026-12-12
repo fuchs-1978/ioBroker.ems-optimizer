@@ -573,7 +573,23 @@ async function worker(tree) {
         const recordLoss = h.journal.lossDiagnostics.record.bind(h.journal.lossDiagnostics);
         h.journal.lossDiagnostics.record = (value, count, journal) =>
             recordLoss(value, count, historicalAppendHealth(structuredClone(journal)));
-        h.recorder.enqueueDurableBatch = Shadow.prototype.enqueueDurableBatch;
+        if (!h.recorder) return; // Journal-only restart fixture.
+        const enqueue = Shadow.prototype.enqueueDurableBatch;
+        if (typeof h.recorder.recordEncoder.encodeQueued === 'function') {
+            h.recorder.enqueueDurableBatch = enqueue;
+        } else {
+            // Pre-371 fixtures pass an isolated object and its charged size.
+            // Adapt only the queue representation. Keep the historical
+            // encoder and compare every resulting byte, including health.
+            h.recorder.enqueueDurableBatch = function (entry, size, journal) {
+                const bytes = Buffer.from(JSON.stringify(entry));
+                assert.equal(bytes.length, size);
+                return enqueue.call(this, bytes, entry.recordSequence, journal);
+            };
+            h.recorder.recordEncoder.encodeQueued = function (bytes, recording) {
+                return this.encode({...JSON.parse(bytes.toString('utf8')), recording});
+            };
+        }
     };
 
     // Reuse the existing gated real-file fixture with a controlled clock.
@@ -616,7 +632,7 @@ async function worker(tree) {
         const Journal = require(path.join(tree, 'lib/decision-record-journal'));
         const reopened = new Journal({directory: h.directory, now: h.now});
         await reopened.initialize();
-        pinRecorderDrainPolicy({journal: reopened, recorder: {}});
+        pinRecorderDrainPolicy({journal: reopened});
         record(await reopened.readBatch({limit: 512, maxBytes: 16 * 1024 * 1024}));
         record(reopened.health()); await reopened.close();
     } finally {

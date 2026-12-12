@@ -1094,7 +1094,7 @@ beschrieben. `recorderJournalRoot` ist eine optionale native Wartungseinstellung
 und setzt eine vorher geprüfte Offline-Kopie voraus. Keine automatische Migration
 oder Datenbankänderung durch die Installation.
 
-Support und Fehlermeldungen: [GitHub Issues](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues), Hinweise in [SUPPORT.md](../SUPPORT.md). Eine öffentliche Kontakt-E-Mail ist bislang nicht festgelegt.
+Support und Fehlermeldungen: [GitHub Issues](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues), Hinweise in [SUPPORT.md](../SUPPORT.md). Dort findest du auch die Kontaktadresse des Maintainers.
 
 Die Batteriestrategie-Vorschau in .165 bereitet Zielhaltung und Feinregelung, begrenzte Fahrzeugunterstützung sowie nächtlichen Mindestbedarf vor. Sie schaltet keine Hardware frei und ändert keine produktive Ladeplanung. [Grenzen und Voraussetzungen](release-0.17.0-alpha.165.md).
 
