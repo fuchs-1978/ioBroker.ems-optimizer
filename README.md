@@ -4,6 +4,8 @@
 
 [![Test and Release](https://github.com/fuchs-1978/ioBroker.ems-optimizer/actions/workflows/test-and-release.yml/badge.svg?branch=main)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/actions/workflows/test-and-release.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+[![Reported ioBroker installations](https://iobroker.live/badges/ems-optimizer-installed.svg)](https://www.iobroker.dev/api/adapter/ems-optimizer/stats) [![Monthly npm downloads](https://img.shields.io/npm/dm/iobroker.ems-optimizer?label=downloads%2Fmonth)](https://www.npmjs.com/package/iobroker.ems-optimizer) [![Latest npm alpha](https://img.shields.io/npm/v/iobroker.ems-optimizer/alpha)](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) [![GitHub stars](https://img.shields.io/github/stars/fuchs-1978/ioBroker.ems-optimizer?style=flat&label=stars)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/stargazers)
+
 **[Deutsche Anleitung](README.de.md)** · [Quick start](#from-the-grid-meter-to-the-first-device) · [Devices](#integrations) · [Diagnostics](#diagnostics) · [Changelog](#changelog)
 
 EMS Optimizer coordinates home battery storage, up to three EVs, heating and appliances. It uses measured power, solar forecasts and electricity prices to decide when to charge, heat or wait.
