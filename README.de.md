@@ -2,6 +2,8 @@
 
 <img align="right" src="admin/ems-optimizer.png" width="104" alt="EMS Optimizer">
 
+[![Gemeldete ioBroker-Installationen](https://iobroker.live/badges/ems-optimizer-installed.svg)](https://www.iobroker.dev/api/adapter/ems-optimizer/stats) [![npm-Downloads pro Monat](https://img.shields.io/npm/dm/iobroker.ems-optimizer?label=Downloads%2FMonat)](https://www.npmjs.com/package/iobroker.ems-optimizer) [![Aktuelle npm-Alpha](https://img.shields.io/npm/v/iobroker.ems-optimizer/alpha)](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) [![GitHub-Sterne](https://img.shields.io/github/stars/fuchs-1978/ioBroker.ems-optimizer?style=flat&label=Sterne)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/stargazers)
+
 [English overview](README.md) · [Admin-Feldreferenz](docs/admin-reference.de.md) · [Versionsänderungen](README.md#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
 **Entwicklungs-Alpha für Testinstallationen.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
