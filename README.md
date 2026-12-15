@@ -126,6 +126,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-beta.1
+
+- First beta based on alpha.372. This release promotes the existing feature set and does not change control behavior. [Release notes](docs/release-0.17.0-beta.1.md)
+
 ### 0.17.0-alpha.372 (2026-12-15)
 
 - Check a sudden drop in reported charge after completing a metered morning charge. A second reading, a break in metering or insufficient time to recharge ends the wait. The maximum wait is 20 minutes.
@@ -149,12 +153,6 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 ### 0.17.0-alpha.367 (2026-12-08)
 
 - Coordinate three morning charges on separate phases to smooth the load and keep a 15-minute reserve within the low tariff. [Release notes](docs/release-0.17.0-alpha.367.md)
-
-### 0.17.0-alpha.366 (2026-12-08)
-
-- End a completed morning grid charge when its next valid allocation has no further charging budget. Compare tariff windows to millisecond precision to avoid brief current spikes near the end of the cheap block. [Release notes](docs/release-0.17.0-alpha.366.md)
-
-[Changes from Alpha 365 through earlier versions](CHANGELOG_OLD.md) · [Alpha 351](docs/release-0.17.0-alpha.351.md) · [Published versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions)
 
 ## Support
 

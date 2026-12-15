@@ -2,6 +2,12 @@
 
 Older release summaries for EMS Optimizer. See [README.md](README.md#changelog) for the current release.
 
+## 0.17.0-alpha.366 (2026-12-08)
+
+- End a completed morning grid charge when its next valid allocation has no further charging budget. Compare tariff windows to millisecond precision to avoid brief current spikes near the end of the cheap block. [Release notes](docs/release-0.17.0-alpha.366.md)
+
+[Changes from Alpha 365 through earlier versions](CHANGELOG_OLD.md) · [Alpha 351](docs/release-0.17.0-alpha.351.md) · [Published versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions)
+
 ## 0.17.0-alpha.365 (2026-12-07)
 
 - Adjust overlapping morning charges on separate phases to reduce the modeled peak within the low tariff. [Release notes](docs/release-0.17.0-alpha.365.md)

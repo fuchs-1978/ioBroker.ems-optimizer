@@ -83,10 +83,10 @@ jobs:
           const assert = require('node:assert/strict');
           const fs = require('node:fs');
           const version = require('./package.json').version;
-          assert.match(version, /^\d+\.\d+\.\d+(?:-alpha\.\d+)?$/);
+          assert.match(version, /^\d+\.\d+\.\d+(?:-(?:alpha|beta)\.\d+)?$/);
           assert.equal(process.env.GITHUB_REF_NAME, 'v' + version);
           assert.equal(require('./io-package.json').common.version, version);
-          const channel = version.includes('-alpha.') ? 'alpha' : 'latest';
+          const channel = version.match(/-(alpha|beta)\.\d+$/)?.[1] ?? 'latest';
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'channel=' + channel + '\n');
           JS
       - name: Publish the tested package using npm trusted publishing
