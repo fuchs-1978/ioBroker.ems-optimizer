@@ -126,6 +126,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-alpha.372 (2026-12-15)
+
+- Check a sudden drop in reported charge after completing a metered morning charge. A second reading, a break in metering or insufficient time to recharge ends the wait. The maximum wait is 20 minutes.
+
 ### 0.17.0-alpha.371 (2026-12-12)
 
 - Reduce queue memory, reuse unchanged diagnostic rows and refresh ordered history in place. Compress fitting SQL bundles once and skip repeat reads of files awaiting confirmation. Preserve the last daily summary when startup is interrupted. [Measurements and release notes](docs/release-0.17.0-alpha.371.md)
@@ -151,10 +155,6 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 - End a completed morning grid charge when its next valid allocation has no further charging budget. Compare tariff windows to millisecond precision to avoid brief current spikes near the end of the cheap block. [Release notes](docs/release-0.17.0-alpha.366.md)
 
 [Changes from Alpha 365 through earlier versions](CHANGELOG_OLD.md) · [Alpha 351](docs/release-0.17.0-alpha.351.md) · [Published versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions)
-
-### 0.17.0-alpha.331 (2026-11-25)
-
-- The regular departure charge ends at the vehicle’s minimum SoC. PV can continue charging to the normal target. Charging to that upper target from the grid requires the wallbox’s separate permission. [Release notes](docs/release-0.17.0-alpha.331.md)
 
 ## Support
 
