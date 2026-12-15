@@ -1786,3 +1786,69 @@ test('plan decoding reuses identical text but never retains invalid or replaced 
     h.states.delete(id);
     assert.equal(read().length, 0);
 });
+
+function stoppedMorningCharge() {
+    let now = new Date(2026, 11, 15, 4, 51, 23).getTime();
+    const h = engine({wb0SocEstimationEnabled: true, wb0CapacityKWh: 32.3, wb0SocEfficiencyPct: 90,
+        wb0CommissioningMaxA: 32, wb0MinimumSocByDepartureEnabled: true},
+    class extends Date { static now() { return now; } });
+    h.run("CFG.dp.wallboxSocMeasuredAt[0] = ''");
+    h.put('DP_WB0_MIN_SOC', 75);
+    h.put('ems.0.Config.Wallbox0VehicleCapacity_kWh', 32.3);
+    h.put('ems.0.Vehicles.Wallbox0.MobilityReserve_pct', 20);
+    h.put('ems.0.Vehicles.Wallbox0.Connected', true);
+    h.put('DP_WB0_SOC', 74);
+    const tick = (seconds, report, energy = 10.36) => {
+        now += seconds * 1000;
+        if (report !== undefined) h.put('DP_WB0_SOC', report);
+        h.put('DP_WB0_SOC_ENERGY', energy);
+        return h.run('vehicleSocSample(0)');
+    };
+    tick(0, 74, 10);
+    tick(60);
+    h.put('DP_WB0_CAR', 4);
+    for (let i = 0; i < 18; i++) tick(60);
+    return {h, tick};
+}
+
+test('morning minimum survives a single delayed 70% report after stopping at 75%', () => {
+    const {tick} = stoppedMorningCharge();
+    const pending = tick(60, 70);
+    assert.equal(pending.reported, 70);
+    assert.ok(pending.value >= 75);
+    assert.equal(pending.reason, 'morning-drop-pending');
+    for (let i = 0; i < 15; i++) assert.ok(tick(60).value >= 75);
+    assert.equal(tick(57, 77).value, 77);
+});
+
+test('second lower measurement, departure pressure or broken continuity releases the morning hold', () => {
+    for (const reason of ['confirmation', 'deadline', 'gap', 'unplug', 'reserve']) {
+        const {h, tick} = stoppedMorningCharge();
+        assert.equal(tick(60, 70).reason, 'morning-drop-pending');
+        if (reason === 'deadline') h.put('ems.0.Config.Wallbox0MaxPower_W', 1380);
+        if (reason === 'unplug') h.put('DP_WB0_CAR', 1);
+        if (reason === 'reserve') h.put('ems.0.Vehicles.Wallbox0.MobilityReserve_pct', 72);
+        const next = tick(reason === 'gap' ? 65 : 10, reason === 'confirmation' ? 70 : undefined);
+        assert.notEqual(next.reason, 'morning-drop-pending', reason);
+        assert.equal(next.ledger.pendingMorningDrop, undefined);
+        if (reason !== 'unplug') assert.ok(next.value < 75, reason);
+    }
+});
+
+test('polling one suspect morning sample cannot extend the 20 minute timeout', () => {
+    const {tick} = stoppedMorningCharge();
+    assert.equal(tick(60, 72).reason, 'morning-drop-pending');
+    for (let i = 0; i < 19; i++) assert.ok(tick(60).value >= 75);
+    assert.equal(tick(60).value, 72);
+});
+
+test('a clocked vehicle report and a running vehicle bypass morning confirmation', () => {
+    for (const clock of [true, false]) {
+        const {h, tick} = stoppedMorningCharge();
+        if (clock) {
+            h.run("CFG.dp.wallboxSocMeasuredAt[0] = 'clock'");
+            h.put('clock', h.run('Date.now()') + 60000);
+        } else h.put('DP_WB0_CAR', 2);
+        assert.equal(tick(60, 70).value, 70);
+    }
+});

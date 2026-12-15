@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-alpha.371",
+    "version": "0.17.0-alpha.372",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-alpha.372": {
+        "en": "Check a sudden lower charge reading before restarting a completed morning charge.",
+        "de": "Nach abgeschlossener Morgenladung prüft der Adapter einen plötzlichen SoC-Abfall vor dem Neustart.",
+        "es": "Se comprueba una caída repentina del nivel de batería antes de reanudar la carga matinal.",
+        "fr": "Une baisse soudaine du niveau de batterie est vérifiée avant de relancer la recharge du matin.",
+        "it": "Verifica un calo improvviso della carica prima di riavviare la ricarica mattutina.",
+        "nl": "Controleer een plotselinge daling van de acculading voordat de ochtendlading opnieuw start.",
+        "pl": "Sprawdzenie nagłego spadku poziomu baterii przed wznowieniem porannego ładowania.",
+        "pt": "Verificação de uma queda súbita do nível da bateria antes de retomar a carga matinal.",
+        "ru": "Проверка резкого снижения уровня заряда перед повторным запуском утренней зарядки.",
+        "uk": "Перевірка раптового падіння рівня заряду перед повторним запуском ранкового заряджання.",
+        "zh-cn": "完成早晨充电后，先核实电量骤降情况，再决定是否重新充电。"
+      },
       "0.17.0-alpha.371": {
         "en": "Reduce memory use in the recorder queue and speed up diagnostic exports, SQL verification and history updates.",
         "de": "Die Aufzeichnung braucht weniger Pufferspeicher. Diagnoseexport, SQL-Prüfung und das Aktualisieren der Historie laufen schneller.",
@@ -81,19 +94,6 @@
         "ru": "Утренняя зарядка от сети завершается при достижении минимального заряда, если дополнительная мощность не выделена. Устранены кратковременные скачки тока в конце периода дешёвого тарифа.",
         "uk": "Ранкове заряджання від мережі завершується після досягнення мінімального заряду, якщо додаткової потужності не виділено. Усунуто короткочасні стрибки струму наприкінці періоду дешевого тарифу.",
         "zh-cn": "达到最低电量且没有额外充电功率可用时，停止清晨从电网充电。修复了低电价时段结束前因舍入误差造成的短暂充电电流突增。"
-      },
-      "0.17.0-alpha.331": {
-        "en": "Departure charging stops at the minimum vehicle SoC. Grid charging to the upper target requires a separate per-vehicle option.",
-        "de": "Die Abfahrtsladung endet am Mindest-SoC. Netzladung bis zum oberen Ziel lässt sich je Fahrzeug zusätzlich freigeben.",
-        "es": "La carga para la salida termina en el SoC mínimo. La carga desde la red hasta el objetivo superior requiere una opción adicional por vehículo.",
-        "fr": "La recharge pour le départ s’arrête au niveau minimal. Une option par véhicule autorise la recharge sur le réseau jusqu’à la cible supérieure.",
-        "it": "La ricarica per la partenza termina al SoC minimo. Un’opzione per veicolo consente la ricarica dalla rete fino all’obiettivo superiore.",
-        "nl": "Laden voor vertrek stopt bij de minimale laadstatus. Netladen tot de hogere doellaadstatus is per voertuig apart in te schakelen.",
-        "pl": "Ładowanie przed wyjazdem kończy się po osiągnięciu minimalnego poziomu. Dodatkowa opcja dla każdego pojazdu pozwala ładować z sieci do wyższego celu.",
-        "pt": "O carregamento para a partida termina no estado de carga mínimo. Uma opção por veículo permite carregar pela rede até ao objetivo superior.",
-        "ru": "Зарядка к отъезду завершается на минимальном уровне. Для каждого автомобиля можно отдельно разрешить зарядку от сети до верхней цели.",
-        "uk": "Заряджання до від’їзду завершується на мінімальному рівні. Для кожного автомобіля можна окремо дозволити заряджання від мережі до верхньої цілі.",
-        "zh-cn": "出发充电在达到最低电量时结束。每辆车都可单独启用电网充电至更高目标电量的选项。"
       }
     },
     "titleLang": {
