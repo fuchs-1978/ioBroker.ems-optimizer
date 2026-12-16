@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   promote-beta1:
-    if: github.event.head_commit.message == 'ops: promote validated 0.17.0-beta.1 to npm latest'
+    if: >-
+      github.event.head_commit.message == 'ops: promote validated 0.17.0-beta.1 to npm latest'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,7 +37,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse v0.17.0-beta.1^{commit})" = a058572b52259ad68fabd05b1df08ec25d0a465d
-          test "$(git rev-parse HEAD^)" = a058572b52259ad68fabd05b1df08ec25d0a465d
+          git merge-base --is-ancestor a058572b52259ad68fabd05b1df08ec25d0a465d HEAD
+          test "$(git diff --name-only a058572b52259ad68fabd05b1df08ec25d0a465d HEAD)" = .github/workflows/test-and-release.yml
           test "$(node -p "require('./package.json').version")" = 0.17.0-beta.1
       - name: Install npm CLI supporting OIDC dist-tags
         run: |
