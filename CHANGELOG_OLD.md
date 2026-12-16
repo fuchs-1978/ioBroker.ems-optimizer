@@ -2,6 +2,10 @@
 
 Older release summaries for EMS Optimizer. See [README.md](README.md#changelog) for the current release.
 
+## 0.17.0-alpha.367 (2026-12-08)
+
+- Coordinate three morning charges on separate phases to smooth the load and keep a 15-minute reserve within the low tariff. [Release notes](docs/release-0.17.0-alpha.367.md)
+
 ## 0.17.0-alpha.366 (2026-12-08)
 
 - End a completed morning grid charge when its next valid allocation has no further charging budget. Compare tariff windows to millisecond precision to avoid brief current spikes near the end of the cheap block. [Release notes](docs/release-0.17.0-alpha.366.md)

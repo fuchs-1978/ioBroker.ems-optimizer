@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.1",
+    "version": "0.17.0-beta.2",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.2": {
+        "en": "Update the npm version badge and beta installation instructions. Control behavior is unchanged.",
+        "de": "npm-Versionsbadge und Beta-Installationsanleitung aktualisiert. Das Regelverhalten bleibt gleich.",
+        "es": "Actualización de la insignia de npm y de las instrucciones de instalación beta. El control no cambia.",
+        "fr": "Mise à jour du badge npm et des instructions d’installation bêta. La régulation reste inchangée.",
+        "it": "Aggiornamento del badge npm e delle istruzioni di installazione beta. La regolazione rimane invariata.",
+        "nl": "npm-versiebadge en bèta-installatie-instructies bijgewerkt. Het regelgedrag blijft gelijk.",
+        "pl": "Zaktualizowano oznaczenie wersji npm i instrukcje instalacji beta. Sterowanie pozostaje bez zmian.",
+        "pt": "Atualização do emblema npm e das instruções de instalação beta. O controlo mantém-se.",
+        "ru": "Обновлены значок версии npm и инструкции по установке бета-версии. Управление не изменилось.",
+        "uk": "Оновлено значок версії npm та інструкції зі встановлення бета-версії. Керування не змінилося.",
+        "zh-cn": "更新 npm 版本徽章和 Beta 安装说明，控制逻辑保持不变。"
+      },
       "0.17.0-beta.1": {
         "en": "First beta based on alpha.372. Control behavior is unchanged.",
         "de": "Erste Beta auf Basis von Alpha.372. Das Regelverhalten bleibt gleich.",
@@ -81,19 +94,6 @@
         "ru": "Небольшие изменения тока в четверти часа с низкой нагрузкой выравнивают три ночные зарядки. При заметных изменениях уровня заряда оставшаяся энергия распределяется заново.",
         "uk": "Невеликі зміни струму в 15-хвилинні інтервали з низьким навантаженням вирівнюють три нічні заряджання. За суттєвих змін рівня заряду залишок енергії розподіляється заново.",
         "zh-cn": "在负荷较低的15分钟时段微调电流，平滑三辆车的夜间充电功率。电量明显变化时，重新统筹分配剩余充电量。"
-      },
-      "0.17.0-alpha.367": {
-        "en": "Coordinate three single-phase morning charges in the low-tariff window and plan to reach all three minimum charge levels at least 15 minutes before it ends.",
-        "de": "Drei einphasige Morgenladungen im Niedertarif gemeinsam planen, sodass alle drei Fahrzeuge ihr Mindestladeziel möglichst schon 15 Minuten vor Tarifende erreichen.",
-        "es": "Coordinar la carga monofásica de tres vehículos para que alcancen su nivel mínimo de carga al menos 15 minutos antes del fin de la tarifa reducida, cuando sea posible.",
-        "fr": "Coordonner la recharge monophasée de trois véhicules pour atteindre leurs niveaux de charge minimaux, si possible au moins 15 minutes avant la fin des heures creuses.",
-        "it": "Coordinare la ricarica monofase di tre veicoli per raggiungere, quando possibile, i livelli minimi di carica almeno 15 minuti prima della fine della fascia a tariffa ridotta.",
-        "nl": "De eenfasige laadsessies van drie voertuigen op elkaar afstemmen, zodat ze indien mogelijk hun minimale laadniveau minstens 15 minuten voor het einde van het lage tarief bereiken.",
-        "pl": "Koordynacja jednofazowego ładowania trzech pojazdów tak, by w miarę możliwości osiągnęły minimalny poziom naładowania co najmniej 15 minut przed końcem tańszej taryfy.",
-        "pt": "Coordenar a recarga monofásica de três veículos para que, sempre que possível, atinjam o nível mínimo de carga pelo menos 15 minutos antes do fim da tarifa reduzida.",
-        "ru": "Согласованная однофазная зарядка трёх автомобилей позволяет по возможности достичь заданного уровня заряда не менее чем за 15 минут до окончания льготного тарифа.",
-        "uk": "Узгоджене однофазне заряджання трьох автомобілів дає змогу за можливості досягти мінімального заряду щонайменше за 15 хвилин до кінця дії пільгового тарифу.",
-        "zh-cn": "协调三辆车的单相充电计划，尽可能在低电价时段结束前至少15分钟让每辆车充到最低目标电量。"
       }
     },
     "titleLang": {

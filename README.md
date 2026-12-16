@@ -4,13 +4,13 @@
 
 [![Test and Release](https://github.com/fuchs-1978/ioBroker.ems-optimizer/actions/workflows/test-and-release.yml/badge.svg?branch=main)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/actions/workflows/test-and-release.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![Reported ioBroker installations](https://iobroker.live/badges/ems-optimizer-installed.svg)](https://www.iobroker.dev/api/adapter/ems-optimizer/stats) [![Monthly npm downloads](https://img.shields.io/npm/dm/iobroker.ems-optimizer?label=downloads%2Fmonth)](https://www.npmjs.com/package/iobroker.ems-optimizer) [![Latest npm alpha](https://img.shields.io/npm/v/iobroker.ems-optimizer/alpha)](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) [![GitHub stars](https://img.shields.io/github/stars/fuchs-1978/ioBroker.ems-optimizer?style=flat&label=stars)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/stargazers)
+[![Reported ioBroker installations](https://iobroker.live/badges/ems-optimizer-installed.svg)](https://www.iobroker.dev/api/adapter/ems-optimizer/stats) [![Monthly npm downloads](https://img.shields.io/npm/dm/iobroker.ems-optimizer?label=downloads%2Fmonth)](https://www.npmjs.com/package/iobroker.ems-optimizer) [![Latest npm version](https://img.shields.io/npm/v/iobroker.ems-optimizer/latest)](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) [![GitHub stars](https://img.shields.io/github/stars/fuchs-1978/ioBroker.ems-optimizer?style=flat&label=stars)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/stargazers)
 
 **[Deutsche Anleitung](README.de.md)** · [Quick start](#from-the-grid-meter-to-the-first-device) · [Devices](#integrations) · [Diagnostics](#diagnostics) · [Changelog](#changelog)
 
 EMS Optimizer coordinates home battery storage, up to three EVs, heating and appliances. It uses measured power, solar forecasts and electricity prices to decide when to charge, heat or wait.
 
-**Development alpha for test installations.** You can check the measurements and the proposed plan with all outputs disabled.
+**Beta for test installations.** You can check the measurements and the proposed plan with all outputs disabled.
 
 ## How it works
 
@@ -20,7 +20,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.2.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Use Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23
 
 ## Installation and setup
 
-In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the published test channel, enter `iobroker.ems-optimizer@alpha`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
+In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
 
 Create an instance on first installation. After an install or update, check `ems-optimizer.0.System.Version` in **Objects**. In the rest of this guide, state names are relative to `ems-optimizer.0` unless a full ID is shown. Replace `0` with your instance number. [German setup guide](README.de.md#installation-und-aktualisierung)
 
@@ -126,6 +126,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-beta.2 (2026-12-16)
+
+- Update the npm version badge, beta status and installation instructions. No changes to device control or planning logic. [Release notes](docs/release-0.17.0-beta.2.md)
+
 ### 0.17.0-beta.1
 
 - First beta based on alpha.372. This release promotes the existing feature set and does not change control behavior. [Release notes](docs/release-0.17.0-beta.1.md)
@@ -150,9 +154,7 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 - Smooth three overnight charges across low-load quarters and recalculate their remaining currents together after a significant SoC correction. [Release notes](docs/release-0.17.0-alpha.368.md)
 
-### 0.17.0-alpha.367 (2026-12-08)
-
-- Coordinate three morning charges on separate phases to smooth the load and keep a 15-minute reserve within the low tariff. [Release notes](docs/release-0.17.0-alpha.367.md)
+[Older changes](CHANGELOG_OLD.md)
 
 ## Support
 
