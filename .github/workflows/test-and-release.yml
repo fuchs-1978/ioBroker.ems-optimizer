@@ -48,7 +48,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(npm view iobroker.ems-optimizer@beta version --registry=https://registry.npmjs.org)" = 0.17.0-beta.1
+          npm dist-tag ls iobroker.ems-optimizer --registry=https://registry.npmjs.org
+          npm view iobroker.ems-optimizer versions --json --registry=https://registry.npmjs.org
+          for attempt in 1 2 3 4 5 6; do
+            version="$(npm view iobroker.ems-optimizer@0.17.0-beta.1 version --registry=https://registry.npmjs.org --prefer-online 2>/dev/null || true)"
+            if [ "$version" = 0.17.0-beta.1 ]; then break; fi
+            if [ "$attempt" != 6 ]; then sleep 10; fi
+          done
+          test "$version" = 0.17.0-beta.1
           npm dist-tag add iobroker.ems-optimizer@0.17.0-beta.1 latest --registry=https://registry.npmjs.org
           npm dist-tag ls iobroker.ems-optimizer --registry=https://registry.npmjs.org
           test "$(npm view iobroker.ems-optimizer@latest version --registry=https://registry.npmjs.org)" = 0.17.0-beta.1
