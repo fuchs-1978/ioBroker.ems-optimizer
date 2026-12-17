@@ -2,11 +2,11 @@
 
 <img align="right" src="admin/ems-optimizer.png" width="104" alt="EMS Optimizer">
 
-[![Gemeldete ioBroker-Installationen](https://iobroker.live/badges/ems-optimizer-installed.svg)](https://www.iobroker.dev/api/adapter/ems-optimizer/stats) [![npm-Downloads pro Monat](https://img.shields.io/npm/dm/iobroker.ems-optimizer?label=Downloads%2FMonat)](https://www.npmjs.com/package/iobroker.ems-optimizer) [![Aktuelle npm-Alpha](https://img.shields.io/npm/v/iobroker.ems-optimizer/alpha)](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) [![GitHub-Sterne](https://img.shields.io/github/stars/fuchs-1978/ioBroker.ems-optimizer?style=flat&label=Sterne)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/stargazers)
+[![Gemeldete ioBroker-Installationen](https://iobroker.live/badges/ems-optimizer-installed.svg)](https://www.iobroker.dev/api/adapter/ems-optimizer/stats) [![npm-Downloads pro Monat](https://img.shields.io/npm/dm/iobroker.ems-optimizer?label=Downloads%2FMonat)](https://www.npmjs.com/package/iobroker.ems-optimizer) [![Aktuelle npm-Version](https://img.shields.io/npm/v/iobroker.ems-optimizer/latest)](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) [![GitHub-Sterne](https://img.shields.io/github/stars/fuchs-1978/ioBroker.ems-optimizer?style=flat&label=Sterne)](https://github.com/fuchs-1978/ioBroker.ems-optimizer/stargazers)
 
 [English overview](README.md) · [Admin-Feldreferenz](docs/admin-reference.de.md) · [Versionsänderungen](README.md#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
-**Entwicklungs-Alpha für Testinstallationen.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
+**Beta für Testinstallationen.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
 
 Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei Fahrzeugen, Wärme und Haushaltsgeräten auf die nächsten 48 Stunden. Jede Viertelstunde hat eine PV-Prognose, eine erwartete Hauslast und bei eingerichteten Tarifen einen Preis. Die **Echtzeitregelung** prüft am Netzanschluss, welche Leistung jetzt verfügbar ist. Zieht eine Wolke vor die PV-Anlage, kann ein geplanter Ladevorgang deshalb mit weniger Strom weiterlaufen.
 
@@ -20,7 +20,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.2.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Installation und Aktualisierung
 
@@ -28,11 +28,11 @@ Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin a
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
-| Veröffentlichte Testversion | Der npm-Kanal `alpha` zeigt auf das zuletzt für diesen Kanal veröffentlichte Paket. [Veröffentlichte Versionen](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) |
+| Veröffentlichte Version | `latest` zeigt auf die aktuelle npm-Standardversion. `beta` zeigt auf die aktuelle Beta. [Veröffentlichte Versionen](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) |
 | Entwicklung auf GitHub | Die Paketversion auf `main` kann dem npm-Kanal voraus sein. Die Versionshinweise beschreiben die Änderungen dieses Stands. [Paketversion](package.json) · [Changelog](README.md#changelog) |
 | Auf deiner Anlage aktiv | Unter **Objekte → ems-optimizer.0 → System → Version** steht die Version des zuletzt gestarteten Adapters. Prüfe dazu den aktuellen Instanzstatus und das Startprotokoll. |
 
-1. Öffne im ioBroker-Admin unter **Adapter** im Expertenmodus den Installationsdialog und wähle **Benutzerdefiniert**. Trage `iobroker.ems-optimizer@alpha` ein. Für eine bestimmte Fassung ersetze `alpha` durch die exakte Versionsnummer aus der Liste der veröffentlichten Pakete. Lege bei der Erstinstallation eine Instanz an, falls der Dialog das nicht bereits erledigt hat.
+1. Öffne im ioBroker-Admin unter **Adapter** im Expertenmodus den Installationsdialog und wähle **Benutzerdefiniert**. Trage `iobroker.ems-optimizer@latest` ein. Mit `iobroker.ems-optimizer@beta` folgst du ausdrücklich dem Beta-Kanal. Für eine bestimmte Fassung ersetze den Kanal durch die exakte Versionsnummer aus der Liste der veröffentlichten Pakete. Lege bei der Erstinstallation eine Instanz an, falls der Dialog das nicht bereits erledigt hat.
 2. Öffne **Instanzen → ems-optimizer.0 → Einstellungen**. Bei einer weiteren Instanz lautet die Nummer entsprechend anders.
 3. Öffne **EMS-Übersicht → Anlage einrichten**. Wähle unter **Messwerte** zuerst Netzbezug und Einspeisung am Hausanschluss und anschließend die gemessene Gesamtleistung deiner PV-Anlage. Alle drei Werte sind Leistungen in W. Bei einer PV-Anlage ohne BHKW bleibt **BHKW vorhanden** ausgeschaltet. Lass die Master-Freigabe beim Einrichten aus.
 4. Prüfe unter **Netzanschluss / §14a / EEBUS** die Hausanschlussgrenzen und lege in den Gerätereitern fest, welche Geräte vorhanden sind. Ergänze **Historie und Prognose** sowie **Preise & Tarife**, wenn du einen Fahrplan nutzen willst. Richte anschließend einen realen Ausgang ein, etwa eine Wallbox mit einer bewusst niedrigen Inbetriebnahmegrenze.
