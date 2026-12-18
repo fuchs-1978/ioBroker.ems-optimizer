@@ -148,11 +148,44 @@ async function control(root) {
         sha256: digest(JSON.stringify([h.trace, h.writes]))};
 }
 
+async function hotpath(root) {
+    const ShadowController = require(path.join(root, 'lib/shadow-controller'));
+    const Journal = require(path.join(root, 'lib/decision-record-journal'));
+    let at = now;
+    const journal = new Journal({directory: '/unused', now: () => at});
+    const mapping = Object.freeze({DP_PV_POWER: 'meter.power'});
+    const recorder = new ShadowController({namespace: 'ems.0',
+        readMapping: () => mapping, getCachedState: () => null,
+        config: {globalWriteEnabled: true, batteryDispatchMode: 'sunenergy-heads', batteryHeadCount: 3},
+        decisionRecordJournal: journal}, {now: () => at});
+    recorder.initialized = true;
+    const scalars = new Map();
+    let detailCopies = 0;
+    const snapshot = journal.lossDiagnostics.snapshot.bind(journal.lossDiagnostics);
+    journal.lossDiagnostics.snapshot = () => {detailCopies++; return snapshot();};
+    recorder.publish = (key, value) => {
+        if (typeof value !== 'string') scalars.set(key, value);
+    };
+    global.gc();
+    const start = performance.now(), cpu = process.cpuUsage();
+    for (let i = 0; i < 100000; i++) {
+        at = now + Math.floor(i / 200) * 1000;
+        journal.bytes = i;
+        assert.equal(recorder.sunEnergyHeadSources().length, 3);
+        recorder.publishRecordHealth();
+        recorder.captureProduction('ems.0.Debug.Shadow.RecordSequence',
+            {val: i, ack: true, ts: at}, null);
+    }
+    const used = process.cpuUsage(cpu);
+    return {elapsedMs: performance.now() - start, cpuMs: (used.user + used.system) / 1000,
+        calls: 100000, detailCopies, sha256: digest(JSON.stringify([...scalars]))};
+}
+
 async function main() {
     const [directory, scenario] = process.argv.slice(2);
-    const scenarios = {queue, transport, history, refresh, control};
+    const scenarios = {queue, transport, history, refresh, control, hotpath};
     if (!directory || !Object.hasOwn(scenarios, scenario) || !global.gc)
-        throw new Error('node --expose-gc tools/benchmark-recorder.js <checkout> queue|transport|history|refresh|control');
+        throw new Error('node --expose-gc tools/benchmark-recorder.js <checkout> queue|transport|history|refresh|control|hotpath');
     const root = path.resolve(directory);
     const result = await scenarios[scenario](root);
     console.log(JSON.stringify({version: require(path.join(root, 'package.json')).version,
