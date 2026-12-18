@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.3",
+    "version": "0.17.0-beta.4",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.4": {
+        "en": "Reduce recorder CPU work by reusing battery source configuration, skipping Debug echoes and copying detailed journal health only when published. Control behavior is unchanged.",
+        "de": "Recorder-CPU-Last durch wiederverwendete Batteriequellen, frühes Überspringen eigener Debug-Rückmeldungen und bedarfsgerechte Journaldiagnosen reduziert. Regelverhalten unverändert.",
+        "es": "Menor carga de CPU del registrador al reutilizar fuentes de batería, omitir ecos Debug y copiar diagnósticos detallados solo al publicarlos. Control sin cambios.",
+        "fr": "Réduction de la charge CPU de l’enregistreur en réutilisant les sources batterie, en ignorant les échos Debug et en copiant les diagnostics détaillés à la publication. Régulation inchangée.",
+        "it": "Ridotto il carico CPU del registratore riutilizzando le sorgenti batteria, ignorando gli echi Debug e copiando la diagnostica dettagliata solo alla pubblicazione. Controllo invariato.",
+        "nl": "Lagere CPU-belasting van de recorder door batterijbronnen te hergebruiken, Debug-echo’s over te slaan en uitgebreide diagnostiek alleen bij publicatie te kopiëren. Regeling ongewijzigd.",
+        "pl": "Mniejsze obciążenie CPU rejestratora dzięki ponownemu użyciu źródeł baterii, pomijaniu ech Debug i kopiowaniu szczegółowej diagnostyki tylko przy publikacji. Sterowanie bez zmian.",
+        "pt": "Menor carga de CPU do gravador ao reutilizar fontes da bateria, ignorar ecos Debug e copiar diagnósticos detalhados apenas na publicação. Controlo inalterado.",
+        "ru": "Снижена нагрузка регистратора на CPU: повторное использование источников батареи, пропуск эхо Debug и копирование подробной диагностики только при публикации. Управление без изменений.",
+        "uk": "Зменшено навантаження реєстратора на CPU: повторне використання джерел батареї, пропуск відлуння Debug і копіювання докладної діагностики лише під час публікації. Керування без змін.",
+        "zh-cn": "复用电池源配置、跳过自身 Debug 回显，并仅在发布时复制详细日志诊断，以降低记录器 CPU 负载。控制行为保持不变。"
+      },
       "0.17.0-beta.3": {
         "en": "A manually preferred vehicle with a booked PV-only departure receives available surplus before soft battery targets.",
         "de": "Ein manuell bevorzugtes Fahrzeug mit gebuchter PV-Abfahrt erhält verfügbaren Überschuss vor flexiblen Speicherzielen.",
@@ -81,19 +94,6 @@
         "ru": "Добавлены уставки WPM отопления и ГВС с просмотром тарифов и солнечной энергии на обновлённой вкладке.",
         "uk": "Додано уставки WPM опалення та ГВП з переглядом тарифів і сонячної енергії на оновленій вкладці.",
         "zh-cn": "新版热泵页面支持可选的 WPM 供暖和热水舒适设定值以及电价和光伏预览。"
-      },
-      "0.17.0-alpha.369": {
-        "en": "Quarantine empty temporary journal segments at startup and record that their SQL delivery is unknown.",
-        "de": "Leere temporäre Journaldateien beim Start in Quarantäne verschieben und die ungeklärte SQL-Zustellung vermerken.",
-        "es": "Al iniciar, poner en cuarentena los segmentos temporales vacíos del diario y registrar que su entrega a SQL es desconocida.",
-        "fr": "Au démarrage, placer en quarantaine les segments temporaires vides du journal et signaler que leur enregistrement dans SQL reste incertain.",
-        "it": "All’avvio, mettere in quarantena i segmenti temporanei vuoti del registro e segnalare che la consegna a SQL è incerta.",
-        "nl": "Plaats lege tijdelijke journaalsegmenten bij het opstarten in quarantaine en leg vast dat hun opslag in SQL onzeker is.",
-        "pl": "Przy uruchomieniu przenoś puste tymczasowe segmenty dziennika do kwarantanny i odnotuj brak potwierdzenia zapisu w SQL.",
-        "pt": "Ao iniciar, colocar em quarentena os segmentos temporários vazios do diário e registar que a entrega ao SQL é incerta.",
-        "ru": "При запуске помещать пустые временные сегменты журнала в карантин и отмечать, что их запись в SQL не подтверждена.",
-        "uk": "Під час запуску переносити порожні тимчасові сегменти журналу до карантину та зазначати, що їхній запис у SQL не підтверджено.",
-        "zh-cn": "启动时隔离空的临时日志分段，并记录其 SQL 写入状态未知。"
       }
     },
     "titleLang": {

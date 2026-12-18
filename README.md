@@ -20,7 +20,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.3.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.4.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ## Requirements
 
@@ -126,6 +126,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-beta.4 (2026-12-18)
+
+- Reduce recorder CPU work by reusing battery source configuration, skipping Debug echoes and copying journal details only for publication. Control behavior is unchanged. [Release notes](docs/release-0.17.0-beta.4.md)
+
 ### 0.17.0-beta.3 (2026-12-18)
 
 - Give a manually preferred vehicle with a booked PV-only departure priority over flexible storage targets in live control and planning. Preserve minimum and recovery reserves, device safeguards and the existing grid permissions. [Release notes](docs/release-0.17.0-beta.3.md)
@@ -149,10 +153,6 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 ### 0.17.0-alpha.370 (2026-12-12)
 
 - Preview and optionally adjust WPM comfort temperatures by tariff, measured PV surplus and room temperature. The redesigned heat pump tab shows the target, reason and readback for each circuit. [Release notes](docs/release-0.17.0-alpha.370.md)
-
-### 0.17.0-alpha.369 (2026-12-11)
-
-- Quarantine empty temporary recorder segments during startup. The journal keeps the filename and records that SQL delivery for the interrupted write is unknown. [Release notes](docs/release-0.17.0-alpha.369.md)
 
 [Older changes](CHANGELOG_OLD.md)
 
