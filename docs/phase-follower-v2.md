@@ -1,5 +1,7 @@
 # Phasenfolger Revision 2
 
+**Aktuelle Version:** Ab 0.17.0-beta.6 siehe [Revision 3](phase-follower-v3.md). Diese Seite dokumentiert die frühere Revision.
+
 Diese Korrektur betrifft `examples/ems-phase-follow.js`. Ein Adapter-Update ersetzt das separat installierte JavaScript nicht; alpha.121 kann weiterverwendet werden.
 
 Unveränderte Phasenziele werden vom EMS nicht laufend neu geschrieben. Revision 1 verwarf sie nach zehn Sekunden und konnte deshalb nach einem verzögerten EMS-Start sowie bei Wiederholungen hängen bleiben. Revision 2 akzeptiert weiterhin gültige, bestätigte Ziele unabhängig von ihrem Alter. Die Steuerfreigabe benötigt unverändert einen höchstens zehn Sekunden alten EMS-Heartbeat (Zeitstempel und Wert), gültige Steuerung, reale Ausgangsfreigabe, EMS-Phasenmodus und Wallbox-Verbindung.

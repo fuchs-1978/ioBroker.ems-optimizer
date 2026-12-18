@@ -909,6 +909,26 @@ test('a bounded restart retains owned outputs while waiting for a new aggregate 
     assert.ok([0, 1].every(wb => h.output.devices[wb].owned && !h.output.devices[wb].recovering));
 });
 
+test('one failed restart adoption does not cancel the still-running peer takeover', async () => {
+    const h = parallelSetup();
+    h.put('ems.0.Control.RestartHandoffActive', true);
+    h.put('ems.0.Control.RestartHandoffSince', 1000000);
+    h.put('ems.0.Control.Valid', false);
+    h.states.delete('ems.0.Control.ParallelWallboxAllocation_JSON');
+    for (const wb of [0, 1]) {
+        h.put(`ems.0.Devices.Wallbox${wb}.OutputOwned`, true);
+        h.put(`ems.0.Devices.Wallbox${wb}.OutputActive`, true);
+        h.ack(wb === 0 ? 'allow' : 'allow1', wb === 0 ? 0 : 1);
+        h.measure(wb, wb === 0 ? 0 : 6);
+    }
+    await h.output.initialize(); await h.output.tick();
+    assert.equal(h.output.devices[0].recovering, false);
+    assert.equal(h.output.devices[1].recovering, true, 'other car still waits safely for fresh control');
+    assert.equal(h.states.get('ems.0.Control.RestartHandoffActive').val, true);
+    assert.ok(!h.writes.some(w => w.id === 'allow1' && w.val === 0));
+});
+
+
 test('an expired grant cannot extend restart handoff or bypass an actual shared operator cap', async t => {
     for (const fault of ['handoff_expired', 'shared_cap']) await t.test(fault, async () => {
         const h = parallelSetup();

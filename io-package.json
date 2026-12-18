@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.5",
+    "version": "0.17.0-beta.6",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.6": {
+        "en": "Preserve confirmed wallbox phases during restart adoption and finish the shared handoff only after all retained outputs are resolved.",
+        "de": "Bestätigte Wallbox-Phasen bei Neustart-Übernahme beibehalten; gemeinsame Übergabe erst nach Abschluss aller übernommenen Ausgänge beenden.",
+        "es": "Conserva las fases confirmadas al recuperar la carga tras un reinicio y finaliza el traspaso común cuando se resuelven todas las salidas.",
+        "fr": "Conserve les phases confirmées pendant la reprise après redémarrage et clôture le transfert commun après résolution de toutes les sorties.",
+        "it": "Mantiene le fasi confermate durante il recupero al riavvio e conclude il passaggio condiviso solo quando tutte le uscite sono risolte.",
+        "nl": "Behoudt bevestigde laadfasen bij herstart en beëindigt de gezamenlijke overdracht pas nadat alle overgenomen uitgangen zijn afgehandeld.",
+        "pl": "Zachowuje potwierdzone fazy podczas przejęcia po restarcie i kończy wspólne przejęcie dopiero po rozstrzygnięciu wszystkich wyjść.",
+        "pt": "Mantém as fases confirmadas durante a recuperação após reinício e conclui a transição partilhada só depois de resolver todas as saídas.",
+        "ru": "Сохраняет подтверждённые фазы при восстановлении после перезапуска и завершает общую передачу только после обработки всех выходов.",
+        "uk": "Зберігає підтверджені фази під час відновлення після перезапуску й завершує спільну передачу лише після обробки всіх виходів.",
+        "zh-cn": "重启接管期间保留已确认的充电相位，所有保留的输出均处理完毕后才结束共享交接。"
+      },
       "0.17.0-beta.5": {
         "en": "Keep independently funded charging vehicles running when a preferred car returns and sufficient shared and electrical headroom remains.",
         "de": "Bereits ladende, eigenständig finanzierte Fahrzeuge bleiben beim erneuten Anstecken eines bevorzugten Autos in Betrieb, wenn gemeinsames Budget und Anschlussleistung ausreichen.",
@@ -81,19 +94,6 @@
         "ru": "Проверка резкого снижения уровня заряда перед повторным запуском утренней зарядки.",
         "uk": "Перевірка раптового падіння рівня заряду перед повторним запуском ранкового заряджання.",
         "zh-cn": "完成早晨充电后，先核实电量骤降情况，再决定是否重新充电。"
-      },
-      "0.17.0-alpha.371": {
-        "en": "Reduce memory use in the recorder queue and speed up diagnostic exports, SQL verification and history updates.",
-        "de": "Die Aufzeichnung braucht weniger Pufferspeicher. Diagnoseexport, SQL-Prüfung und das Aktualisieren der Historie laufen schneller.",
-        "es": "La cola de registro usa menos memoria. Se agilizan la exportación de diagnósticos, la verificación SQL y la actualización del historial.",
-        "fr": "La file d’enregistrement utilise moins de mémoire. Les exports de diagnostic, les vérifications SQL et la mise à jour des historiques sont plus rapides.",
-        "it": "La coda di registrazione usa meno memoria. Esportazione diagnostica, verifica SQL e aggiornamento dello storico sono più veloci.",
-        "nl": "De wachtrij voor opnames gebruikt minder geheugen. Diagnose-export, SQL-controles en het bijwerken van de historie zijn sneller.",
-        "pl": "Kolejka rejestratora zajmuje mniej pamięci. Przyspieszono eksport diagnostyki, weryfikację SQL i odświeżanie historii.",
-        "pt": "A fila de registo usa menos memória. A exportação de diagnósticos, a verificação SQL e a atualização do histórico são mais rápidas.",
-        "ru": "Снижено потребление памяти очередью записи. Ускорены экспорт диагностики, проверка SQL и обновление истории.",
-        "uk": "Зменшено споживання пам’яті чергою запису. Прискорено експорт діагностики, перевірку SQL та оновлення історії.",
-        "zh-cn": "降低记录队列的内存占用，加快诊断导出、SQL 验证和历史数据更新。"
       }
     },
     "titleLang": {

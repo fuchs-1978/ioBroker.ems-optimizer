@@ -1,7 +1,7 @@
 'use strict';
 
 /* Repository proposal only. No installation or activation by the adapter.
- * Phase follower revision 2: retained targets, heartbeat-gated retries.
+ * Phase follower revision 3: retained targets, restart fence and heartbeat-gated retries.
  * Copy/review locally before use. The example starts disabled.
  * go-e performs its own phase transition; mode ACK is not electrical proof.
  */
@@ -20,10 +20,17 @@ function createPhaseFollower(api, wallboxes, {root = 'ems-optimizer.0', timeoutM
         const master = read('System.RealOutputsEnabled');
         const valid = read('Control.Valid');
         const update = read('Control.LastUpdate');
+        const handoff = read('Control.RestartHandoffActive');
+        const handoffSince = read('Control.RestartHandoffSince');
         const mode = read(`Vehicles.Wallbox${wb.wb}.PhaseControlMode`);
         const connection = api.getState(wb.connection);
         return good(master) && master.val === true && good(valid) && valid.val === true
-            && good(update, 10000) && Number.isFinite(update.val)
+            // A live control heartbeat alone is not evidence that every
+            // running wallbox has completed restart adoption.
+            && good(handoff) && handoff.val === false
+            && good(handoffSince) && Number.isFinite(handoffSince.val)
+            && handoffSince.val >= 0 && handoffSince.val <= now()
+            && good(update, 10000) && update.ts >= handoffSince.val && update.val >= handoffSince.val && Number.isFinite(update.val)
             && update.val > 0 && update.val <= now() && now() - update.val <= 10000
             && good(mode) && mode.val === 'ems' && good(connection) && connection.val === true;
     }
@@ -82,6 +89,7 @@ else {
             mode: `go-e.${wb}.phaseSwitchMode`, connection: `go-e.${wb}.info.connection`}));
         const follower = createPhaseFollower({getState, setState, setTimeout, clearTimeout, log}, boxes);
         on({id: 'ems-optimizer.0.System.RealOutputsEnabled', change: 'any'}, () => follower.cancel());
+        on({id: 'ems-optimizer.0.Control.RestartHandoffActive', change: 'ne'}, () => follower.cancel());
         for (const box of boxes)
             on({id: `ems-optimizer.0.Control.Targets.Wallbox${box.wb}_Phases`, change: 'any'}, () => follower.check(box));
         schedule('*/5 * * * * *', () => boxes.forEach(box => follower.check(box)));
