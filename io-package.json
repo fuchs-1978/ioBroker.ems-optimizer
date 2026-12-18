@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.2",
+    "version": "0.17.0-beta.3",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.3": {
+        "en": "A manually preferred vehicle with a booked PV-only departure receives available surplus before soft battery targets.",
+        "de": "Ein manuell bevorzugtes Fahrzeug mit gebuchter PV-Abfahrt erhält verfügbaren Überschuss vor flexiblen Speicherzielen.",
+        "es": "Un vehículo seleccionado manualmente con salida programada y carga solo solar recibe el excedente antes de los objetivos flexibles de la batería.",
+        "fr": "Un véhicule prioritaire sélectionné manuellement avec un départ programmé en mode solaire reçoit le surplus avant les objectifs flexibles de la batterie.",
+        "it": "Un veicolo selezionato manualmente con partenza programmata e ricarica solo FV riceve il surplus prima degli obiettivi flessibili della batteria.",
+        "nl": "Een handmatig gekozen voertuig met geplande PV-vertreklaadbeurt krijgt het beschikbare overschot vóór flexibele accudoelen.",
+        "pl": "Ręcznie wybrany pojazd z zaplanowanym wyjazdem i ładowaniem tylko z PV otrzymuje nadwyżkę przed elastycznymi celami magazynu.",
+        "pt": "Um veículo escolhido manualmente com partida programada e carregamento apenas solar recebe o excedente antes das metas flexíveis da bateria.",
+        "ru": "Выбранный вручную автомобиль с запланированным выездом и зарядкой только от ФЭМ получает избыток до гибких целей накопителя.",
+        "uk": "Вибраний вручну автомобіль із запланованим виїздом і заряджанням лише від ФЕС отримує надлишок перед гнучкими цілями накопичувача.",
+        "zh-cn": "手动优先选择且已预约出发的纯光伏充电车辆，在柔性储能目标之前获得可用光伏余电。"
+      },
       "0.17.0-beta.2": {
         "en": "Update the npm version badge and beta installation instructions. Control behavior is unchanged.",
         "de": "npm-Versionsbadge und Beta-Installationsanleitung aktualisiert. Das Regelverhalten bleibt gleich.",
@@ -81,19 +94,6 @@
         "ru": "При запуске помещать пустые временные сегменты журнала в карантин и отмечать, что их запись в SQL не подтверждена.",
         "uk": "Під час запуску переносити порожні тимчасові сегменти журналу до карантину та зазначати, що їхній запис у SQL не підтверджено.",
         "zh-cn": "启动时隔离空的临时日志分段，并记录其 SQL 写入状态未知。"
-      },
-      "0.17.0-alpha.368": {
-        "en": "Smooth three overnight charges with small current adjustments in low-load quarters. Replan the remaining energy together after significant changes in vehicle charge levels.",
-        "de": "Drei Nachtladungen mit kleinen Stromänderungen in Viertelstunden mit geringer Last glätten. Bei deutlichen Änderungen der Ladestände den Restbedarf gemeinsam neu verteilen.",
-        "es": "Suavizar tres cargas nocturnas ajustando la corriente en los cuartos de hora de menor consumo. Recalcular el reparto de energía cuando cambien significativamente los niveles de carga.",
-        "fr": "Lisser trois recharges nocturnes en ajustant le courant pendant les quarts d’heure les moins chargés. Recalculer ensemble les besoins restants en cas de variation marquée des niveaux de charge.",
-        "it": "Bilanciare tre ricariche notturne con piccoli adeguamenti di corrente nei quarti d’ora di minor consumo. Ricalcolare insieme il fabbisogno residuo se i livelli di carica cambiano sensibilmente.",
-        "nl": "Verdeel drie nachtelijke laadsessies gelijkmatiger met kleine stroomaanpassingen in rustige kwartieren. Herbereken de verdeling bij duidelijke wijzigingen in de laadniveaus.",
-        "pl": "Wyrównywanie mocy trzech nocnych ładowań przez niewielkie zmiany prądu w kwadransach o małym obciążeniu. Ponowny podział pozostałej energii przy znacznych zmianach poziomu naładowania.",
-        "pt": "Equilibrar três recargas noturnas com pequenos ajustes de corrente nos intervalos de 15 minutos de menor consumo. Redistribuir a energia restante quando os níveis de carga mudarem significativamente.",
-        "ru": "Небольшие изменения тока в четверти часа с низкой нагрузкой выравнивают три ночные зарядки. При заметных изменениях уровня заряда оставшаяся энергия распределяется заново.",
-        "uk": "Невеликі зміни струму в 15-хвилинні інтервали з низьким навантаженням вирівнюють три нічні заряджання. За суттєвих змін рівня заряду залишок енергії розподіляється заново.",
-        "zh-cn": "在负荷较低的15分钟时段微调电流，平滑三辆车的夜间充电功率。电量明显变化时，重新统筹分配剩余充电量。"
       }
     },
     "titleLang": {
