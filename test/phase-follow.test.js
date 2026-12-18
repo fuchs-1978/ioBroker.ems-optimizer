@@ -14,6 +14,7 @@ function fixture() {
         own('Control.Targets.Wallbox1_Phases', 3);
     };
     own('System.RealOutputsEnabled', true); own('Vehicles.Wallbox1.PhaseControlMode', 'ems');
+    own('Control.RestartHandoffActive', false); own('Control.RestartHandoffSince', 0);
     put('connection', true); put('mode', 1); fresh();
     const follower = createPhaseFollower({getState: id => states.get(id),
         setState: (id, val) => {writes.push({id, val}); put(id, val, {ack: false});},
@@ -114,4 +115,43 @@ test('invalid or changed retained target cannot confirm pending command', async 
         assert.equal(h.logs.length, 0);
         assert.equal(h.follower.pending.size, 0);
     });
+});
+
+test('fresh heartbeat and a temporary 1P target cannot trigger a phase change during restart takeover', () => {
+    const h = fixture();
+    h.put('mode', 2);
+    h.own('Control.RestartHandoffActive', true);
+    h.own('Control.RestartHandoffSince', h.now());
+    h.own('Control.Targets.Wallbox1_Phases', 1);
+    h.follower.check(h.box);
+    assert.deepEqual(h.writes, []);
+    h.own('Control.RestartHandoffActive', false);
+    h.follower.check(h.box);
+    assert.deepEqual(h.writes, [{id: 'mode', val: 1}]);
+});
+
+test('old heartbeat or unconfirmed restart fence cannot release phase follower', () => {
+    const h = fixture();
+    h.own('Control.RestartHandoffActive', false, {ack: false});
+    h.follower.check(h.box);
+    assert.equal(h.writes.length, 0);
+    h.advance(1000, false);
+    h.own('Control.RestartHandoffSince', h.now());
+    h.own('Control.RestartHandoffActive', false);
+    h.follower.check(h.box);
+    assert.equal(h.writes.length, 0);
+    h.own('Control.LastUpdate', h.now());
+    h.follower.check(h.box);
+    assert.equal(h.writes.length, 1);
+});
+
+test('restart fence cancels pending phase callback even when target and ACK match', () => {
+    const h = fixture();
+    h.follower.check(h.box);
+    h.advance();
+    h.put('mode', 2);
+    h.own('Control.RestartHandoffActive', true);
+    h.fire();
+    assert.equal(h.logs.length, 0);
+    assert.equal(h.follower.pending.size, 0);
 });

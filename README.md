@@ -20,7 +20,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.5.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.6.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ## Requirements
 
@@ -126,6 +126,10 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 
 ## Changelog
 
+### 0.17.0-beta.6 (2026-12-19)
+
+- Preserve confirmed wallbox phases during restart adoption and keep the shared handoff active until every retained output has completed or rejected adoption. Update the separately installed [phase follower to revision 3](docs/phase-follower-v3.md). [Release notes](docs/release-0.17.0-beta.6.md)
+
 ### 0.17.0-beta.5 (2026-12-19)
 
 - Avoid unnecessary priority handoffs when a returning car and existing independently funded charging loads fit within the shared and electrical budgets. Keep all physical reservations and safety gates. [Release notes](docs/release-0.17.0-beta.5.md)
@@ -149,10 +153,6 @@ Run the equivalence checks in a checkout with the historical comparison commits 
 ### 0.17.0-alpha.372 (2026-12-15)
 
 - Check a sudden drop in reported charge after completing a metered morning charge. A second reading, a break in metering or insufficient time to recharge ends the wait. The maximum wait is 20 minutes.
-
-### 0.17.0-alpha.371 (2026-12-12)
-
-- Reduce queue memory, reuse unchanged diagnostic rows and refresh ordered history in place. Compress fitting SQL bundles once and skip repeat reads of files awaiting confirmation. Preserve the last daily summary when startup is interrupted. [Measurements and release notes](docs/release-0.17.0-alpha.371.md)
 
 [Older changes](CHANGELOG_OLD.md)
 
