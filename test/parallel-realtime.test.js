@@ -2239,6 +2239,67 @@ test('returning preferred Mii prepares one handoff from running EQE without repe
     assert.equal(h.states.get('ems.0.Config.WallboxStartDelay_s').val, 300);
 });
 
+// A tariff-funded owner consumes the electrical headroom, but not the
+// protected shared floor of the two minimum-SoC vehicles.
+function tariffCoexistenceFixture() {
+    let at = Date.now(); class Clock extends Date {static now() {return at;}}
+    const h = engine({production: true, clock: Clock, wallboxPriority: 0});
+    h.put('DP_WB0_CAR', 1);
+    h.put('DP_WB0_SOC', 10); h.put('DP_WB1_SOC', 10);
+    h.put('ems.0.Config.Wallbox2PriceChargingEnabled', true);
+    h.put('ems.0.Config.Wallbox2PriceMax_ct_kWh', 0);
+    h.run("CFG.dp.dynamicEnergyPriceEnabled='';CFG.dp.dynamicGridFeeEnabled=''");
+    h.put('ems.0.Config.DynamicEnergyPriceEnabled', false);
+    h.put('ems.0.Config.DynamicGridFeeEnabled', false);
+    h.put('ems.0.Config.FixedEnergyComponent_ct_kWh', 15);
+    h.put('ems.0.Config.FixedGridFee_ct_kWh', 0);
+    h.update(0, 12000);
+    const step = (mutate = () => {}, hard = 12000) => {
+        at += 1000;
+        for (const state of h.states.values()) state.ts = at;
+        mutate();
+        const plan = {timestamp: at, valueW: 4600, phases: 1, priceOptimized: true,
+            priceLimitCt: 15, gridChargeW: 4600,
+            priceSessionId: h.run('vehicleState(2).priceSessionId')};
+        h.plans[2] = plan;
+        h.put('ems.0.Plan.LastUpdate', at);
+        h.put('ems.0.Plan.Wallbox2_48h_JSON', JSON.stringify([plan]));
+        return h.update(0, hard);
+    };
+    step(() => {h.owned(1, 6, 1380); h.owned(2, 20, 4600);});
+    for (let i = 0; i < 62; i++) {at += 4000; step();}
+    const allocation = () => JSON.parse(h.states.get('ems.0.Control.ParallelWallboxAllocation_JSON').val);
+    assert.equal(h.run("priceChargingAuthorization('Wallbox2').allowed"), true);
+    assert.equal(h.states.get('ems.0.Control.Wallbox2PriceGridCharge_W').val, 4600);
+    return {...h, step, allocation};
+}
+
+test('returning mandatory Mii leaves independently tariff-funded EQE running alongside mandatory peer', () => {
+    const h = tariffCoexistenceFixture();
+    h.put('ems.0.Config.WallboxStartDelay_s', 300);
+    const t = h.step(() => h.put('DP_WB0_CAR', 3));
+    assert.equal(h.allocation().priorityHandoff, null, 'no donor is needed when all three loads are funded');
+    assert.ok(t.amps[0] >= 6, JSON.stringify(t));
+    assert.ok(t.amps[1] >= 6, JSON.stringify(t));
+    assert.equal(t.amps[2], 20, JSON.stringify(t));
+    assert.ok(t.reserve.reduce((sum, watts) => sum + watts, 0) <= 12000);
+});
+
+for (const cause of ['hard limit', 'revoked tariff', 'unassigned tariff']) {
+    test('returning mandatory Mii still needs a donor with ' + cause, () => {
+        const h = tariffCoexistenceFixture();
+        const t = h.step(() => {
+            h.put('DP_WB0_CAR', 3);
+            if (cause === 'revoked tariff') h.put('ems.0.Config.Wallbox2PriceChargingEnabled', false);
+            if (cause === 'unassigned tariff') h.put('ems.0.Control.Wallbox2PriceGridCharge_W', 0);
+        }, cause === 'hard limit' ? 6500 : 12000);
+        assert.equal(h.allocation().priorityHandoff?.from, 2);
+        assert.equal(t.amps[0], 0, 'old electrical reservation must be released first');
+        assert.equal(t.amps[2], 0, 'donor yields only if coexistence is not funded');
+        assert.ok(t.reserve[2] >= 4600, 'OFF target does not release actual/pending draw');
+    });
+}
+
 for (const [name, mutate] of [
     ['bad ACK', h => h.put('DP_WB0_CAR', 3, {ack: false})],
     ['bad quality', h => h.put('DP_WB0_CAR', 3, {q: 64})],

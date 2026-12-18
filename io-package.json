@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.4",
+    "version": "0.17.0-beta.5",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.5": {
+        "en": "Keep independently funded charging vehicles running when a preferred car returns and sufficient shared and electrical headroom remains.",
+        "de": "Bereits ladende, eigenständig finanzierte Fahrzeuge bleiben beim erneuten Anstecken eines bevorzugten Autos in Betrieb, wenn gemeinsames Budget und Anschlussleistung ausreichen.",
+        "es": "Mantiene la carga de vehículos con financiación propia al reconectar el vehículo prioritario si hay presupuesto común y capacidad eléctrica suficientes.",
+        "fr": "Maintient la charge des véhicules disposant de leur propre autorisation lorsque le véhicule prioritaire revient, si le budget commun et la capacité électrique suffisent.",
+        "it": "Mantiene in carica i veicoli con autorizzazione propria al ritorno del veicolo prioritario, se il budget comune e la potenza elettrica sono sufficienti.",
+        "nl": "Voertuigen met een eigen laadbudget blijven laden bij terugkeer van de voorkeursauto als het gedeelde budget en de aansluitcapaciteit volstaan.",
+        "pl": "Pojazdy z własnym budżetem ładują się nadal po ponownym podłączeniu pojazdu priorytetowego, jeśli wspólny budżet i moc przyłącza wystarczają.",
+        "pt": "Mantém os veículos com autorização própria a carregar quando o veículo prioritário regressa, se houver orçamento comum e capacidade elétrica suficientes.",
+        "ru": "Автомобили с собственным разрешением на зарядку продолжают заряжаться после подключения приоритетного автомобиля, если общего бюджета и мощности подключения достаточно.",
+        "uk": "Автомобілі з власним дозволом на заряджання продовжують заряджатися після підключення пріоритетного авто, якщо спільного бюджету та потужності підключення достатньо.",
+        "zh-cn": "优先车辆重新接入时，如果共享预算和电气容量充足，拥有独立充电授权的车辆继续充电。"
+      },
       "0.17.0-beta.4": {
         "en": "Reduce recorder CPU work by reusing battery source configuration, skipping Debug echoes and copying detailed journal health only when published. Control behavior is unchanged.",
         "de": "Recorder-CPU-Last durch wiederverwendete Batteriequellen, frühes Überspringen eigener Debug-Rückmeldungen und bedarfsgerechte Journaldiagnosen reduziert. Regelverhalten unverändert.",
@@ -81,19 +94,6 @@
         "ru": "Снижено потребление памяти очередью записи. Ускорены экспорт диагностики, проверка SQL и обновление истории.",
         "uk": "Зменшено споживання пам’яті чергою запису. Прискорено експорт діагностики, перевірку SQL та оновлення історії.",
         "zh-cn": "降低记录队列的内存占用，加快诊断导出、SQL 验证和历史数据更新。"
-      },
-      "0.17.0-alpha.370": {
-        "en": "Add optional WPM comfort setpoints for heating and hot water, with tariff and PV preview in a clearer heat pump tab.",
-        "de": "Optionale WPM-Komfortwerte für Heizkreise und Warmwasser mit Tarif- und PV-Vorschau im überarbeiteten Wärmepumpen-Reiter.",
-        "es": "Consignas WPM opcionales para calefacción y ACS con vista previa de tarifas y FV en la pestaña renovada.",
-        "fr": "Consignes WPM facultatives pour chauffage et ECS avec aperçu tarifaire et solaire dans l’onglet rénové.",
-        "it": "Valori WPM facoltativi per riscaldamento e ACS con anteprima tariffaria e FV nella scheda rinnovata.",
-        "nl": "Optionele WPM-comfortwaarden voor verwarming en tapwater met tarief- en PV-voorbeeld op het vernieuwde tabblad.",
-        "pl": "Opcjonalne nastawy WPM ogrzewania i CWU z podglądem taryf i PV na nowej karcie.",
-        "pt": "Valores WPM opcionais de aquecimento e AQS com pré-visualização tarifária e solar no separador renovado.",
-        "ru": "Добавлены уставки WPM отопления и ГВС с просмотром тарифов и солнечной энергии на обновлённой вкладке.",
-        "uk": "Додано уставки WPM опалення та ГВП з переглядом тарифів і сонячної енергії на оновленій вкладці.",
-        "zh-cn": "新版热泵页面支持可选的 WPM 供暖和热水舒适设定值以及电价和光伏预览。"
       }
     },
     "titleLang": {
