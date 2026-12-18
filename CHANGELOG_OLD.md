@@ -2,6 +2,10 @@
 
 Older release summaries for EMS Optimizer. See [README.md](README.md#changelog) for the current release.
 
+## 0.17.0-alpha.368 (2026-12-09)
+
+- Smooth three overnight charges across low-load quarters and recalculate their remaining currents together after a significant SoC correction. [Release notes](docs/release-0.17.0-alpha.368.md)
+
 ## 0.17.0-alpha.367 (2026-12-08)
 
 - Coordinate three morning charges on separate phases to smooth the load and keep a 15-minute reserve within the low tariff. [Release notes](docs/release-0.17.0-alpha.367.md)

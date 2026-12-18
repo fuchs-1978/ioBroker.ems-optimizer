@@ -20,7 +20,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.2.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Installation und Aktualisierung
 
@@ -317,6 +317,8 @@ Mit **Mindest-SoC des Fahrzeugs einplanen** kannst du die Ladung oberhalb der Mo
 ### Start, Stopp, Übergabe und Phasenwechsel
 
 **Die Batterie lädt mit 1,9 kW und das Auto wartet.** Prüfe zuerst, wie viel Leistung nach dem reservierten Speicheranteil für einen Fahrzeugstart übrig bleibt. Bei 230 V und 6 A braucht eine einphasige Wallbox 1.380 W. Sind 150 W zusätzliche Startreserve eingestellt, beginnt die normale PV-Startwartezeit ab 1.530 W. Während des Countdowns genügen 1.380 W. Fällt das Budget darunter, beginnt die Prüfung erneut. Solange die Batterie mit PV-Vorrang ihre aktuelle Zielstufe anstrebt, kann sie einen Teil des Überschusses binden. Auch Hausanschlussphasen und andere freigegebene Verbraucher können den Start begrenzen.
+
+**Ab Beta 3:** Ist das Fahrzeug manuell bevorzugt und hat es eine noch nicht erreichte, bevorstehende gebuchte Abfahrt ohne Netzladefreigabe, erhält es den verfügbaren PV-Überschuss vor flexiblen Speicherzielen. Der Speicher nimmt den verbleibenden Überschuss auf. Mindest- und notwendige Prognosereserven, Kalibrierung, Startwartezeit und Geräteschutz bleiben bestehen. Die Abfahrt allein erlaubt keine zusätzliche Netzladung.
 
 1. Vergleiche die Istleistung am Netzanschluss mit `Control.BatteryPVReserve_W` und dem aktuellen Viertelstunden-Ziel in `Plan.BatteryTargetSoC_48h_JSON`.
 2. Lies unter `Control.WallboxN.AllocationDiagnostics_JSON` den Startgrund und unter `Vehicles.WallboxN.StartDelayRemaining_s` die Restzeit. `N` steht hier für 0, 1 oder 2. `Devices.WallboxN.OutputStatus` zeigt, worauf der Ausgang wartet.
