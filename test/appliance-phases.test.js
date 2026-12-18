@@ -146,21 +146,30 @@ function headResponse(watts, at) {
 
 test('adapter persists per-meter evidence across restart and row reordering, and invalidates a changed boundary', async () => {
     const h = adapterFixture();
-    const service = new AppliancePhases(h.adapter);
+    // Keep service time on the same timeline as the synthetic meter samples.
+    // Real CI dates must not age out the recorded evidence.
+    let now = BASE;
+    const clock = {now: () => now};
+    const service = new AppliancePhases(h.adapter, clock);
     await service.initialize();
-    drive(service.devices[0].learner, 2, [0, 1900, 0, 1900]);
+    now = drive(service.devices[0].learner, 2, [0, 1900, 0, 1900]);
     await service.tick();
     assert.equal(service.resultFor('tapo.power', 'mW').gridPhase, 2);
     const resultId = service.resultFor('tapo.power', 'mW').phaseEvidenceId;
     assert.equal(JSON.parse(h.saved.get(resultId).val).phase, 2);
     assert.ok([...h.objects.values()].filter(o => o.type === 'state').every(o => o.common.write === false));
     h.adapter.config.devicePrograms.unshift({name: 'unmetered'});
-    const restarted = new AppliancePhases(h.adapter);
+    const restarted = new AppliancePhases(h.adapter, clock);
     await restarted.initialize();
     assert.equal(restarted.resultFor('tapo.power', 'mW').gridPhase, 2);
     assert.match(h.saved.get('Devices.Phases.Summary').val, /unmetered.*Leistungsmesspunkt fehlt/);
+    // The real 30-day expiry remains enforced on an independent restart.
+    const expiredFixture = adapterFixture({saved: new Map(h.saved)});
+    const expired = new AppliancePhases(expiredFixture.adapter, {now: () => now + 31 * 86400000});
+    await expired.initialize();
+    assert.equal(expired.resultFor('tapo.power', 'mW').gridPhase, 0);
     h.mapping.DP_HA_L1_IMPORT_W = 'different.meter';
-    const remapped = new AppliancePhases(h.adapter);
+    const remapped = new AppliancePhases(h.adapter, clock);
     await remapped.initialize();
     assert.equal(remapped.resultFor('tapo.power', 'mW').gridPhase, 0);
 });
