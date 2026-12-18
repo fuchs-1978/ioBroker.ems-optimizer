@@ -2,6 +2,10 @@
 
 Older release summaries for EMS Optimizer. See [README.md](README.md#changelog) for the current release.
 
+## 0.17.0-alpha.370 (2026-12-12)
+
+- Preview and optionally adjust WPM comfort temperatures by tariff, measured PV surplus and room temperature. The redesigned heat pump tab shows the target, reason and readback for each circuit. [Release notes](docs/release-0.17.0-alpha.370.md)
+
 ## 0.17.0-alpha.369 (2026-12-11)
 
 - Quarantine empty temporary recorder segments during startup. The journal keeps the filename and records that SQL delivery for the interrupted write is unknown. [Release notes](docs/release-0.17.0-alpha.369.md)
