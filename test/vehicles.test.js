@@ -1821,6 +1821,15 @@ test('morning minimum survives a single delayed 70% report after stopping at 75%
     assert.equal(tick(57, 77).value, 77);
 });
 
+test('one whole percentage point after the morning floor waits for a confirming report', () => {
+    const {tick} = stoppedMorningCharge();
+    const pending = tick(60, 74);
+    assert.equal(pending.reported, 74);
+    assert.ok(pending.value >= 75);
+    assert.equal(pending.reason, 'morning-drop-pending');
+    assert.equal(tick(60, 74).value, 74);
+});
+
 test('second lower measurement, departure pressure or broken continuity releases the morning hold', () => {
     for (const reason of ['confirmation', 'deadline', 'gap', 'unplug', 'reserve']) {
         const {h, tick} = stoppedMorningCharge();

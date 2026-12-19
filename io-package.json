@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.6",
+    "version": "0.17.0-beta.7",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.7": {
+        "en": "Prevent avoidable morning charging restarts after delayed whole-percent SoC reports and keep an independently tariff-funded running 1P minimum when a peer finishes, subject to all hard limits.",
+        "de": "Vermeidbare morgendliche Ladeneustarts nach verspäteten ganzzahligen SoC-Meldungen verhindern und separat tarifgedeckten laufenden 1P-Mindeststrom beim Ladeende eines anderen Fahrzeugs erhalten; harte Grenzen bleiben bindend.",
+        "es": "Evita reinicios matutinos por informes tardíos de SoC enteros y conserva la corriente mínima monofásica ya autorizada por tarifa al finalizar otro vehículo, respetando los límites estrictos.",
+        "fr": "Évite les redémarrages matinaux dus aux relevés SoC entiers tardifs et maintient le courant minimal monophasé déjà autorisé par le tarif quand un autre véhicule termine, dans les limites strictes.",
+        "it": "Evita riavvii mattutini per valori SoC interi in ritardo e mantiene la corrente minima monofase già autorizzata dalla tariffa quando termina un altro veicolo, nel rispetto dei limiti.",
+        "nl": "Voorkomt onnodige ochtendherstarts door vertraagde gehele SoC-meldingen en behoudt het reeds tariefgedekte 1-fase minimum wanneer een andere auto klaar is, binnen de harde grenzen.",
+        "pl": "Zapobiega zbędnym porannym restartom po opóźnionych całkowitych odczytach SoC i utrzymuje już autoryzowany taryfą prąd minimalny jednofazowy po zakończeniu ładowania innego auta, z zachowaniem limitów.",
+        "pt": "Evita reinícios matinais por relatórios tardios de SoC inteiro e mantém a corrente mínima monofásica já autorizada pela tarifa quando outro veículo termina, respeitando os limites.",
+        "ru": "Предотвращает лишние утренние перезапуски при запоздалых целочисленных показаниях SoC и сохраняет уже разрешённый тарифом однофазный минимальный ток при завершении зарядки другого авто с соблюдением жёстких ограничений.",
+        "uk": "Запобігає зайвим ранковим перезапускам через запізнілі цілочисельні показники SoC і зберігає вже дозволений тарифом однофазний мінімальний струм після завершення заряджання іншого авто з дотриманням обмежень.",
+        "zh-cn": "避免因延迟的整数 SoC 报告而在早晨重复启动充电；另一辆车完成充电时保持已获电价授权的单相最小电流，严格遵守硬性限制。"
+      },
       "0.17.0-beta.6": {
         "en": "Preserve confirmed wallbox phases during restart adoption and finish the shared handoff only after all retained outputs are resolved.",
         "de": "Bestätigte Wallbox-Phasen bei Neustart-Übernahme beibehalten; gemeinsame Übergabe erst nach Abschluss aller übernommenen Ausgänge beenden.",
@@ -81,19 +94,6 @@
         "ru": "Первая бета-версия на основе alpha.372. Алгоритмы управления не изменились.",
         "uk": "Перша бета-версія на основі alpha.372. Алгоритми керування не змінилися.",
         "zh-cn": "首个 Beta 版本基于 alpha.372，控制逻辑保持不变。"
-      },
-      "0.17.0-alpha.372": {
-        "en": "Check a sudden lower charge reading before restarting a completed morning charge.",
-        "de": "Nach abgeschlossener Morgenladung prüft der Adapter einen plötzlichen SoC-Abfall vor dem Neustart.",
-        "es": "Se comprueba una caída repentina del nivel de batería antes de reanudar la carga matinal.",
-        "fr": "Une baisse soudaine du niveau de batterie est vérifiée avant de relancer la recharge du matin.",
-        "it": "Verifica un calo improvviso della carica prima di riavviare la ricarica mattutina.",
-        "nl": "Controleer een plotselinge daling van de acculading voordat de ochtendlading opnieuw start.",
-        "pl": "Sprawdzenie nagłego spadku poziomu baterii przed wznowieniem porannego ładowania.",
-        "pt": "Verificação de uma queda súbita do nível da bateria antes de retomar a carga matinal.",
-        "ru": "Проверка резкого снижения уровня заряда перед повторным запуском утренней зарядки.",
-        "uk": "Перевірка раптового падіння рівня заряду перед повторним запуском ранкового заряджання.",
-        "zh-cn": "完成早晨充电后，先核实电量骤降情况，再决定是否重新充电。"
       }
     },
     "titleLang": {
