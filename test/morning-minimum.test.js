@@ -1808,3 +1808,76 @@ test('a later non-EV load invalidates a future two-car peak shift rather than ra
     const heldLong = {...long, smoothHeld: original[2]}, heldShort = {...short, smoothHeld: original[0]};
     assert.equal(select(at, [heldLong, heldShort], block, house), null, 'future held reservation is checked again');
 });
+
+const december19 = {day: '2026-12-19', socValues: [68, 34, 49],
+    house: [857, 918, 886, 966, 925, 743, 747, 771, 714, 779, 893, 773,
+        693, 729, 725, 684, 695, 646, 668, 659, 683, 649, 677, 651]};
+
+test('December 19: staggered Mii and EQE leave a dynamically levelled EQV duty', async () => {
+    const h = await decemberNightTrio(december19);
+    const start = date('2026-12-19T23:00'), end = start + 24 * 900000;
+    const windows = () => [0, 1, 2].map(wb => morningWindows(h, wb));
+    const original = windows();
+    const points = [0, 1, 2].map(wb => JSON.parse(h.value(`Plan.Wallbox${wb}_48h_JSON`))
+        .filter(p => p.timestamp < end + 3600000 && p.valueW > 0));
+    const grid = JSON.parse(h.value('Plan.GridPower_48h_JSON')).filter(p => p.timestamp >= start && p.timestamp < end);
+    assert.ok(original[1].length > 1 && original[1].every(s => s.smoothCompanion), JSON.stringify(original));
+    assert.ok(original[0][0].until <= original[2][0].from || original[2][0].until <= original[0][0].from);
+    for (const [wb, list] of points.entries()) {
+        checkMorningEnergy(list, [2516.75, 16000, 1011][wb]);
+        assert.ok(list.every(p => p.timestamp >= start && p.timestamp < end && p.phases === 1));
+    }
+    const peak = Math.max(...grid.map(p => p.valueW));
+    const mean = grid.reduce((sum, p) => sum + p.valueW, 0) / grid.length;
+    assert.ok(peak <= 4211 && peak / mean < 1.05, JSON.stringify({mean, peak, grid, original}));
+    h.run('updateVehicles()');
+    assert.deepEqual(windows(), original, 'same evening inputs produce the same reservations');
+    for (const moment of [start, original[0][0].from, original[2][0].from].sort((a, b) => a - b)) {
+        const readings = points.map((list, wb) => {
+            const wh = list.filter(p => p.timestamp < moment).reduce((sum, p) => sum + p.valueW / 4, 0);
+            return [`DP_WB${wb}_SOC`, Math.min([75, 50, 50][wb], december19.socValues[wb] + wh * 0.9 / (decemberCapacity[wb] * 10))];
+        });
+        await h.replayAt(moment + 1000, [['ems.0.Forecast.LastUpdate', moment], ...readings]);
+        refreshDecemberForecast(h, december19);
+        await h.advance(5);
+        const live = windows();
+        const active = live[1].find(s => s.from <= h.now() && h.now() < s.until);
+        assert.ok(active?.smoothCompanion, JSON.stringify({moment, original, live}));
+        const remaining = live[1].reduce((wh, s) => wh + s.powerW * Math.max(0, s.until - Math.max(h.now(), s.from)) / 3600000, 0);
+        const need = (50 - readings[1][1]) * 1000;
+        assert.ok(remaining >= need - 10, JSON.stringify({moment, remaining, need, live}));
+        assert.equal(h.engineContext.vehicleState(1).departureW, active.powerW);
+    }
+});
+
+test('companion levelling uses non-EV load and rejects uncertain or constrained phase/tariff reservations', async () => {
+    const h = await morningPlant();
+    Object.assign(h.config, {wb0SinglePhaseGridPhase: 1, wb1SinglePhaseGridPhase: 2, wb2SinglePhaseGridPhase: 3});
+    const from = date('2026-12-19T23:00'), end = from + 24 * 900000, now = from - 3600000;
+    const block = {from, until: end, ct: 22.41};
+    const house = december19.house.map((valueW, i) => ({timestamp: from + i * 900000, valueW}));
+    const duty = (index, wh, start, powerW) => ({index, due: end, slot: {from: start, until: end, ct: block.ct, powerW},
+        window: {phases: 1, stepW: 230, minA: 6, limitA: 46, powerW: 4600, operatorW: Infinity,
+            hours: wh / 4600 / 0.8, hoursAt: w => wh / w}});
+    const main = duty(1, 16000, from, 2760), pair = [duty(0, 2516.75, from + 16 * 900000, 1380),
+        duty(2, 1011, from + 21 * 900000, 1380)];
+    const short = [{...pair[0].slot, from: from + 12 * 900000, until: from + 20 * 900000},
+        {...pair[1].slot, from: from + 20 * 900000, until: from + 23 * 900000}];
+    const select = (...args) => h.engineContext.smoothMorningCompanion(now, ...args, [0, 2]);
+    h.own('Plan.LastUpdate', now);
+    h.own('Plan.Valid', true);
+    for (let wb = 0; wb < 3; wb++) h.own(`Plan.Wallbox${wb}_48h_JSON`, JSON.stringify(house.map(p => ({...p, valueW: 0}))));
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(house));
+    const first = select(main, pair, short, block, house);
+    assert.ok(first?.length > 1);
+    const busy = house.map((p, i) => ({...p, valueW: p.valueW + (i === 0 ? 1500 : 0)}));
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(busy));
+    const revised = select(main, pair, short, block, house);
+    assert.ok(revised && revised[0].powerW < first[0].powerW, JSON.stringify({first, revised}));
+    assert.equal(select(main, pair, short, block, null), null);
+    assert.equal(select({...main, window: {...main.window, operatorW: 4200}}, pair, short, block, house), null);
+    assert.equal(select(main, pair, [{...short[0], ct: 30}, short[1]], block, house), null);
+    assert.equal(select({...main, window: {...main.window, hoursAt: w => 15000 / w + 1000 / Math.min(w, 1380)}}, pair, short, block, house), null);
+    h.config.wb2SinglePhaseGridPhase = 2;
+    assert.equal(select(main, pair, short, block, house), null);
+});
