@@ -1778,3 +1778,33 @@ test('Mii continues on genuine PV at its metered morning goal and bridges a late
     assert.equal(h.value('Devices.Wallbox0.StopDelayActive'), true);
     assert.equal(h.physical().miiPowerW, 6 * 230);
 });
+
+test('a later non-EV load invalidates a future two-car peak shift rather than raising the site peak', async () => {
+    const h = await morningPlant();
+    h.config.wb0SinglePhaseGridPhase = 1;
+    h.config.wb2SinglePhaseGridPhase = 3;
+    const start = date('2026-11-28T00:00'), end = start + 6 * 3600000;
+    // The test clock may sit earlier than the block; use its own acknowledged
+    // publication time for the last-plan freshness check.
+    const block = {from: start, until: end, ct: 20};
+    const house = Array.from({length: 24}, (_, i) => ({timestamp: start + i * 900000, valueW: 700}));
+    const make = (index, wh, from, powerW) => ({index, due: end - 900000,
+        slot: {from, until: end, powerW, ct: block.ct}, window: {hours: wh / 4600 / 0.8, hoursAt: w => wh / w,
+            minA: 6, stepW: 230, powerW: 4600, limitA: 46, phases: 1, operatorW: Infinity}});
+    const long = make(2, 13089, start + 900000, 2300), short = make(0, 3594.5, start + 13 * 900000, 1380);
+    const at = start - 3600000;
+    h.own('Plan.LastUpdate', at);
+    h.own('Plan.Valid', true);
+    for (let wb = 0; wb < 3; wb++) h.own(`Plan.Wallbox${wb}_48h_JSON`, JSON.stringify(house.map(p => ({...p, valueW: 0}))));
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(house));
+    const select = h.engineContext.smoothMorningPair;
+    const original = select(at, [long, short], block, house);
+    assert.ok(original);
+    // At the first quarter the independent schedule does not charge either
+    // EV. A planned 5 kW heater makes advancing the long car unsafe for peak.
+    const busy = house.map((p, i) => ({...p, valueW: i === 0 ? 5700 : p.valueW}));
+    h.own('Plan.GridPower_48h_JSON', JSON.stringify(busy));
+    assert.equal(select(at, [long, short], block, house), null);
+    const heldLong = {...long, smoothHeld: original[2]}, heldShort = {...short, smoothHeld: original[0]};
+    assert.equal(select(at, [heldLong, heldShort], block, house), null, 'future held reservation is checked again');
+});

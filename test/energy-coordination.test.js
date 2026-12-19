@@ -107,3 +107,16 @@ test('queued DHW guard proposes only a finite smaller positive target and rechec
     h.put('ems.0.Control.Targets.Battery_W',100);
     assert.equal(h.run('checkQueuedElectricalOutput("Battery",-2200)').code,undefined);
 });
+
+test('NT live peak correction uses real site demand but cannot exceed the replayed deferral or price grant', () => {
+    const h = engine();
+    const run = (now, watts, otherW, proof = '{timestamp:0,until:900000,targetW:3500,maxReductionW:600,plannedGridW:1500}') =>
+        h.run(`nightPeakBatteryGridW({timestamp:0,gridChargeW:1500,nightPeakFlex:${proof}},${now},${watts},${otherW},100)`);
+    assert.equal(run(300000, 1500, 2000), 1500);
+    assert.equal(run(300000, 1500, 2400), 1100);
+    assert.equal(run(300000, 1500, 3300), 900, 'never defer more than the proven 600 W');
+    assert.equal(run(300000, 700, 3300), 700, 'no increase above the actual allocation');
+    assert.equal(run(900000, 1500, 3300), 1500, 'expired proof');
+    assert.equal(run(300000, 1500, 3300, 'null'), 1500, 'without a proof no change');
+    assert.equal(run(300000, 1500, -1000), 1500, 'no interference with PV');
+});
