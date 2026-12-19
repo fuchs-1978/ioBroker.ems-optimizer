@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.7",
+    "version": "0.17.0-beta.8",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.8": {
+        "en": "Coordinate nighttime site peaks across EV, battery, heat and house-load forecasts; redistribute already authorized equal-price storage energy and permit only replay-proven live reductions.",
+        "de": "NT-Netzbezug gemeinsam für Wallboxen, Speicher, Wärme und Hausverbrauch glätten; bereits freigegebene Speicherenergie im selben Preisfenster verteilen und live nur nachweislich nachholbare Ladeleistung reduzieren.",
+        "es": "Coordina los picos nocturnos de vehículos, batería, calor y hogar; redistribuye la energía autorizada al mismo precio y permite reducciones verificadas.",
+        "fr": "Coordonne les pointes nocturnes des véhicules, du stockage, du chauffage et du foyer; répartit l’énergie autorisée au même prix et permet uniquement les réductions vérifiées.",
+        "it": "Coordina i picchi notturni di veicoli, batteria, calore e casa; ridistribuisce l’energia autorizzata allo stesso prezzo e consente solo riduzioni verificate.",
+        "nl": "Coördineert nachtelijke pieken van auto’s, accu, warmte en huislast; verdeelt reeds toegestane energie tegen dezelfde prijs en beperkt live uitsluitend aantoonbaar inhaalbare laadstroom.",
+        "pl": "Koordynuje nocne szczyty pojazdów, magazynu, ogrzewania i domu; rozdziela zatwierdzoną energię po tej samej cenie i dopuszcza wyłącznie zweryfikowane redukcje.",
+        "pt": "Coordena picos noturnos de veículos, bateria, calor e casa; redistribui energia autorizada ao mesmo preço e permite apenas reduções verificadas.",
+        "ru": "Согласует ночные пики автомобилей, накопителя, отопления и дома; распределяет разрешённую энергию по той же цене и допускает только проверенное снижение мощности.",
+        "uk": "Узгоджує нічні піки автомобілів, накопичувача, опалення та будинку; розподіляє дозволену енергію за тією ж ціною й дозволяє лише перевірене зниження потужності.",
+        "zh-cn": "协调车辆、储能、供热及家庭负荷的夜间峰值；在相同电价下重新分配已授权储能电量，仅允许经过验证的实时降功率。"
+      },
       "0.17.0-beta.7": {
         "en": "Prevent avoidable morning charging restarts after delayed whole-percent SoC reports and keep an independently tariff-funded running 1P minimum when a peer finishes, subject to all hard limits.",
         "de": "Vermeidbare morgendliche Ladeneustarts nach verspäteten ganzzahligen SoC-Meldungen verhindern und separat tarifgedeckten laufenden 1P-Mindeststrom beim Ladeende eines anderen Fahrzeugs erhalten; harte Grenzen bleiben bindend.",
@@ -81,19 +94,6 @@
         "ru": "Обновлены значок версии npm и инструкции по установке бета-версии. Управление не изменилось.",
         "uk": "Оновлено значок версії npm та інструкції зі встановлення бета-версії. Керування не змінилося.",
         "zh-cn": "更新 npm 版本徽章和 Beta 安装说明，控制逻辑保持不变。"
-      },
-      "0.17.0-beta.1": {
-        "en": "First beta based on alpha.372. Control behavior is unchanged.",
-        "de": "Erste Beta auf Basis von Alpha.372. Das Regelverhalten bleibt gleich.",
-        "es": "Primera beta basada en alpha.372. Se mantiene el comportamiento de control.",
-        "fr": "Première bêta basée sur alpha.372. Le comportement de régulation est inchangé.",
-        "it": "Prima beta basata su alpha.372. Il comportamento di regolazione rimane invariato.",
-        "nl": "Eerste bèta op basis van alpha.372. Het regelgedrag blijft gelijk.",
-        "pl": "Pierwsza wersja beta oparta na alpha.372. Działanie sterowania pozostaje bez zmian.",
-        "pt": "Primeira beta baseada em alpha.372. O comportamento do controlo mantém-se.",
-        "ru": "Первая бета-версия на основе alpha.372. Алгоритмы управления не изменились.",
-        "uk": "Перша бета-версія на основі alpha.372. Алгоритми керування не змінилися.",
-        "zh-cn": "首个 Beta 版本基于 alpha.372，控制逻辑保持不变。"
       }
     },
     "titleLang": {

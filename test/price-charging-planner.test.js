@@ -577,3 +577,75 @@ test('Monday EQV uses the later identical tariff evenly and starts higher when i
         (p.bookedTariff.gridCeilingSoc ?? p.bookedTariff.ceilingSoc) <= 95.000001));
     assert.equal(tapered.at(-1).currentA, 6);
 });
+
+test('NT storage spreads previously authorized energy below the total site peak without changing price or later service', () => {
+    const h = harness();
+    const data = slots(h, [20, 20, 20, 20, 20, 20, 20, 20, 50, 50]);
+    for (const [i, s] of data.entries()) {
+        s.baseW = 800;
+        if (i < 8) Object.assign(s, {gridLevel: 'low', lowTariffDischargeBlocked: true, lowTariffChargeCapW: 2400});
+        if (i === 5 || i === 6) s.wbW[1] = 3000;
+        if (i === 4) s.dhwW = 1500;
+        if (i >= 8) s.baseW = 2000;
+    }
+    const options = {capacity: 10, initialSoc: 30, minSoc: 20, maxSoc: 100, gridMaxSoc: 100,
+        reservePct: 0, maxCharge: 2400, maxDischarge: 2400, efficiency: 0.9, safety: 0.8,
+        selfConsumption: true, now: h.now};
+    const targets = data.map(() => ({targetPct: 70}));
+    const orders = [{index: 5, releaseIndex: 8, powerW: 2400}, {index: 6, releaseIndex: 8, powerW: 2400}];
+    const before = h.context.priceBatterySimulation(data, targets, options, orders);
+    const plan = h.context.smoothNightBatteryPurchases(data, targets, options, orders, before, 0.5, Infinity);
+    assert.equal(plan.windows.length, 1);
+    assert.ok(plan.windows[0].beforePeakW > plan.windows[0].afterPeakW + 1000, JSON.stringify(plan.windows));
+    assert.equal(plan.simulation[0].gridChargeW, before[0].gridChargeW, 'current quarter is not rewritten');
+    assert.ok(plan.simulation.slice(1, 8).every(p => p.gridChargeW <= 2400));
+    const sum = result => result.reduce((a, x) => a + x.plannedGridEnergyKWh, 0);
+    assert.ok(Math.abs(sum(before) - sum(plan.simulation)) < 1e-6);
+    assert.ok(Math.abs(plan.simulation[7].energy - before[7].energy) < 1e-6);
+    assert.ok(plan.simulation.slice(8).every((p, i) => Math.abs(p.unmetUsefulKWh - before[8 + i].unmetUsefulKWh) < 1e-6));
+    assert.ok(plan.purchases.every(o => o.releaseIndex === 8 && o.index > 0 && o.index < 8));
+    // With no same-price opportunity, no battery purchase is moved.
+    const unavailable = data.map((s, i) => ({...s, price: i === 5 || i === 6 ? s.price : s.price + i + 1}));
+    const original = h.context.priceBatterySimulation(unavailable, targets, options, orders);
+    assert.equal(h.context.smoothNightBatteryPurchases(unavailable, targets, options, orders, original, 0.5, Infinity).windows.length, 0);
+});
+
+test('live NT storage reduction has a bounded replay proof and never borrows future energy or reserve', () => {
+    const h = harness();
+    const data = slots(h, [20, 20, 20, 20, 50, 50]);
+    for (const [i, s] of data.entries()) {
+        s.baseW = i < 4 ? 1000 : 2000;
+        if (i < 4) Object.assign(s, {gridLevel: 'low', lowTariffDischargeBlocked: true, lowTariffChargeCapW: 2400});
+    }
+    const options = {capacity: 10, initialSoc: 30, minSoc: 20, maxSoc: 100, gridMaxSoc: 100,
+        reservePct: 0, maxCharge: 2400, maxDischarge: 2400, efficiency: 0.9, safety: 0.8,
+        selfConsumption: true, now: h.now};
+    const targets = data.map(() => ({targetPct: 70}));
+    const orders = [1500, 1000, 1000, 1000].map((powerW, index) => ({index, powerW, releaseIndex: 4}));
+    const before = h.context.priceBatterySimulation(data, targets, options, orders);
+    const proof = h.context.nightBatteryLiveFlex(data, targets, options, orders, before);
+    assert.ok(proof, JSON.stringify(proof));
+    assert.equal(proof.targetW, 2500);
+    assert.ok(proof.maxReductionW > 0 && proof.maxReductionW <= 1300);
+    assert.equal(proof.until, h.now + 900000);
+    const saturated = data.map(s => ({...s, lowTariffChargeCapW: 1000}));
+    assert.equal(h.context.nightBatteryLiveFlex(saturated, targets, options, orders,
+        h.context.priceBatterySimulation(saturated, targets, options, orders)), null);
+    const earlier = orders.map(o => ({...o, releaseIndex: 2}));
+    assert.equal(h.context.nightBatteryLiveFlex(data, targets, options, earlier,
+        h.context.priceBatterySimulation(data, targets, options, earlier)), null);
+});
+
+test('NT diagnostic weights remaining quarters and keeps unlike tariff windows separate', () => {
+    const h = harness();
+    const data = slots(h, [20, 20, 40, 20]);
+    data.forEach((s, i) => s.gridLevel = i === 2 ? 'standard' : 'low');
+    const grid = data.map((s, i) => ({timestamp: s.timestamp, valueW: [4000, 3000, 2000, 1000][i]}));
+    const windows = h.context.nightPeakDiagnostics(data, grid, h.now + 450000);
+    assert.equal(windows.length, 2);
+    assert.equal(windows[0].hours, 0.375);
+    assert.equal(windows[0].meanW, 3333);
+    assert.equal(windows[0].excessPct, 20);
+    assert.equal(windows[0].withinSoftTarget, false);
+    assert.equal(windows[1].withinSoftTarget, true);
+});
