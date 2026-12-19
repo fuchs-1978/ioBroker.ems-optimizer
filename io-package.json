@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.8",
+    "version": "0.17.0-beta.9",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.9": {
+        "en": "Shape the long overnight vehicle charge around staggered short charges and forecast site load, in whole amperes within the same tariff, retaining minimum-SoC and safety fallbacks.",
+        "de": "Lange Nachtladung in ganzen Ampere-Schritten an gestaffelte kurze Ladevorgänge und prognostizierten Netzbezug anpassen; gleiches Tariffenster, Mindest-SoCs und Sicherheitsrückfall bleiben erhalten.",
+        "es": "Ajusta la carga nocturna larga a las cargas cortas escalonadas y a la demanda prevista, en amperios enteros dentro de la misma tarifa, conservando los límites y el SoC mínimo.",
+        "fr": "Adapte la charge nocturne longue aux charges courtes échelonnées et à la demande prévue, en ampères entiers au même tarif, en conservant les limites et le SoC minimal.",
+        "it": "Adatta la ricarica notturna lunga alle ricariche brevi scaglionate e al carico previsto, in ampere interi alla stessa tariffa, mantenendo limiti e SoC minimo.",
+        "nl": "Past de lange nachtlading in hele ampères aan gespreide korte laadbeurten en de verwachte netlast aan, binnen hetzelfde tarief en met behoud van grenzen en minimale SoC.",
+        "pl": "Dostosowuje długie ładowanie nocne do krótszych sesji i prognozy obciążenia, w pełnych amperach w tej samej taryfie, zachowując limity i minimalny SoC.",
+        "pt": "Ajusta o carregamento noturno longo às cargas curtas escalonadas e à procura prevista, em amperes inteiros na mesma tarifa, mantendo os limites e o SoC mínimo.",
+        "ru": "Регулирует длительную ночную зарядку с учётом коротких сеансов и прогноза нагрузки целыми амперами в рамках одного тарифа, сохраняя ограничения и минимальный SoC.",
+        "uk": "Регулює тривале нічне заряджання з урахуванням коротких сеансів і прогнозу навантаження цілими амперами в межах одного тарифу, зберігаючи обмеження та мінімальний SoC.",
+        "zh-cn": "按整安培调节夜间长时充电，结合错开的短时充电和预测负荷，保持同一电价时段、最低SoC和安全回退。"
+      },
       "0.17.0-beta.8": {
         "en": "Coordinate nighttime site peaks across EV, battery, heat and house-load forecasts; redistribute already authorized equal-price storage energy and permit only replay-proven live reductions.",
         "de": "NT-Netzbezug gemeinsam für Wallboxen, Speicher, Wärme und Hausverbrauch glätten; bereits freigegebene Speicherenergie im selben Preisfenster verteilen und live nur nachweislich nachholbare Ladeleistung reduzieren.",
@@ -81,19 +94,6 @@
         "ru": "Выбранный вручную автомобиль с запланированным выездом и зарядкой только от ФЭМ получает избыток до гибких целей накопителя.",
         "uk": "Вибраний вручну автомобіль із запланованим виїздом і заряджанням лише від ФЕС отримує надлишок перед гнучкими цілями накопичувача.",
         "zh-cn": "手动优先选择且已预约出发的纯光伏充电车辆，在柔性储能目标之前获得可用光伏余电。"
-      },
-      "0.17.0-beta.2": {
-        "en": "Update the npm version badge and beta installation instructions. Control behavior is unchanged.",
-        "de": "npm-Versionsbadge und Beta-Installationsanleitung aktualisiert. Das Regelverhalten bleibt gleich.",
-        "es": "Actualización de la insignia de npm y de las instrucciones de instalación beta. El control no cambia.",
-        "fr": "Mise à jour du badge npm et des instructions d’installation bêta. La régulation reste inchangée.",
-        "it": "Aggiornamento del badge npm e delle istruzioni di installazione beta. La regolazione rimane invariata.",
-        "nl": "npm-versiebadge en bèta-installatie-instructies bijgewerkt. Het regelgedrag blijft gelijk.",
-        "pl": "Zaktualizowano oznaczenie wersji npm i instrukcje instalacji beta. Sterowanie pozostaje bez zmian.",
-        "pt": "Atualização do emblema npm e das instruções de instalação beta. O controlo mantém-se.",
-        "ru": "Обновлены значок версии npm и инструкции по установке бета-версии. Управление не изменилось.",
-        "uk": "Оновлено значок версії npm та інструкції зі встановлення бета-версії. Керування не змінилося.",
-        "zh-cn": "更新 npm 版本徽章和 Beta 安装说明，控制逻辑保持不变。"
       }
     },
     "titleLang": {
