@@ -280,3 +280,48 @@ test('a queued manual correction keeps its original observation time when the ca
     assert.equal(fresh.value, 60);
     assert.equal(fresh.ledger.manual, undefined);
 });
+
+
+test('a delayed whole-percent morning rollback has one bounded receipt-time confirmation window', () => {
+    const h = harness({reported: state(74), capacityKWh: 32.3, morningPacing: true,
+        canWaitForReport: (previous, lower) => previous >= 75 && lower < 75});
+    h.run();
+    const meter = 10.36, minute = 60000;
+    let at = T + minute;
+    h.run({now: at, counter: state(meter, at)});
+    at += minute;
+    h.run({now: at, counter: state(meter, at), car: state(4, at)});
+    const measured = at;
+    for (let i = 0; i < 19; i++) {
+        at += minute;
+        h.run({now: at, counter: state(meter, at)});
+    }
+    const before = h.input();
+    const substantial = estimateSoc({...before, reported: state(72, measured)});
+    assert.equal(substantial.reason, 'morning-drop-pending');
+    assert.equal(estimateSoc({...before, now: at + minute, reported: state(72, measured),
+        counter: state(meter, at + minute), ledgerText: JSON.stringify(substantial.ledger)}).value, 72,
+        'larger rollbacks retain the original source-time limit');
+    const report = state(74, measured);
+    const held = h.run({reported: report});
+    assert.equal(held.reason, 'morning-drop-pending');
+    assert.equal(held.reported, 74);
+    assert.ok(held.value >= 75);
+    assert.equal(held.ledger.pendingMorningDrop.firstSeenAt, at);
+    const saved = h.input();
+    assert.equal(estimateSoc(saved).reason, 'morning-drop-pending');
+    assert.equal(estimateSoc({...saved, reported: state(74, measured + 1000)}).value, 74,
+        'a distinct measurement confirms the lower level');
+    assert.equal(estimateSoc({...saved, canWaitForReport: () => false}).value, 74,
+        'deadline or mobility reserve takes precedence');
+    for (let i = 0; i < 19; i++) {
+        at += minute;
+        const still = h.run({now: at, counter: state(meter, at)});
+        assert.equal(still.reason, 'morning-drop-pending');
+        assert.equal(still.ledger.pendingMorningDrop.firstSeenAt, saved.now);
+    }
+    at += minute;
+    const expired = h.run({now: at, counter: state(meter, at)});
+    assert.equal(expired.value, 74);
+    assert.equal(expired.ledger.pendingMorningDrop, undefined);
+});

@@ -2285,6 +2285,40 @@ test('returning mandatory Mii leaves independently tariff-funded EQE running alo
     assert.ok(t.reserve.reduce((sum, watts) => sum + watts, 0) <= 12000);
 });
 
+test('finishing a mandatory peer preserves an independently tariff-funded running 1P minimum', () => {
+    const h = tariffCoexistenceFixture();
+    const t = h.step(() => {
+        h.owned(1, 21, 4830);
+        h.put('DP_WB1_SOC', 20);
+    });
+    assert.ok(t.reserve[1] >= 4830, JSON.stringify(t));
+    assert.equal(t.amps[2], 6, JSON.stringify(t));
+    assert.equal(t.phases[2], 1);
+    assert.equal(JSON.parse(h.states.get('ems.0.Control.Wallbox2.AllocationDiagnostics_JSON').val).runningPriceMinimumW, 1380,
+        JSON.stringify(h.allocation()));
+});
+
+for (const cause of ['hard limit', 'revoked tariff', 'unassigned tariff', 'phase transition', 'inactive owner']) {
+    test('finishing peer tariff continuation respects ' + cause, () => {
+        const h = tariffCoexistenceFixture();
+        const t = h.step(() => {
+            h.owned(1, 21, 4830);
+            h.put('DP_WB1_SOC', 20);
+            if (cause === 'revoked tariff') h.put('ems.0.Config.Wallbox2PriceChargingEnabled', false);
+            if (cause === 'unassigned tariff') h.put('ems.0.Control.Wallbox2PriceGridCharge_W', 0);
+            if (cause === 'phase transition') h.put('ems.0.Devices.Wallbox2.PhaseSwitchPending', true);
+            if (cause === 'inactive owner') {
+                h.put('ems.0.Devices.Wallbox2.OutputActive', false);
+                h.put('ems.0.Devices.Wallbox2.OutputOwned', false);
+            }
+        }, cause === 'hard limit' ? 6000 : 12000);
+        const diagnostic = JSON.parse(h.states.get('ems.0.Control.Wallbox2.AllocationDiagnostics_JSON').val);
+        if (cause !== 'hard limit') assert.equal(diagnostic.runningPriceMinimumW || 0, 0);
+        else assert.equal(t.amps[2], 0, JSON.stringify(t));
+        assert.ok(t.reserve[1] >= 4830, JSON.stringify(t));
+    });
+}
+
 for (const cause of ['hard limit', 'revoked tariff', 'unassigned tariff']) {
     test('returning mandatory Mii still needs a donor with ' + cause, () => {
         const h = tariffCoexistenceFixture();
