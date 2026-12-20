@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.9",
+    "version": "0.17.0-beta.10",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.10": {
+        "en": "Keep an active coordinated night charge through replanning and avoid a late phase switch for a small, recoverable minimum-SoC remainder.",
+        "de": "Laufende koordinierte NT-Ladung bei Neuplanung erhalten und späten Phasenwechsel bei kleinem, rechtzeitig einphasig nachholbarem Mindest-SoC-Rest vermeiden.",
+        "es": "Mantiene la carga nocturna activa al replanificar y evita un cambio de fase tardío para un pequeño déficit recuperable.",
+        "fr": "Maintient la charge nocturne active lors de la replanification et évite un changement de phase tardif pour un faible déficit récupérable.",
+        "it": "Mantiene la ricarica notturna attiva durante la ripianificazione ed evita un cambio di fase tardivo per un piccolo deficit recuperabile.",
+        "nl": "Behoudt lopende nachtlading bij herplanning en vermijdt een late fasewissel voor een klein inhaalbaar tekort.",
+        "pl": "Utrzymuje aktywne ładowanie nocne przy zmianie planu i unika późnej zmiany fazy przy małym, możliwym do uzupełnienia niedoborze.",
+        "pt": "Mantém o carregamento noturno ativo ao replanear e evita uma mudança tardia de fase para um pequeno défice recuperável.",
+        "ru": "Сохраняет активную ночную зарядку при перепланировании и избегает позднего переключения фаз при небольшом восполнимом дефиците.",
+        "uk": "Зберігає активне нічне заряджання при переплануванні та уникає пізнього перемикання фаз за малого відновлюваного дефіциту.",
+        "zh-cn": "重新规划时保持正在进行的夜间充电，并避免因少量可及时补足的最低SoC缺口而在末尾切换相位。"
+      },
       "0.17.0-beta.9": {
         "en": "Shape the long overnight vehicle charge around staggered short charges and forecast site load, in whole amperes within the same tariff, retaining minimum-SoC and safety fallbacks.",
         "de": "Lange Nachtladung in ganzen Ampere-Schritten an gestaffelte kurze Ladevorgänge und prognostizierten Netzbezug anpassen; gleiches Tariffenster, Mindest-SoCs und Sicherheitsrückfall bleiben erhalten.",
@@ -81,19 +94,6 @@
         "ru": "Снижена нагрузка регистратора на CPU: повторное использование источников батареи, пропуск эхо Debug и копирование подробной диагностики только при публикации. Управление без изменений.",
         "uk": "Зменшено навантаження реєстратора на CPU: повторне використання джерел батареї, пропуск відлуння Debug і копіювання докладної діагностики лише під час публікації. Керування без змін.",
         "zh-cn": "复用电池源配置、跳过自身 Debug 回显，并仅在发布时复制详细日志诊断，以降低记录器 CPU 负载。控制行为保持不变。"
-      },
-      "0.17.0-beta.3": {
-        "en": "A manually preferred vehicle with a booked PV-only departure receives available surplus before soft battery targets.",
-        "de": "Ein manuell bevorzugtes Fahrzeug mit gebuchter PV-Abfahrt erhält verfügbaren Überschuss vor flexiblen Speicherzielen.",
-        "es": "Un vehículo seleccionado manualmente con salida programada y carga solo solar recibe el excedente antes de los objetivos flexibles de la batería.",
-        "fr": "Un véhicule prioritaire sélectionné manuellement avec un départ programmé en mode solaire reçoit le surplus avant les objectifs flexibles de la batterie.",
-        "it": "Un veicolo selezionato manualmente con partenza programmata e ricarica solo FV riceve il surplus prima degli obiettivi flessibili della batteria.",
-        "nl": "Een handmatig gekozen voertuig met geplande PV-vertreklaadbeurt krijgt het beschikbare overschot vóór flexibele accudoelen.",
-        "pl": "Ręcznie wybrany pojazd z zaplanowanym wyjazdem i ładowaniem tylko z PV otrzymuje nadwyżkę przed elastycznymi celami magazynu.",
-        "pt": "Um veículo escolhido manualmente com partida programada e carregamento apenas solar recebe o excedente antes das metas flexíveis da bateria.",
-        "ru": "Выбранный вручную автомобиль с запланированным выездом и зарядкой только от ФЭМ получает избыток до гибких целей накопителя.",
-        "uk": "Вибраний вручну автомобіль із запланованим виїздом і заряджанням лише від ФЕС отримує надлишок перед гнучкими цілями накопичувача.",
-        "zh-cn": "手动优先选择且已预约出发的纯光伏充电车辆，在柔性储能目标之前获得可用光伏余电。"
       }
     },
     "titleLang": {
