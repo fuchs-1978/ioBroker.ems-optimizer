@@ -1881,3 +1881,87 @@ test('companion levelling uses non-EV load and rejects uncertain or constrained 
     h.config.wb2SinglePhaseGridPhase = 2;
     assert.equal(select(main, pair, short, block, house), null);
 });
+
+test('December 20: early EQV SoC corrections keep the accepted low-tariff charge alive', async () => {
+    const h = await decemberNightTrio(december19);
+    const start = date('2026-12-19T23:00');
+    const duty = () => h.engineContext.vehicleState(1);
+    const read = () => morningWindows(h, 1);
+    assert.ok(read().some(s => s.smoothCompanion), JSON.stringify(read()));
+    const frames = [[0, 34], [80, 36], [380, 37], [893, 37.4], [900, 37.4], [907, 37.4], [980, 38]];
+    for (const [seconds, soc] of frames) {
+        const moment = start + seconds * 1000;
+        await h.replayAt(moment + 1, [['ems.0.Forecast.LastUpdate', moment], ['DP_WB1_SOC', soc]]);
+        refreshDecemberForecast(h, december19);
+        await h.advance(2);
+        // This is the schedule and live reservation, not the lagging meter.
+        assert.ok(duty().departureW >= 1380 && h.value('Vehicles.Wallbox1.MustCharge'),
+            JSON.stringify({seconds, soc, windows: read(), power: duty().departureW}));
+    }
+});
+
+test('December 20: an expired companion stage recovers at the same cheap price when coordination drops out', async () => {
+    const boundary = date('2026-12-19T23:15');
+    const h = await morningPlant({start: boundary - 900000, cheap: true, soc: 37.4});
+    await h.replayAt(boundary);
+    h.config.gridTariffRules = nightTariff;
+    h.config.wb2PhaseControlMode = 'ems';
+    h.config.wb2PhaseModeId = 'goe.phase';
+    h.put('goe.phase', 1);
+    h.own(root + 'PhaseSwitchEnabled', true);
+    h.own(root + 'MaximumPhases', 3);
+    h.own('Devices.Wallbox2.OutputActive', true);
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90);
+    const now = h.now(), at = date('2026-12-20T06:00');
+    const ct = h.engineContext.evaluatePriceAt(now, h.engineContext.readPriceContext(now)).totalCt;
+    const seed = marker => h.own(root + 'DeparturePlan_JSON', JSON.stringify({morning: {
+        at, target: 50, connectedSince: h.engineContext.wallboxConnectionSince(2), latestStart: boundary,
+        windows: [{from: boundary - 900000, until: boundary, ct, powerW: 2760, ...marker}]
+    }}));
+    const schedule = () => h.engineContext.datedWallboxChargePlan(2, now, 37.4, null).morning;
+    seed({smoothCompanion: '0,1'});
+    const recovered = schedule();
+    assert.ok(recovered.windows[0].ntContinuity && recovered.windows[0].from <= now,
+        JSON.stringify(recovered));
+    assert.equal(recovered.windows[0].until, date('2026-12-20T05:00'));
+    assert.equal(recovered.windows[0].ct, ct);
+    assert.ok(recovered.windows[0].powerW >= 1380 && recovered.windows[0].powerW < 4600);
+    seed({peakShift: true, nightOrder: [2, 0]});
+    const independent = schedule();
+    assert.ok(independent.windows[0].from > now, JSON.stringify(independent));
+    assert.ok(!independent.windows.some(s => s.ntContinuity), 'a short duty cannot reclaim a completed handover');
+    seed({smoothCompanion: '0,1'});
+    h.own('Control.GridOperatorLimitActive', true);
+    h.own('Control.GridOperatorBudget_W', 1380);
+    assert.ok(!schedule().windows.some(s => s.ntContinuity), 'operator limit retains the normal independent path');
+});
+
+test('December 20: a small late remainder keeps the confirmed one-phase charge instead of switching', async () => {
+    const h = await morningPlant({start: date('2026-12-20T04:53:48'), cheap: true, soc: 49.35});
+    h.config.gridTariffRules = nightTariff;
+    h.config.wb2PhaseControlMode = 'ems';
+    h.config.wb2PhaseModeId = 'goe.phase';
+    h.put('goe.phase', 1);
+    h.own(root + 'PhaseSwitchEnabled', true);
+    h.own(root + 'MaximumPhases', 3);
+    h.own('Devices.Wallbox2.OutputActive', true);
+    h.own('Config.Wallbox2VehicleCapacity_kWh', 90.6);
+    h.own('Config.Wallbox2MaxPower_W', 22000);
+    const now = h.now(), at = date('2026-12-20T06:00'), end = date('2026-12-20T05:00');
+    const ct = h.engineContext.evaluatePriceAt(now, h.engineContext.readPriceContext(now)).totalCt;
+    const seed = marker => h.own(root + 'DeparturePlan_JSON', JSON.stringify({morning: {at, target: 50,
+        connectedSince: h.engineContext.wallboxConnectionSince(2), latestStart: now - 900000,
+        windows: [{from: end - 900000, until: end, ct, powerW: 2530, ...marker}]}}));
+    const schedule = soc => h.engineContext.datedWallboxChargePlan(2, now, soc, null).morning;
+    seed({smoothCompanion: '0,1'});
+    const small = schedule(49.35);
+    assert.equal(small.phases ?? 1, 1, JSON.stringify(small));
+    assert.equal(small.windows[0].until, end);
+    assert.ok(small.windows[0].ntContinuity && small.windows[1].from === end
+        && small.windows[1].ct > ct && small.windows[1].until === end + 900000, JSON.stringify(small));
+    assert.equal(schedule(48.5).phases, 3, 'a greater deficit still allows phase escalation');
+    seed({});
+    assert.equal(schedule(49.35).phases, 3, 'no exception for an unrelated independent duty');
+    seed({smoothCompanion: '0,1'});
+    assert.equal(schedule(50).windows.length, 0, 'a reached minimum never latches');
+});
