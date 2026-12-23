@@ -638,6 +638,8 @@ test('live NT storage reduction has a bounded replay proof and never borrows fut
 
 test('NT diagnostic weights remaining quarters and keeps unlike tariff windows separate', () => {
     const h = harness();
+    assert.equal(h.context.getState('ems.0.Plan.NightPeakDiagnostics_JSON').val, '{}',
+        'startup publishes only the empty diagnostic before a plan is calculated');
     const data = slots(h, [20, 20, 40, 20]);
     data.forEach((s, i) => s.gridLevel = i === 2 ? 'standard' : 'low');
     const grid = data.map((s, i) => ({timestamp: s.timestamp, valueW: [4000, 3000, 2000, 1000][i]}));

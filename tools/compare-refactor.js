@@ -42,6 +42,7 @@ async function worker(tree) {
     packageMetadata.version = '0.17.0-alpha.96';
     const readSource = fs.readFileSync.bind(fs);
     const versionSources = new Set(['core.js', 'bootstrap.js'].map(name => path.join(tree, 'lib/engine', name)));
+    const realtimeSource = path.join(tree, 'lib/engine/realtime.js');
     const admissionSource = path.join(tree, 'lib/engine/dhw-controller.js');
     const heaterOutputSource = path.join(tree, 'lib/engine/dhw-output.js');
     const recorderSource = path.join(tree, 'lib/debug-recorder.js');
@@ -56,7 +57,7 @@ async function worker(tree) {
             const source = String(data).replace(/(const handle = await this\.fs\.open\((?:this\.directory|file), )'r'(\);\s*try \{ await handle\.sync\(\);)/g, "$1'r+'$2");
             return typeof data === 'string' ? source : Buffer.from(source);
         }
-        if (!versionSources.has(String(filename)) && String(filename) !== admissionSource
+        if (!versionSources.has(String(filename)) && String(filename) !== realtimeSource && String(filename) !== admissionSource
             && String(filename) !== recorderSource && String(filename) !== heaterOutputSource && !probeSources.has(String(filename))) return data;
         const basename = path.basename(String(filename));
         let pinned = String(data).replaceAll(adapterVersion, '0.17.0-alpha.96');
@@ -156,6 +157,27 @@ async function worker(tree) {
         if (basename === 'core.js') pinned = pinned.replace(
             'stateDef(`${r}.Vehicles.Wallbox${wb}.SoC_pct`, 0,',
             'stateDef(`${r}.Vehicles.Wallbox${wb}.SoC_pct`, null,');
+        // Beta.8 adds a passive night-peak diagnostic. These historical plant
+        // fixtures never run the NT planner: they only create its empty slot.
+        // Supply exactly that definition to the older fixture in the same
+        // order. Keep the write and all checkpoints in the byte-exact trace;
+        // nonempty diagnostics, commands and controller logic are not masked.
+        if (basename === 'core.js' && !pinned.includes('NightPeakDiagnostics_JSON')) {
+            const anchor = "    stateDef(`${r}.Plan.PriceChargingDiagnostics_JSON`, '{}', 'string', 'json', '', 'Preis-Ladefenster, Bedarf und Gründe');";
+            assert.equal(pinned.split(anchor).length, 2);
+            pinned = pinned.replace(anchor, anchor + "\n    stateDef(`${r}.Plan.NightPeakDiagnostics_JSON`, '{}', 'string', 'json', '', 'NT-Netzbezug: Durchschnitt, Spitzen und weiches Ziel (5 %)');");
+        }
+        // Beta.7 introduced a separately tariff-funded running-price minimum.
+        // These historical replays grant no such tariff power. Add the zero
+        // annotation only to the old diagnostic object, not to allocation or
+        // safety arithmetic. A positive value or any changed command in the
+        // current tree still fails comparison. Dedicated parallel-realtime
+        // tests exercise both active continuation and its safety limits.
+        if (String(filename) === realtimeSource && !pinned.includes('runningPriceMinimumW')) {
+            const anchor = /(minimumW: (?:ownFloorW|baseFloorW), runningMinimumW, pendingMinimumStartW, )pvBudgetW,/g;
+            assert.equal([...pinned.matchAll(anchor)].length, 1);
+            pinned = pinned.replace(anchor, '$1runningPriceMinimumW: 0, pvBudgetW,');
+        }
         // alpha.138 adds one passive state definition. Supply that same
         // unknown diagnostic slot to the historical fixture, rather than
         // dropping state writes/checkpoints or relaxing command comparison.
