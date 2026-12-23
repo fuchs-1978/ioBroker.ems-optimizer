@@ -238,7 +238,7 @@ Bereits ausgegebene Median-/Lasso-Prognosen und ihre Ausgabezeit werden nicht ne
 
 | Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
 | --- | --- | --- |
-| Verfahren für historische Lastprofile<br>`historyProfileMethod` | `median` | `median` für das übliche Profil je Wochentag und Viertelstunde. `recent-weighted` gewichtet jüngere Daten mit 28 Tagen Halbwertszeit stärker. `median-lasso-blend` nutzt die qualifizierte 50/50-Mischung im Fahrplan. |
+| Verfahren für historische Lastprofile<br>`historyProfileMethod` | `median` | `median` für das übliche Profil je Wochentag und Viertelstunde. `recent-weighted` gewichtet jüngere Daten mit 28 Tagen Halbwertszeit stärker. `median-lasso-blend` nutzt die qualifizierte 50/50-Mischung im Fahrplan. `median-lasso-adaptive` ist separat auswählbar und nutzt nur vorab eingefrorene, vorwärts validierte Gewichte; ohne Nachweis 50/50, ohne gültiges Paar Median. |
 | Prognosevergleich Median / Lasso aktivieren<br>`loadComparisonEnabled` | AUS | Speichert und bewertet die Modellvarianten für dieselben Zeitpunkte. Für die 50/50-Mischung im Fahrplan muss der Vergleich aktiv sein. |
 | Außentemperatur im Lasso-Vergleich berücksichtigen<br>`loadComparisonTemperature` | EIN | Verwendet die historisierte Außentemperatur und die verfügbare Wetterprognose im Modellvergleich. |
 

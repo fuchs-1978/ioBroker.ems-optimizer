@@ -749,5 +749,10 @@
   "Heating buffer limit": "Предел буфера",
   "DHW boost limit": "Предел нагрева ГВС",
   "Optional recommendations": "Дополнительные рекомендации",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready и охлаждение служат рекомендациями. Режим ISG не изменяется."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready и охлаждение служат рекомендациями. Режим ISG не изменяется.",
+  "Joint energy optimization preview": "Предпросмотр совместной оптимизации энергии",
+  "Battery response and efficiency learning": "Изучение отклика и КПД аккумулятора",
+  "Recent sampled decisions": "Последние наблюдаемые решения",
+  "Median / Lasso (fixed 50/50)": "Медиана / Lasso (фиксировано 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Медиана / Lasso (адаптивно после проверки, иначе 50/50)"
 }

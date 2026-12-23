@@ -749,5 +749,10 @@
   "Heating buffer limit": "Limit bufora",
   "DHW boost limit": "Limit podgrzewania CWU",
   "Optional recommendations": "Opcjonalne zalecenia",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready i chłodzenie to tylko zalecenia. Tryb ISG pozostaje bez zmian."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready i chłodzenie to tylko zalecenia. Tryb ISG pozostaje bez zmian.",
+  "Joint energy optimization preview": "Podgląd wspólnej optymalizacji energii",
+  "Battery response and efficiency learning": "Uczenie reakcji i sprawności akumulatora",
+  "Recent sampled decisions": "Ostatnie zaobserwowane decyzje",
+  "Median / Lasso (fixed 50/50)": "Mediana / Lasso (stałe 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Mediana / Lasso (adaptacyjne po walidacji, inaczej 50/50)"
 }

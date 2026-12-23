@@ -749,5 +749,10 @@
   "Heating buffer limit": "Buffergrens",
   "DHW boost limit": "Grens tapwaterverhoging",
   "Optional recommendations": "Optionele aanbevelingen",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready en koeling zijn alleen advies. De ISG-modus blijft ongewijzigd."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready en koeling zijn alleen advies. De ISG-modus blijft ongewijzigd.",
+  "Joint energy optimization preview": "Voorbeeld gezamenlijke energieoptimalisatie",
+  "Battery response and efficiency learning": "Leren van accurespons en efficiëntie",
+  "Recent sampled decisions": "Recent waargenomen beslissingen",
+  "Median / Lasso (fixed 50/50)": "Mediaan / Lasso (vast 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Mediaan / Lasso (gevalideerd adaptief, anders 50/50)"
 }

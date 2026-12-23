@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.10",
+    "version": "0.17.0-beta.11",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.11": {
+        "en": "Add a joint plan comparison, observed battery response and efficiency, sampled decision history, and an opt-in validated adaptive load forecast.",
+        "de": "Gemeinsamer Fahrplanvergleich, beobachtete Speicherreaktion und Wirkungsgrad, Entscheidungshistorie und optional adaptive validierte Lastprognose.",
+        "es": "Añade comparación conjunta de planes, aprendizaje de batería, historial de decisiones y pronóstico adaptativo opcional validado.",
+        "fr": "Ajoute une comparaison conjointe des plans, apprentissage batterie, historique des décisions et prévision adaptative validée en option.",
+        "it": "Aggiunge confronto dei piani, apprendimento batteria, cronologia decisioni e previsione adattiva opzionale convalidata.",
+        "nl": "Voegt gezamenlijke planvergelijking, acculeren, beslissingshistorie en optionele gevalideerde adaptieve prognose toe.",
+        "pl": "Dodaje wspólne porównanie planów, uczenie akumulatora, historię decyzji i opcjonalną zweryfikowaną prognozę adaptacyjną.",
+        "pt": "Adiciona comparação conjunta de planos, aprendizagem da bateria, histórico de decisões e previsão adaptativa validada opcional.",
+        "ru": "Добавлены совместное сравнение планов, изучение батареи, история решений и опциональный проверенный адаптивный прогноз.",
+        "uk": "Додано спільне порівняння планів, навчання батареї, історію рішень та опційний перевірений адаптивний прогноз.",
+        "zh-cn": "新增联合计划比较、电池响应与效率学习、决策历史及可选的经验证自适应负荷预测。"
+      },
       "0.17.0-beta.10": {
         "en": "Keep an active coordinated night charge through replanning and avoid a late phase switch for a small, recoverable minimum-SoC remainder.",
         "de": "Laufende koordinierte NT-Ladung bei Neuplanung erhalten und späten Phasenwechsel bei kleinem, rechtzeitig einphasig nachholbarem Mindest-SoC-Rest vermeiden.",
@@ -81,19 +94,6 @@
         "ru": "Автомобили с собственным разрешением на зарядку продолжают заряжаться после подключения приоритетного автомобиля, если общего бюджета и мощности подключения достаточно.",
         "uk": "Автомобілі з власним дозволом на заряджання продовжують заряджатися після підключення пріоритетного авто, якщо спільного бюджету та потужності підключення достатньо.",
         "zh-cn": "优先车辆重新接入时，如果共享预算和电气容量充足，拥有独立充电授权的车辆继续充电。"
-      },
-      "0.17.0-beta.4": {
-        "en": "Reduce recorder CPU work by reusing battery source configuration, skipping Debug echoes and copying detailed journal health only when published. Control behavior is unchanged.",
-        "de": "Recorder-CPU-Last durch wiederverwendete Batteriequellen, frühes Überspringen eigener Debug-Rückmeldungen und bedarfsgerechte Journaldiagnosen reduziert. Regelverhalten unverändert.",
-        "es": "Menor carga de CPU del registrador al reutilizar fuentes de batería, omitir ecos Debug y copiar diagnósticos detallados solo al publicarlos. Control sin cambios.",
-        "fr": "Réduction de la charge CPU de l’enregistreur en réutilisant les sources batterie, en ignorant les échos Debug et en copiant les diagnostics détaillés à la publication. Régulation inchangée.",
-        "it": "Ridotto il carico CPU del registratore riutilizzando le sorgenti batteria, ignorando gli echi Debug e copiando la diagnostica dettagliata solo alla pubblicazione. Controllo invariato.",
-        "nl": "Lagere CPU-belasting van de recorder door batterijbronnen te hergebruiken, Debug-echo’s over te slaan en uitgebreide diagnostiek alleen bij publicatie te kopiëren. Regeling ongewijzigd.",
-        "pl": "Mniejsze obciążenie CPU rejestratora dzięki ponownemu użyciu źródeł baterii, pomijaniu ech Debug i kopiowaniu szczegółowej diagnostyki tylko przy publikacji. Sterowanie bez zmian.",
-        "pt": "Menor carga de CPU do gravador ao reutilizar fontes da bateria, ignorar ecos Debug e copiar diagnósticos detalhados apenas na publicação. Controlo inalterado.",
-        "ru": "Снижена нагрузка регистратора на CPU: повторное использование источников батареи, пропуск эхо Debug и копирование подробной диагностики только при публикации. Управление без изменений.",
-        "uk": "Зменшено навантаження реєстратора на CPU: повторне використання джерел батареї, пропуск відлуння Debug і копіювання докладної діагностики лише під час публікації. Керування без змін.",
-        "zh-cn": "复用电池源配置、跳过自身 Debug 回显，并仅在发布时复制详细日志诊断，以降低记录器 CPU 负载。控制行为保持不变。"
       }
     },
     "titleLang": {

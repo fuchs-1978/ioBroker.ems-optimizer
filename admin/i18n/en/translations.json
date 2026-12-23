@@ -749,5 +749,10 @@
   "Heating buffer limit": "Heating buffer limit",
   "DHW boost limit": "DHW boost limit",
   "Optional recommendations": "Optional recommendations",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready and cooling are advisory only. No ISG mode endpoint is written."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready and cooling are advisory only. No ISG mode endpoint is written.",
+  "Joint energy optimization preview": "Joint energy optimization preview",
+  "Battery response and efficiency learning": "Battery response and efficiency learning",
+  "Recent sampled decisions": "Recent sampled decisions",
+  "Median / Lasso (fixed 50/50)": "Median / Lasso (fixed 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Median / Lasso (validated adaptive, else 50/50)"
 }
