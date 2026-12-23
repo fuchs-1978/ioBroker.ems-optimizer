@@ -749,5 +749,10 @@
   "Heating buffer limit": "缓冲罐上限",
   "DHW boost limit": "热水升温上限",
   "Optional recommendations": "可选建议",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready 和制冷仅供参考。EMS 不更改 ISG 模式。"
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready 和制冷仅供参考。EMS 不更改 ISG 模式。",
+  "Joint energy optimization preview": "联合能源优化预览",
+  "Battery response and efficiency learning": "电池响应与效率学习",
+  "Recent sampled decisions": "最近观测到的决策",
+  "Median / Lasso (fixed 50/50)": "中位数 / Lasso（固定50/50）",
+  "Median / Lasso (validated adaptive, else 50/50)": "中位数 / Lasso（验证后自适应，否则50/50）"
 }

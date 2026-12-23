@@ -749,5 +749,10 @@
   "Heating buffer limit": "Limite du tampon",
   "DHW boost limit": "Limite de hausse ECS",
   "Optional recommendations": "Conseils facultatifs",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready et le refroidissement sont indicatifs. Le mode ISG reste inchangé."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready et le refroidissement sont indicatifs. Le mode ISG reste inchangé.",
+  "Joint energy optimization preview": "Aperçu de l’optimisation énergétique conjointe",
+  "Battery response and efficiency learning": "Apprentissage de la réponse et du rendement de la batterie",
+  "Recent sampled decisions": "Dernières décisions observées",
+  "Median / Lasso (fixed 50/50)": "Médiane / Lasso (fixe 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Médiane / Lasso (adaptatif validé, sinon 50/50)"
 }

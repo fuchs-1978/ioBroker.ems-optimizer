@@ -101,6 +101,20 @@
               "lg": 12,
               "xl": 12,
               "newLine": true
+            },
+            "_Optimization": {
+              "type": "state",
+              "oid": "Diagnostics.Optimization",
+              "label": "Joint energy optimization preview",
+              "control": "text",
+              "controlled": false,
+              "doNotSave": true,
+              "xs": 12,
+              "sm": 12,
+              "md": 12,
+              "lg": 12,
+              "xl": 12,
+              "newLine": true
             }
           }
         },
@@ -258,6 +272,34 @@
               "type": "state",
               "oid": "Diagnostics.Live",
               "label": "Live explanation",
+              "control": "text",
+              "controlled": false,
+              "doNotSave": true,
+              "xs": 12,
+              "sm": 12,
+              "md": 12,
+              "lg": 12,
+              "xl": 12,
+              "newLine": true
+            },
+            "_BatteryLearning": {
+              "type": "state",
+              "oid": "Diagnostics.BatteryLearning",
+              "label": "Battery response and efficiency learning",
+              "control": "text",
+              "controlled": false,
+              "doNotSave": true,
+              "xs": 12,
+              "sm": 12,
+              "md": 12,
+              "lg": 12,
+              "xl": 12,
+              "newLine": true
+            },
+            "_DecisionHistory": {
+              "type": "state",
+              "oid": "Diagnostics.DecisionHistory",
+              "label": "Recent sampled decisions",
               "control": "text",
               "controlled": false,
               "doNotSave": true,
@@ -1554,6 +1596,14 @@
             {
               "label": "Recent weighted profile (28 day half-life)",
               "value": "recent-weighted"
+            },
+            {
+              "label": "Median / Lasso (fixed 50/50)",
+              "value": "median-lasso-blend"
+            },
+            {
+              "label": "Median / Lasso (validated adaptive, else 50/50)",
+              "value": "median-lasso-adaptive"
             }
           ],
           "xs": 12,

@@ -749,5 +749,10 @@
   "Heating buffer limit": "Límite del depósito",
   "DHW boost limit": "Límite de aumento de ACS",
   "Optional recommendations": "Recomendaciones opcionales",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready y refrigeración son orientativos. No se escribe el modo ISG."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready y refrigeración son orientativos. No se escribe el modo ISG.",
+  "Joint energy optimization preview": "Vista previa de optimización energética conjunta",
+  "Battery response and efficiency learning": "Aprendizaje de respuesta y eficiencia de la batería",
+  "Recent sampled decisions": "Decisiones observadas recientes",
+  "Median / Lasso (fixed 50/50)": "Mediana / Lasso (fijo 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Mediana / Lasso (adaptativo validado, si no 50/50)"
 }

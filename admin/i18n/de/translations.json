@@ -749,5 +749,10 @@
   "Heating buffer limit": "Heizpuffergrenze",
   "DHW boost limit": "Warmwassergrenze",
   "Optional recommendations": "Optionale Empfehlungen",
-  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready und Kühlung sind reine Empfehlungen. Das EMS ändert die WPM-Betriebsart nicht."
+  "SG Ready and cooling are advisory only. No ISG mode endpoint is written.": "SG Ready und Kühlung sind reine Empfehlungen. Das EMS ändert die WPM-Betriebsart nicht.",
+  "Joint energy optimization preview": "Gemeinsame Energieoptimierung (Vorschau)",
+  "Battery response and efficiency learning": "Lernwerte Speicherreaktion und Wirkungsgrad",
+  "Recent sampled decisions": "Letzte beobachtete Entscheidungen",
+  "Median / Lasso (fixed 50/50)": "Median / Lasso (fest 50/50)",
+  "Median / Lasso (validated adaptive, else 50/50)": "Median / Lasso (validiert adaptiv, sonst 50/50)"
 }
