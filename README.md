@@ -20,7 +20,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.13.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.14.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ## Requirements
 
@@ -48,7 +48,7 @@ Create an instance on first installation. After an install or update, check `ems
 | Up to three go-e wallboxes | Configure connection state, current, power, SoC, charging limits and feedback for each car. Several cars can charge in parallel within the available power and phase limits. Dynamic phase switching uses a separately installed follower script. [Wallbox setup](README.de.md#admin-wallboxen-allgemein) · [Phase follower](docs/phase-follower-v2.md) |
 | SunEnergy XT500 battery | Charge and discharge one to three heads. Each head reports a setpoint (`GS`) and measured AC power (`GP`). The EMS can reserve energy for a high-price window, charge during an authorized cheap window or share PV with a vehicle according to the current storage target. [Battery setup and limits](README.de.md#admin-batteriespeicher) |
 | my-PV heaters | Domestic hot water and the heating buffer each use a separate power command and feedback. Check tank temperatures, available power and releases before commissioning the heaters. [Hot water](README.de.md#admin-warmwasser-heizstab) · [Heating buffer](README.de.md#admin-heizpuffer) |
-| Heat pump | Preview optional Stiebel WPM/ISG comfort setpoints for up to five heating circuits and hot water. Separate write permission enables tariff and PV shifts. SG Ready stays advisory. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
+| Heat pump | Preview optional Stiebel WPM/ISG comfort setpoints for up to five heating circuits and hot water. Separate write permission enables tariff and PV shifts. During confirmed cooling, individual floor circuits can lower their flow targets on PV surplus with independent local condensation protection. SG Ready stays advisory. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
 | Household appliances | Schedule dishwasher and dryer programs with remote start, status and a metered power profile. A compatible refrigerator with a writable temperature setpoint and feedback can pre-cool during surplus or a cheap window. [Device setup](README.de.md#admin-geräte) |
 
 ## Energy dashboard and vehicle charging
@@ -125,6 +125,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-beta.14 (2026-12-24)
+
+- Add optional PV cooling flow shifts for WPM floor circuits KK1–KK5. Each circuit checks paired room temperatures and humidity, measured flow and a local protection permit. Cooling stays off by default. [Release notes](docs/release-0.17.0-beta.14.md)
 
 ### 0.17.0-beta.13 (2026-12-24)
 

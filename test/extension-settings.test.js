@@ -129,7 +129,7 @@ test('heat-pump setpoints require explicit opt-in and use the shared cooling gua
     assert.equal(native.heatPumpDhwShiftEnabled, false);
     assert.deepEqual(fields.heatPumpSetpointMode.options.map(x => x.value), ['off', 'preview', 'active']);
     for (const [key, value] of Object.entries(native).filter(([k]) => k.startsWith('heatPump')))
-        assert.equal(fields[key].default, value, key);
+        assert.deepEqual(fields[key].default, value, key);
     assert.match(fields._heatPumpAdviceHelp.text, /No ISG mode endpoint is written/);
     assert.equal(native.heatingCoolingActiveId, '');
     assert.equal(native.heatingCoolingHeartbeatId, '');
