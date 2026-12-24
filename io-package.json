@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.11",
+    "version": "0.17.0-beta.12",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.12": {
+        "en": "Pause an eligible battery/PV wallbox start countdown during brief soft power deficits without crediting the pause or weakening hard safety limits.",
+        "de": "Einschaltzähler bei kurzen weichen PV-/Speicher-Leistungseinbrüchen pausieren, ohne Pausenzeit anzurechnen oder harte Sicherheitsgrenzen zu lockern.",
+        "es": "Pausa la espera de arranque de carga FV/batería ante breves déficits sin contar la pausa ni relajar los límites de seguridad.",
+        "fr": "Met en pause le délai de démarrage PV/batterie lors de brefs déficits sans compter la pause ni assouplir les limites de sécurité.",
+        "it": "Sospende il conto alla rovescia FV/batteria per brevi cali senza conteggiare la pausa o allentare i limiti di sicurezza.",
+        "nl": "Pauzeert het PV/accu-starttijdvenster bij korte vermogenstekorten zonder pauzetijd mee te tellen of veiligheidsgrenzen te versoepelen.",
+        "pl": "Wstrzymuje odliczanie startu PV/akumulatora przy krótkich spadkach mocy bez zaliczania przerwy i łagodzenia limitów bezpieczeństwa.",
+        "pt": "Pausa a contagem inicial FV/bateria durante breves défices sem contabilizar a pausa ou suavizar os limites de segurança.",
+        "ru": "При кратком дефиците мощности ФЭ/батареи приостанавливает отсчёт старта без учёта паузы и ослабления ограничений безопасности.",
+        "uk": "Призупиняє відлік старту ФЕ/батареї при короткому дефіциті без зарахування паузи та послаблення меж безпеки.",
+        "zh-cn": "光伏/电池功率短暂不足时暂停充电启动计时，不计入暂停时间，也不放宽安全限制。"
+      },
       "0.17.0-beta.11": {
         "en": "Add a joint plan comparison, observed battery response and efficiency, sampled decision history, and an opt-in validated adaptive load forecast.",
         "de": "Gemeinsamer Fahrplanvergleich, beobachtete Speicherreaktion und Wirkungsgrad, Entscheidungshistorie und optional adaptive validierte Lastprognose.",
@@ -81,19 +94,6 @@
         "ru": "Сохраняет подтверждённые фазы при восстановлении после перезапуска и завершает общую передачу только после обработки всех выходов.",
         "uk": "Зберігає підтверджені фази під час відновлення після перезапуску й завершує спільну передачу лише після обробки всіх виходів.",
         "zh-cn": "重启接管期间保留已确认的充电相位，所有保留的输出均处理完毕后才结束共享交接。"
-      },
-      "0.17.0-beta.5": {
-        "en": "Keep independently funded charging vehicles running when a preferred car returns and sufficient shared and electrical headroom remains.",
-        "de": "Bereits ladende, eigenständig finanzierte Fahrzeuge bleiben beim erneuten Anstecken eines bevorzugten Autos in Betrieb, wenn gemeinsames Budget und Anschlussleistung ausreichen.",
-        "es": "Mantiene la carga de vehículos con financiación propia al reconectar el vehículo prioritario si hay presupuesto común y capacidad eléctrica suficientes.",
-        "fr": "Maintient la charge des véhicules disposant de leur propre autorisation lorsque le véhicule prioritaire revient, si le budget commun et la capacité électrique suffisent.",
-        "it": "Mantiene in carica i veicoli con autorizzazione propria al ritorno del veicolo prioritario, se il budget comune e la potenza elettrica sono sufficienti.",
-        "nl": "Voertuigen met een eigen laadbudget blijven laden bij terugkeer van de voorkeursauto als het gedeelde budget en de aansluitcapaciteit volstaan.",
-        "pl": "Pojazdy z własnym budżetem ładują się nadal po ponownym podłączeniu pojazdu priorytetowego, jeśli wspólny budżet i moc przyłącza wystarczają.",
-        "pt": "Mantém os veículos com autorização própria a carregar quando o veículo prioritário regressa, se houver orçamento comum e capacidade elétrica suficientes.",
-        "ru": "Автомобили с собственным разрешением на зарядку продолжают заряжаться после подключения приоритетного автомобиля, если общего бюджета и мощности подключения достаточно.",
-        "uk": "Автомобілі з власним дозволом на заряджання продовжують заряджатися після підключення пріоритетного авто, якщо спільного бюджету та потужності підключення достатньо.",
-        "zh-cn": "优先车辆重新接入时，如果共享预算和电气容量充足，拥有独立充电授权的车辆继续充电。"
       }
     },
     "titleLang": {

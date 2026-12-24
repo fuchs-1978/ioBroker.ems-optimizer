@@ -20,7 +20,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.11.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.12.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Installation und Aktualisierung
 
@@ -535,5 +535,7 @@ Die jüngsten Änderungen stehen mit Datum und Link zum jeweiligen Versionshinwe
 Die Roadmap ordnet offene Funktionen und Anlagenprüfungen den zuständigen Issues zu und verlinkt die abgeschlossenen Tagesberichte. Die Einrichtung im Browser und die Diagnoseanzeigen werden in der Admin-Abnahme verfolgt. [Roadmap #36](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36) · [Admin-Abnahme #26](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/26)
 
 ### Lernende Optimierungsdiagnose (Beta 11)
+
+Kurze, nachgewiesene PV-/Speicher-Leistungseinbrüche können den Einschaltzähler des bevorrechtigten Fahrzeugs begrenzt pausieren. Die Pausenzeit zählt nicht als Freigabezeit. [Beta 12](docs/release-0.17.0-beta.12.md).
 
 In der EMS-Übersicht zeigen die neuen Vorschauen einen gemeinsamen Fahrplanvergleich, beobachtete Speicherreaktionen, scheinbare AC/SoC-Wirkungsgrade und die letzten beobachteten Entscheidungen. Sie ändern keine Stellbefehle. Die adaptive Median/Lasso-Lastprognose ist separat auswählbar und fällt ohne qualifizierten Nachweis auf 50/50 bzw. bei fehlenden Prognosepaaren auf Median zurück. [Details und Grenzen](docs/release-0.17.0-beta.11.md).

@@ -2579,3 +2579,91 @@ test('departure reservation prioritizes a feasible partial grant and honours use
     h.put('DP_WB0_ALLOW', false); h.run('updateVehicles()');
     assert.equal(h.update(0).amps[0], 0);
 });
+
+function pausedBatteryPvStartFixture() {
+    let now = Date.now();
+    class Clock extends Date {static now() {return now;}}
+    const h = engine({production: true, clock: Clock, wallboxPriority: 1});
+    h.exclude(0); h.exclude(2);
+    h.put('ems.0.Config.WallboxStartDelay_s', 300);
+    h.put('ems.0.Config.WallboxStartReserve_W', 150);
+    const step = (watts = 1650, {seconds = 5, hard = 10000, eligible = true, change = () => {}} = {}) => {
+        now += seconds * 1000;
+        for (const state of h.states.values()) state.ts = now;
+        change();
+        const t = h.update(watts, hard, {valueW: 0}, {
+            gridSample: {valid: true, held: false, sourceTs: [now, now], gridW: -watts},
+            targetGridW: 0, heaterCapW: 0, consumptionBudgetW: hard, batteryStartPauseEligible: eligible
+        });
+        return {amps: t.amps[1], start: JSON.parse(h.states.get('ems.0.Control.Wallbox1.AllocationDiagnostics_JSON').val).start};
+    };
+    return {h, step};
+}
+
+test('EQV ordinary PV start retains elapsed qualification over a short battery/PV dip without crediting the dip', () => {
+    const {h, step} = pausedBatteryPvStartFixture();
+    assert.equal(step().start.startDelayRemainingS, 300);
+    for (let i = 0; i < 16; i++) assert.equal(step().amps, 0);
+    const first = step(900);
+    assert.equal(first.amps, 0);
+    assert.equal(first.start.reason, 'start-delay-paused-soft-budget');
+    assert.equal(first.start.startDelayRemainingS, 220);
+    assert.equal(step(0).start.startDelayRemainingS, 220);
+    const recovered = step(1400);
+    assert.equal(recovered.amps, 0);
+    assert.equal(recovered.start.startDelayRemainingS, 220);
+    assert.equal(recovered.start.softPause.totalMs, 15000);
+    assert.equal(h.run('wallboxStartHistory[1].resetCount'), 0);
+    for (let i = 0; i < 43; i++) assert.equal(step(1400).amps, 0);
+    assert.equal(step(1400).amps, 6, 'start requires full qualified 300 s and current minimum power');
+});
+
+test('EQV soft pause expires on sustained deficit and requires a fresh reserve', () => {
+    const {h, step} = pausedBatteryPvStartFixture();
+    step(); step();
+    for (let i = 0; i < 3; i++) assert.equal(step(1000).start.reason, 'start-delay-paused-soft-budget');
+    assert.equal(step(1000).amps, 0);
+    assert.equal(h.run('wallboxStartCandidateSince[1]'), 0);
+    assert.equal(step(1400).amps, 0);
+    assert.equal(h.run('wallboxStartCandidateSince[1]'), 0, 'minimum alone cannot re-arm');
+    assert.equal(step().start.startDelayRemainingS, 300);
+});
+
+test('EQV repeated short dips cannot accumulate more than 30 seconds of pauses', () => {
+    const {h, step} = pausedBatteryPvStartFixture();
+    step(); step();
+    for (let i = 0; i < 3; i++) {
+        assert.equal(step(1000).amps, 0);
+        const t = step();
+        assert.equal(t.amps, 0);
+        assert.equal(t.start.softPause.totalMs, (i + 1) * 10000);
+    }
+    assert.equal(step(1000).amps, 0);
+    assert.equal(h.run('wallboxStartCandidateSince[1]'), 0);
+    assert.equal(step().start.startDelayRemainingS, 300);
+});
+
+for (const [cause, action] of [
+    ['binding hard ceiling', step => step(1000, {hard: 1200})],
+    ['battery sharing revoked', step => step(1000, {eligible: false})],
+    ['missing observations', step => step(1000, {seconds: 20})],
+]) {
+    test('EQV paused qualification is discarded on '+cause, () => {
+        const {h, step} = pausedBatteryPvStartFixture();
+        step(); step(); assert.equal(step(1000).start.reason, 'start-delay-paused-soft-budget');
+        assert.equal(action(step).amps, 0);
+        assert.equal(h.run('wallboxStartCandidateSince[1]'), 0);
+        assert.equal(step().start.startDelayRemainingS, 300);
+    });
+}
+
+for (const cause of ['user release', 'invalid grid', 'disconnection']) test('EQV pause never survives '+cause, () => {
+    const {h, step} = pausedBatteryPvStartFixture();
+    step(); step(); assert.equal(step(1000).start.reason, 'start-delay-paused-soft-budget');
+    assert.equal(step(1000, {change: () => {
+        if (cause === 'user release') h.put('DP_WB1_ALLOW', false);
+        if (cause === 'invalid grid') h.put('DP_GRID_IMPORT', 0, {q: 64});
+        if (cause === 'disconnection') h.put('DP_WB1_CAR', 1);
+    }}).amps, 0);
+    assert.equal(h.run('wallboxStartCandidateSince[1]'), 0);
+});
