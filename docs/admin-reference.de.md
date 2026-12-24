@@ -874,8 +874,11 @@ Oben stehen die aktuelle Entscheidung, elektrische Leistung und je aktivem Kreis
 | ISG-Instanz · `heatPumpIsgInstance` | leer | Z. B. `modbus.6` für den unterstützten WPMsystem-Import mit Geräte-ID 1. Betriebsart Komfort muss zurückgemeldet werden. |
 | Verbindung · `heatPumpConnectionId` | leer | Wenn belegt, muss der Online-Status aktuell bestätigt sein. |
 | Speicher · `heatPumpBufferTemperatureId`, `heatPumpDhwTemperatureId` | leer | Bei leerem Feld verwendet das WPM-Profil die jeweilige ISG-Temperatur. Bei den separaten Empfehlungen gelten Heizpuffer-Ersatzquelle und expliziter Warmwasserfühler. |
-| Heizkreis 1 und 2 · `heatPumpHk1Type`, `heatPumpHk2Type` | Aus | Heizkörper oder Fußbodenheizung nach tatsächlicher Zuordnung wählen. |
-| Raumthermik · `heatPumpHk1RoomId`, `heatPumpHk1BaseC`, `heatPumpHk1FloorC` | leer, 21 °C, 20,5 °C | Raum-Istwert, unveränderter WPM-Komfortwert und Komfortuntergrenze. Für HK2 dieselben Felder mit `heatPumpHk2`. |
+| Heizkreis 1 bis 5 · `heatPumpHk1Type` bis `heatPumpHk5Type` | Aus | Heizkörper oder Fußbodenheizung nach tatsächlicher Zuordnung wählen. |
+| Raumthermik · `heatPumpHk1RoomId`, `heatPumpHk1BaseC`, `heatPumpHk1FloorC` | leer, 21 °C, 20,5 °C | Raum-Istwert, unveränderter WPM-Komfortwert und Komfortuntergrenze. Für HK2 bis HK5 dieselben Felder mit der jeweiligen Nummer. |
+| Eigene Werte für diesen Heizkreis · `heatPumpHk1Custom` bis `heatPumpHk5Custom` | Aus | Aus übernimmt die gemeinsamen Werte. Ein verwendet die gespeicherten Werte des Kreises. |
+| Individuelle Verschiebung · `heatPumpHk1TariffRiseK`, `heatPumpHk1HighDropK`, `heatPumpHk1PvRiseK` | 0,5 K, 0,5 K, 1 K | NT und Vorheizen, HT-Absenkung und PV-Anhebung. Für HK2 bis HK5 die jeweilige Nummer einsetzen. |
+| Individuelle Zeiten · `heatPumpHk1FloorLeadMin`, `heatPumpHk1RadiatorLeadMin` | 180 und 45 min | Je Kreis gilt das Feld des gewählten Heizflächentyps. 0 Minuten deaktiviert dort das Vorheizen vor HT. |
 | Warmwasser · `heatPumpDhwShiftEnabled`, `heatPumpDhwBaseC`, `heatPumpDhwRiseK` | Aus, 50 °C, 3 K | Separate Anhebung mit PV oder im NT. Der Normalwert muss zum WPM passen. |
 | Tarife · `heatPumpTariffRiseK`, `heatPumpHighDropK`, `heatPumpPvRiseK` | 0,5 K, 0,5 K, 1 K | Anhebung bei NT und vor HT, Absenkung bei HT, PV-Anhebung. 0 K deaktiviert die jeweilige Verschiebung. |
 | Vorheizzeiten · `heatPumpFloorLeadMin`, `heatPumpRadiatorLeadMin` | 180 und 45 min | Zeit vor einem teureren HT-Fenster. Standardtarif muss durch die Wärmestrategie freigegeben sein. |

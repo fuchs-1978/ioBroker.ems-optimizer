@@ -79,7 +79,7 @@ test('the profile only derives explicit zero-based WPM paths and cannot subscrib
     assert.equal(isgProfile('modbus.*'), null);
     assert.deepEqual(sources(defaults), []);
     const ids = sources({...defaults, heatPumpIsgInstance: 'modbus.6', heatPumpHk1RoomId: 'a.0.*'});
-    assert.equal(ids.length, 15);
+    assert.equal(ids.length, 18);
     assert.ok(ids.includes('modbus.6.inputRegisters.517_0517_Systemwerte_actual_buffer_temperature_r'));
     assert.ok(ids.includes('modbus.6.holdingRegisters.1504_1504_Systemparameter_comfort_temperature_hk_2_rw'));
 });
@@ -338,4 +338,159 @@ test('admin separates optional sections, hides inactive circuits and leaves link
         const destination = new Function('window', 'return `' + link.href + '`')({location: {hash: hash + '/heatPumpTab'}});
         assert.equal(destination, hash + '/' + target);
     }
+});
+
+test('HK1–5 and DHW resolve only the six documented comfort registers', () => {
+    const p = isgProfile('modbus.6');
+    assert.deepEqual(addresses, {HK1: 1501, HK2: 1504, HK3: 1550, HK4: 1553, HK5: 1556, DHW: 1509});
+    const ids = sources({...defaults, heatPumpIsgInstance: 'modbus.6',
+        heatPumpHk3RoomId: 'room.0.three', heatPumpHk4RoomId: 'room.0.four', heatPumpHk5RoomId: 'room.0.*'});
+    assert.equal(new Set(ids).size, 20);
+    assert.ok(ids.includes('room.0.three') && ids.includes('room.0.four') && !ids.includes('room.0.*'));
+    for (const [key, offset] of Object.entries(addresses)) {
+        const name = key === 'DHW' ? 'dhw' : 'hk_' + key[2];
+        assert.equal(p.targets[key], `modbus.6.holdingRegisters.${offset}_${offset}_Systemparameter_comfort_temperature_${name}_rw`);
+        assert.ok(ids.includes(p.targets[key]));
+    }
+});
+
+function mixedCircuits(h, numbers) {
+    for (const i of numbers) {
+        const prefix = 'heatPumpHk' + i;
+        h.config[prefix + 'RoomId'] = 'room.0.circuit' + i;
+        h.config[prefix + 'Type'] = i % 2 ? 'radiator' : 'floor';
+        h.put(h.config[prefix + 'RoomId'], 21);
+        h.put(h.p.targets['HK' + i], 21);
+    }
+}
+
+test('HK1–4 use separate normal values, shifts and claims with one shared grid reserve', async t => {
+    const h = rig(t, '04:59', {heatPumpHk3Custom: true, heatPumpHk3TariffRiseK: 0.3,
+        heatPumpHk4Custom: true, heatPumpHk4TariffRiseK: 0.8, heatPumpHk4BaseC: 22});
+    mixedCircuits(h, [2, 3, 4]);
+    const {HK1, HK2, HK3, HK4} = h.p.targets;
+    h.put(HK4, 22);
+    await h.start();
+    assert.deepEqual(h.writes, [[HK1, 21.5], [HK2, 21.5], [HK3, 21.3], [HK4, 22.8]]);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+    h.advance(10);
+    for (const [id, value] of h.writes) h.put(id, value);
+    await h.driver.tick();
+    assert.equal(h.read('Setpoints.HK4.Readback_C'), 22.8);
+    assert.equal(h.read('Setpoints.HK5.Claim_JSON'), '');
+    h.advance(60);
+    h.put(HK3, 23); // local intervention must survive the end of NT
+    await h.driver.tick();
+    assert.deepEqual(h.writes.slice(4), [[HK1, 21], [HK2, 21], [HK4, 22]]);
+    assert.equal(h.read('Setpoints.HK3.Claim_JSON'), '');
+    assert.equal(h.read('Setpoints.GridReserve_W'), 0);
+});
+
+test('four mixed circuits without HK1 and independent DHW honor individual PV settings', async t => {
+    const h = rig(t, '12:00', {heatPumpHk1Type: 'off', heatPumpHk4Custom: true, heatPumpHk4PvRiseK: 0,
+        heatPumpHk5Custom: true, heatPumpHk5PvRiseK: 1.4, heatPumpDhwShiftEnabled: true});
+    mixedCircuits(h, [2, 3, 4, 5]);
+    const {HK2, HK3, HK5, DHW} = h.p.targets;
+    h.pv(3400);
+    await h.start();
+    assert.deepEqual(h.writes, [[HK2, 22], [HK3, 22], [HK5, 22.4], [DHW, 53]]);
+    assert.equal(h.read('Setpoints.HK4.Target_C'), 21);
+    assert.equal(h.read('Setpoints.HK1.Target_C'), null);
+    h.advance(10);
+    for (const [id, value] of h.writes) h.put(id, value);
+    h.put(h.p.locks['NHZ 2'], 1);
+    await h.driver.tick();
+    assert.deepEqual(h.writes.slice(4), [[HK2, 21], [HK3, 21], [HK5, 21], [DHW, 50]]);
+});
+
+test('each emitter can override the standard lead time, including zero', async t => {
+    const h = rig(t, '15:00', {heatPumpHk3Custom: true, heatPumpHk3RadiatorLeadMin: 90,
+        heatPumpHk4Custom: true, heatPumpHk4FloorLeadMin: 0});
+    mixedCircuits(h, [2, 3, 4, 5]);
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK2, 21.5], [h.p.targets.HK3, 21.5]]);
+});
+
+test('peak reductions respect per-circuit floors while invalid data only blocks its circuit', async t => {
+    const h = rig(t, '17:00', {heatPumpHk1Type: 'off', heatPumpHk3Custom: true, heatPumpHk3HighDropK: 0.9,
+        heatPumpHk3FloorC: 20.4, heatPumpHk4Custom: true, heatPumpHk4HighDropK: 0.2});
+    mixedCircuits(h, [2, 3, 4, 5]);
+    h.put('room.0.circuit2', 21, {ts: Date.now() - 3601000});
+    h.put(h.p.targets.HK5, -3276.8);
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK3, 20.4], [h.p.targets.HK4, 20.8]]);
+});
+
+test('bad custom values and wrong register metadata never authorize a shift', async t => {
+    const h = rig(t, '01:00', {heatPumpHk1Type: 'off', heatPumpHk3Custom: true, heatPumpHk3TariffRiseK: 2,
+        heatPumpHk4Custom: true, heatPumpHk4FloorLeadMin: -1});
+    mixedCircuits(h, [3, 4, 5]);
+    const original = h.adapter.getForeignObjectAsync;
+    h.adapter.getForeignObjectAsync = async id => {
+        const obj = await original(id);
+        if (id === h.p.targets.HK5) obj.native.address = 1557;
+        return obj;
+    };
+    await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.match(h.read('Setpoints.HK5.Status'), /1556/);
+    for (const i of [3, 4]) assert.match(h.read('Setpoints.HK' + i + '.Status'), /Heizkreiseinstellungen/);
+});
+
+test('a disabled HK5 can recover a persisted claim on restart without touching other channels', async t => {
+    const h = rig(t, '01:00', {heatPumpSetpointMode: 'off', globalWriteEnabled: false});
+    h.own('Devices.HeatPump.Setpoints.HK5.Claim_JSON', JSON.stringify({
+        version: 1, instance: 'modbus.6', base: 21, target: 22, sentAt: Date.now() - 15000, returnAt: 0}));
+    h.put(h.p.targets.HK5, 22);
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK5, 21]]);
+    h.advance(10);
+    h.put(h.p.targets.HK5, 21);
+    await h.driver.tick();
+    assert.equal(h.read('OutputOwned'), false);
+});
+
+test('older settings keep shared behavior, new circuits are off and per-type fields are conditional', async t => {
+    const h = rig(t, '01:00', {heatPumpTariffRiseK: 0.7});
+    for (const key of Object.keys(h.config)) {
+        if (/^heatPumpHk[345]|^heatPumpHk[12](Custom|TariffRiseK|HighDropK|PvRiseK|FloorLeadMin|RadiatorLeadMin)$/.test(key))
+            delete h.config[key];
+    }
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 21.7]]);
+    const fields = require('../admin/jsonConfig.json').items.heatPumpTab.items;
+    for (let i = 1; i <= 5; i++) {
+        const prefix = 'heatPumpHk' + i;
+        const data = {...defaults, heatPumpSetpointMode: 'preview'};
+        const visible = field => !new Function('data', 'return ' + fields[prefix + field].hidden)(data);
+        assert.equal(data[prefix + 'Type'], 'off');
+        assert.equal(data[prefix + 'Custom'], false);
+        assert.ok(!visible('RoomId') && !visible('Custom'));
+        data[prefix + 'Type'] = 'floor';
+        assert.ok(visible('RoomId') && visible('Custom') && !visible('TariffRiseK'));
+        data[prefix + 'Custom'] = true;
+        assert.ok(visible('PvRiseK') && visible('FloorLeadMin') && !visible('RadiatorLeadMin'));
+        data[prefix + 'Type'] = 'radiator';
+        assert.ok(!visible('FloorLeadMin') && visible('RadiatorLeadMin'));
+    }
+});
+
+test('all five circuits and DHW can preheat together and still reserve the WP share only once', async t => {
+    const h = rig(t, '01:00', {heatPumpDhwShiftEnabled: true});
+    mixedCircuits(h, [2, 3, 4, 5]);
+    h.own('Control.HeaterCheapGridAllocation_W', 501);
+    await h.start();
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+    assert.deepEqual(h.writes, []);
+    h.own('Control.HeaterCheapGridAllocation_W', 500);
+    h.advance(10);
+    await h.driver.tick();
+    assert.deepEqual(h.writes, Object.values(h.p.targets).map(id => [id, id === h.p.targets.DHW ? 53 : 21.5]));
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+    h.advance(10);
+    for (const [id, value] of h.writes) h.put(id, value);
+    h.config.heatPumpHk4Type = 'off';
+    await h.driver.tick();
+    assert.deepEqual(h.writes.slice(6), [[h.p.targets.HK4, 21]]);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
 });
