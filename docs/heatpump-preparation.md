@@ -2,6 +2,8 @@
 
 Ab Beta 13 kann der Adapter die Komfortwerte von bis zu fünf Heizkreisen und Warmwasser getrennt verändern. Der WPM regelt die Heizkurve, die Leistung des Verdichters und die Geräteschutzfunktionen. **HK3, HK4 und HK5 sind nach dem Update aus.** Vorhandene Freigaben und Werte für HK1, HK2 und Warmwasser bleiben erhalten. Die bisherigen Schalter für Empfehlungen allein erlauben keine Schreibbefehle.
 
+Ab Beta 14 kann jeder Fußbodenkreis bei bereits laufender WPM-Kühlung einen eigenen PV-Vorlaufsollwert erhalten. **Alle Kühlkreise starten ausgeschaltet.** Die neue Funktion ändert weder Betriebsart noch Raumsollwert.
+
 ## Vor dem ersten Schreibzugriff
 
 1. Prüfe an der Anlage WPM-Typ, Firmware, Betriebsart, Zuordnung der Heizkreise und die tatsächlich unterstützten Register. Das Profil erwartet den unten beschriebenen Import mit Geräte-ID 1, zyklischem Lesen und aktualisierten Zeitstempeln auch bei unverändertem Wert. Wähle den festen Komfortbetrieb am WPM nur, wenn er zum Heiz- und Warmwasserkonzept passt. Prüfe auch die lokale Fernbedienung und bisherige Zeitprogramme.
@@ -9,7 +11,7 @@ Ab Beta 13 kann der Adapter die Komfortwerte von bis zu fünf Heizkreisen und Wa
 3. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Beispielsweise bedeutet `modbus.6` genau diese Instanz. Wähle zunächst einen Heizkreis und ordne seinen realen Raumfühler zu. Bei mehreren Räumen sollte die Messung den Komfort in den empfindlichsten Räumen abbilden. Jeder Kreis hat einen eigenen Heizflächentyp und Raumfühler. Warmwasser hat eine separate Freigabe.
 4. Übernimm den unveränderten Komfortwert am WPM als **Normalwert**. Vergleiche nach dem Speichern die WPM-Rücklesung mit diesem Wert und dem errechneten Ziel. Beobachte mindestens einen Tarifwechsel. Bei aktiver Abweichung vom Normalwert startet keine neue Verstellung. Die Vorschau braucht keine globale Schreibfreigabe.
 5. Lege unter **Preise & Tarife** den vollständigen Jahreszeitplan an und aktiviere die zeitvariablen Netzentgelte. Für eine Anhebung mit Netzstrom müssen unter **Wärmestrategie** die Preisfreigabe, die Obergrenze des Gesamtpreises und ein ausreichendes Netzbudget gesetzt sein. Diese Einstellungen betreffen auch die Heizstäbe. Prüfe deren Freigaben vorab.
-6. Erst für den begleiteten Test **Komfortwerte schreiben**, **Teilnahme am EMS freigeben** und die globale Schreibfreigabe verwenden. Prüfe einen einzelnen Kreis auf Übernahme am WPM, Raumtemperatur, Verdichterleistung und Rückgabe auf den Normalwert. Beende konkurrierende Stellskripte für diese Register. Prüfe danach weitere Kreise einzeln.
+6. Erst für den begleiteten Test **Freigegebene WPM-Sollwerte schreiben**, **Teilnahme am EMS freigeben** und die globale Schreibfreigabe verwenden. Prüfe einen einzelnen Kreis auf Übernahme am WPM, Raumtemperatur, Verdichterleistung und Rückgabe auf den Normalwert. Beende konkurrierende Stellskripte für diese Register. Prüfe danach weitere Kreise einzeln.
 
 ## Welche Einstellungen gelten je Heizkreis?
 
@@ -58,18 +60,41 @@ Die Herstelleradressen zählen ab 1. Die linke Zahl im ioBroker-Objekt zählt ab
 | 1501 / 1504 | 1502 / 1505 | HK1 / HK2 Komfort-Raumsoll in °C |
 | 1550 / 1553 / 1556 | 1551 / 1554 / 1557 | HK3 / HK4 / HK5 Komfort-Raumsoll in °C |
 | 1509 | 1510 | Komfort-Warmwasser in °C |
+| 1703 bis 1707 | 1704 bis 1708 | Kühlvorlauf KK1 bis KK5 in °C, einzeln freizugeben |
 | 506 / 514 / 517 / 521 | 507 / 515 / 518 / 522 | Außenluft, Vorlauf, Puffer und Warmwasser |
 | 2503 / 2504 / 2505 / 2519 | 2504 / 2505 / 2506 / 2520 | Störung, Busstatus, Abtauung und Kühlung |
 | 2524 / 2525 / 2526 | 2525 / 2526 / 2527 | Elektrische Zusatzheizung NHZ |
 
-Nur die sechs Komfortregister sind Schreibziele. Für HK4 lautet der erwartete Name z. B. `modbus.6.holdingRegisters.1553_1553_Systemparameter_comfort_temperature_hk_4_rw`. Der Treiber prüft vor der Ausgabe Adresse, Gerät, Datenformat, Lesbarkeit, Schreibrecht, Skalierung und Polling. Der Modbus-Adapter skaliert Temperaturen mit Faktor 0,1. Das EMS sendet direkt °C. Falsche oder fehlende Register erfordern eine Prüfung vor Ort. Bei leerem Puffersensor oder Warmwasserfühler liest die Sollwertsteuerung die ISG-Quelle. Manuell zugeordnete Quellen haben Vorrang. Der separate SG-Ready-Pfad verwendet weiterhin seine bisherige Sensorzuordnung.
+Die Schreibziele sind auf sechs Komfortwerte und fünf Kühlvorlaufwerte begrenzt. Für HK4 lautet der erwartete Name z. B. `modbus.6.holdingRegisters.1553_1553_Systemparameter_comfort_temperature_hk_4_rw`. Der Treiber prüft vor der Ausgabe Adresse, Gerät, Datenformat, Lesbarkeit, Schreibrecht, Skalierung und Polling. Der Modbus-Adapter skaliert Temperaturen mit Faktor 0,1. Das EMS sendet direkt °C. Falsche oder fehlende Register erfordern eine Prüfung vor Ort. Bei leerem Puffersensor oder Warmwasserfühler liest die Sollwertsteuerung die ISG-Quelle. Manuell zugeordnete Quellen haben Vorrang. Der separate SG-Ready-Pfad verwendet weiterhin seine bisherige Sensorzuordnung.
+
+## PV-Kühlung je Fußbodenkreis
+
+Im Reiter **Wärmepumpe** zuerst die WPM-Sollwertsteuerung auf **Nur Vorschau** stellen und für den passenden Heizkreis **Fußbodenheizung** auswählen. Unter diesem Kreis erscheint der gleich nummerierte Kühlkreis. Die Nummer muss vor Ort zum realen WPM-/WPE-Kreis passen. Für Heizkörper bleibt diese Funktion gesperrt.
+
+| Kreis | Stiebel-Vorlaufsoll | Adresse im ioBroker-Import |
+| --- | --- | --- |
+| KK1 | 1704 | 1703 |
+| KK2 | 1705 | 1704 |
+| KK3 | 1706 | 1705 |
+| KK4 | 1707 | 1706 |
+| KK5 | 1708 | 1707 |
+
+1. Prüfe für das konkrete WPMsystem die Geräteversion, Unterstützung der Einzelregister und den Abgleich von °C und Skalierung am Display. Das Profil erwartet z. B. `modbus.6.holdingRegisters.1704_1704_Erweiterte_Systemparameter_set_flow_temperature_cc_2_hk_2_rw` für KK2, `int16be` mit Faktor 0,1. Diese Importannahme vor Ort bestätigen. Das globale Register 1514 dient nicht als Ersatz. Betriebsart 1501 und Status 2520 liest das EMS nur. Die Raum-Kühlsollwerte 1604 bis 1608 bleiben unverändert.
+2. Wähle **Nur Vorschau** im Kühlkreis. Trage den am WPM abgelesenen normalen Kühlvorlauf (18–25 °C), das gewünschte PV-Ziel (mindestens 18 °C, höchstens Normalwert), die Raumgrenze (20–30 °C) und den Taupunktabstand (2–10 K) ein. Die voreingestellten 22 / 20 / 24 °C und 2 K sind Beispiele. Für den gemessenen Kreisvorlauf den tatsächlichen Vorlauffühler nach dem Mischer verwenden. Ein Sollwert ist kein Fühler.
+3. Trage in der Tabelle **alle Räume dieses Kreises** ein. Je Zeile zwei vollständige ioBroker-IDs als Text, etwa `knx.0.raum1.temperatur` in °C und `knx.0.raum1.feuchte` in Prozent. Ein fehlender Raum in der Planung ist für das EMS nicht erkennbar. Jedes eingetragene Paar muss aktuell sein (maximal 300 s). Für Kreisvorlauf und Schutzfreigabe gelten höchstens 120 s. Kürzer konfigurierte Fristen bleiben wirksam.
+4. Der WPM muss Komfortbetrieb 3 und Kühlung 1 melden. Ein zusätzlich zugeordneter Kühlstatus muss übereinstimmen. Bei Kühlung startet keine neue Komfortverschiebung für Heizkreise oder Warmwasser. Vor einem Wechsel gibt das EMS eigene Aufträge der bisherigen Richtung zurück und wartet auf Bestätigung.
+5. Die wärmste Raumtemperatur muss die Raumgrenze um mehr als 0,3 K überschreiten. Bei laufender Verschiebung genügt eine Überschreitung der Raumgrenze. Das EMS verwendet das Minimum aus gemessener PV-Erzeugung und Einspeisung. Die PV-Schwellen gelten ohne Heizstabgutschrift, Netzbudget oder Tarifstart.
+6. Das EMS berechnet je Wertepaar den Taupunkt nach Magnus. Der höchste Taupunkt plus Abstand, auf das nächste Zehntel aufgerundet, begrenzt den Vorlauf zusammen mit der festen Untergrenze von 18 °C. Bei 25 °C und 68 % relativer Feuchte ergibt das mit 2 K Abstand mindestens 20,7 °C. Liegt der gemessene Vorlauf oder der Normalwert unter der Grenze, entfällt die Absenkung. Bei einer Zieländerung geht ein eigener Auftrag zuerst zum Normalwert zurück. Die Mindestpause gilt vor der nächsten Absenkung.
+7. Erst nach fachlicher Prüfung auf **Vorlaufsollwert schreiben** und **Freigegebene WPM-Sollwerte schreiben** wechseln. Dafür muss ein unabhängiger lokaler Kondensationsschutz die Kühlung bei Gefahr auch ohne EMS unterbinden. Sein zyklisch bestätigter Freigabedatenpunkt muss `true` oder die Zahl `1` liefern. Alle weiteren Anlagen- und Schreibfreigaben gelten weiterhin. Vor dem Aktivieren die Heiz- und Warmwasserfreigaben mitprüfen, weil der übergeordnete Modus auch diese betrifft.
+
+**Ausfallgrenze.** Bei ungültigen Werten, fehlender Freigabe oder fehlendem Überschuss nimmt das EMS nur seine eigene Absenkung zurück, sobald deren Rücklesung bestätigt ist. Ein Rücksetzen beendet den Kühlbetrieb nicht. Bei fehlender Verbindung kann ein alter Wert bestehen bleiben. Auch der normale WPM-Wert kann bei hoher Feuchte zu kalt sein. Die 18 °C und die Softwareberechnung allein garantieren keinen Kondensationsschutz.
 
 ## Diagnose und Rückgabe
 
-Die Angaben unter `Devices.HeatPump.Setpoints` trennen das gewünschte Ziel `Target_C` von der Rücklesung `Readback_C` und der Erklärung `Status` je Kanal `HK1` bis `HK5` sowie `DHW`. `GridReserve_W` und `ForecastSurplus_kWh` zeigen Budget und erwarteten Überschuss. Ein bestätigter Komfortwert belegt noch keinen Verdichterstart und keine Einsparung.
+Die Angaben unter `Devices.HeatPump.Setpoints` trennen das gewünschte Ziel `Target_C` von der Rücklesung `Readback_C` und der Erklärung `Status` je Kanal `HK1` bis `HK5`, `DHW` und `KK1` bis `KK5`. `GridReserve_W` und `ForecastSurplus_kWh` zeigen Budget und erwarteten Überschuss. Ein bestätigter Komfortwert belegt noch keinen Verdichterstart und keine Einsparung.
 
 - Nur aktuelle, bestätigte Daten mit guter Qualität sind verwendbar. Die Standardfristen betragen 30 Sekunden für die Leistung, 120 Sekunden für das ISG und höchstens eine Stunde für den Raumfühler. Bei zugeordneter Verbindung muss diese aktuell online sein. Eine optionale SG-Ready-Rückmeldung muss den Normalzustand 2 zeigen.
-- Fehler, Abtauung, aktive elektrische Nachheizung, Kühlung, ungültige Netzdaten, §14a-/LPC-Begrenzung oder eine entzogene Freigabe beenden die automatische Verschiebung. Der WPM bleibt für Schutz, Mindestlaufzeiten und Nachheizung zuständig. Auch eine moderate Anhebung kann die Nachheizung auslösen.
+- Fehler, Abtauung, aktive elektrische Nachheizung, unklarer Kühlstatus, ungültige Netzdaten, §14a-/LPC-Begrenzung oder eine entzogene Freigabe beenden die automatische Verschiebung. Der WPM bleibt für Schutz, Mindestlaufzeiten und Nachheizung zuständig. Auch eine moderate Anhebung kann die Nachheizung auslösen.
 - Vor der Ausgabe speichert der Adapter Normalwert und Auftrag in `Claim_JSON`. Erst eine spätere bestätigte Rücklesung vom Modbus-Adapter zählt als aktiver Wert. Bleibt die Rückmeldung aus, folgt keine blinde Wiederholung. Bei einem abweichenden lokalen Wert gibt das EMS die Regelung für diesen Kanal ab. Prüfe die Einstellung und starte nach Klärung neu.
 - Bei Abschaltung oder Neustart wird ein noch eigener, eindeutig zurückgelesener Wert auf den gespeicherten Normalwert zurückgestellt. Das kann auch im Modus **Aus** oder **Nur Vorschau** einen ausstehenden Rückgabebefehl auslösen. Vor einem Wechsel der ISG-Instanz die Rückgabe am alten Ziel prüfen. `OutputOwned` bleibt bis zur Klärung eines offenen Auftrags gesetzt.
 - Bei Strom-, Bus- oder Rechnerausfall kann der letzte Sollwert im WPM bestehen bleiben. Kontrolliere ihn vor Ort. Eine automatische Rückgabe setzt einen laufenden Adapter und eindeutige Rückmeldungen voraus.

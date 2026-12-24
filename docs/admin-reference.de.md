@@ -869,7 +869,7 @@ Oben stehen die aktuelle Entscheidung, elektrische Leistung und je aktivem Kreis
 | --- | --- | --- |
 | Wärmepumpe vorhanden · `heatPumpPresent` | Aus | Bindet die tatsächliche WP-Leistung in die Bilanz ein. Erst mit verlässlicher Leistungsmessung einschalten. |
 | WPM-Sollwertsteuerung · `heatPumpSetpointMode` | Aus | `off`, `preview` oder `active`. Vorschau berechnet die Ziele ohne neue Aufträge. Offene eigene Aufträge können noch zurückgegeben werden. |
-| Teilnahme am EMS · `heatPumpControlEnabled` | Aus | Für aktive Komfortwerte zusätzlich zum aktiven Modus, dem Regler und der Master-Freigabe erforderlich. Auch für die bisherigen SG-Empfehlungen verwendet. |
+| Teilnahme am EMS · `heatPumpControlEnabled` | Aus | Für aktive WPM-Sollwerte zusätzlich zum aktiven Modus, dem Regler und der Master-Freigabe erforderlich. Auch für die bisherigen SG-Empfehlungen verwendet. |
 | Leistung · `heatPumpPowerId`, `heatPumpPowerUnit`, `heatPumpPowerScope` | leer, W, gesamte WP | Elektrische Leistung in W oder kW. `inverter` erfasst eine Teilleistung. `total` ist für die tarifbedingte Netzvorwärmung erforderlich. |
 | ISG-Instanz · `heatPumpIsgInstance` | leer | Z. B. `modbus.6` für den unterstützten WPMsystem-Import mit Geräte-ID 1. Betriebsart Komfort muss zurückgemeldet werden. |
 | Verbindung · `heatPumpConnectionId` | leer | Wenn belegt, muss der Online-Status aktuell bestätigt sein. |
@@ -879,6 +879,10 @@ Oben stehen die aktuelle Entscheidung, elektrische Leistung und je aktivem Kreis
 | Eigene Werte für diesen Heizkreis · `heatPumpHk1Custom` bis `heatPumpHk5Custom` | Aus | Aus übernimmt die gemeinsamen Werte. Ein verwendet die gespeicherten Werte des Kreises. |
 | Individuelle Verschiebung · `heatPumpHk1TariffRiseK`, `heatPumpHk1HighDropK`, `heatPumpHk1PvRiseK` | 0,5 K, 0,5 K, 1 K | NT und Vorheizen, HT-Absenkung und PV-Anhebung. Für HK2 bis HK5 die jeweilige Nummer einsetzen. |
 | Individuelle Zeiten · `heatPumpHk1FloorLeadMin`, `heatPumpHk1RadiatorLeadMin` | 180 und 45 min | Je Kreis gilt das Feld des gewählten Heizflächentyps. 0 Minuten deaktiviert dort das Vorheizen vor HT. |
+| Kühlkreis · `heatPumpHk1CoolingMode` | Aus | Für Fußbodenheizung je Kreis 1–5. `preview` prüft die Werte. `active` benötigt alle Schreibfreigaben und lokalen Schutz. |
+| Kühlvorlauf · `heatPumpHk1CoolingBaseC`, `heatPumpHk1CoolingFlowTargetC` | 22 und 20 °C | Normalwert am WPM und PV-Ziel. Das EMS senkt nur bis zur berechneten Grenze. |
+| Kühlbedarf · `heatPumpHk1CoolingRoomTargetC`, `heatPumpHk1CoolingMarginK` | 24 °C und 2 K | Raumgrenze für den PV-Zusatzbedarf und Abstand zum höchsten Taupunkt. |
+| Messung · `heatPumpHk1CoolingRooms`, `heatPumpHk1CoolingFlowId`, `heatPumpHk1CoolingPermitId` | leer | Je Raum ein Paar aus Temperatur- und Feuchte-ID. Dazu gemessener Kreisvorlauf und Freigabe des lokalen Schutzes. [Prüfung und Grenzen](heatpump-preparation.md#pv-kühlung-je-fußbodenkreis) |
 | Warmwasser · `heatPumpDhwShiftEnabled`, `heatPumpDhwBaseC`, `heatPumpDhwRiseK` | Aus, 50 °C, 3 K | Separate Anhebung mit PV oder im NT. Der Normalwert muss zum WPM passen. |
 | Tarife · `heatPumpTariffRiseK`, `heatPumpHighDropK`, `heatPumpPvRiseK` | 0,5 K, 0,5 K, 1 K | Anhebung bei NT und vor HT, Absenkung bei HT, PV-Anhebung. 0 K deaktiviert die jeweilige Verschiebung. |
 | Vorheizzeiten · `heatPumpFloorLeadMin`, `heatPumpRadiatorLeadMin` | 180 und 45 min | Zeit vor einem teureren HT-Fenster. Standardtarif muss durch die Wärmestrategie freigegeben sein. |

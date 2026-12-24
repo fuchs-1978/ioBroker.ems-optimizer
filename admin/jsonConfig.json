@@ -7971,7 +7971,7 @@
               "value": "preview"
             },
             {
-              "label": "Write comfort setpoints",
+              "label": "Write enabled WPM setpoints",
               "value": "active"
             }
           ],
@@ -8515,6 +8515,192 @@
           "xl": 3,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off' || !data.heatPumpHk1Custom || data.heatPumpHk1Type !== 'radiator'"
         },
+        "heatPumpHk1CoolingMode": {
+          "type": "select",
+          "label": "Cooling circuit 1",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Preview only",
+              "value": "preview"
+            },
+            {
+              "value": "active",
+              "label": "Write flow setpoint"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor'",
+          "newLine": true
+        },
+        "_hpKK1Help": {
+          "type": "staticText",
+          "text": "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "heatPumpHk1CoolingBaseC": {
+          "type": "number",
+          "label": "Normal cooling flow",
+          "default": 22,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "heatPumpHk1CoolingFlowTargetC": {
+          "type": "number",
+          "label": "Requested cooling flow target",
+          "default": 20,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "heatPumpHk1CoolingRoomTargetC": {
+          "type": "number",
+          "label": "Requested cooling room target",
+          "default": 24,
+          "unit": "°C",
+          "min": 20,
+          "max": 30,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "heatPumpHk1CoolingMarginK": {
+          "type": "number",
+          "label": "Cooling dew-point safety margin",
+          "default": 2,
+          "unit": "K",
+          "min": 2,
+          "max": 10,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "heatPumpHk1CoolingFlowId": {
+          "type": "objectId",
+          "label": "Measured cooling flow temperature (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "heatPumpHk1CoolingPermitId": {
+          "type": "objectId",
+          "label": "Local dew point protection permit (true/1)",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off' || data.heatPumpHk1CoolingMode !== 'active'"
+        },
+        "heatPumpHk1CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Actual room temperature source",
+              "default": "",
+              "width": "50%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Relative humidity source (%)",
+              "default": "",
+              "width": "50%"
+            }
+          ]
+        },
+        "_hpKK1Status": {
+          "type": "state",
+          "label": "Cooling circuit 1",
+          "oid": "Devices.HeatPump.Setpoints.KK1.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
+        "_hpKK1Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.KK1.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
+        },
         "heatPumpHk2Type": {
           "type": "select",
           "label": "Heating circuit 2",
@@ -8672,6 +8858,192 @@
           "lg": 3,
           "xl": 3,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off' || !data.heatPumpHk2Custom || data.heatPumpHk2Type !== 'radiator'"
+        },
+        "heatPumpHk2CoolingMode": {
+          "type": "select",
+          "label": "Cooling circuit 2",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Preview only",
+              "value": "preview"
+            },
+            {
+              "value": "active",
+              "label": "Write flow setpoint"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor'",
+          "newLine": true
+        },
+        "_hpKK2Help": {
+          "type": "staticText",
+          "text": "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "heatPumpHk2CoolingBaseC": {
+          "type": "number",
+          "label": "Normal cooling flow",
+          "default": 22,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "heatPumpHk2CoolingFlowTargetC": {
+          "type": "number",
+          "label": "Requested cooling flow target",
+          "default": 20,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "heatPumpHk2CoolingRoomTargetC": {
+          "type": "number",
+          "label": "Requested cooling room target",
+          "default": 24,
+          "unit": "°C",
+          "min": 20,
+          "max": 30,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "heatPumpHk2CoolingMarginK": {
+          "type": "number",
+          "label": "Cooling dew-point safety margin",
+          "default": 2,
+          "unit": "K",
+          "min": 2,
+          "max": 10,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "heatPumpHk2CoolingFlowId": {
+          "type": "objectId",
+          "label": "Measured cooling flow temperature (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "heatPumpHk2CoolingPermitId": {
+          "type": "objectId",
+          "label": "Local dew point protection permit (true/1)",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off' || data.heatPumpHk2CoolingMode !== 'active'"
+        },
+        "heatPumpHk2CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Actual room temperature source",
+              "default": "",
+              "width": "50%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Relative humidity source (%)",
+              "default": "",
+              "width": "50%"
+            }
+          ]
+        },
+        "_hpKK2Status": {
+          "type": "state",
+          "label": "Cooling circuit 2",
+          "oid": "Devices.HeatPump.Setpoints.KK2.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
+        },
+        "_hpKK2Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.KK2.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
         },
         "heatPumpHk3Type": {
           "type": "select",
@@ -8831,6 +9203,192 @@
           "xl": 3,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off' || !data.heatPumpHk3Custom || data.heatPumpHk3Type !== 'radiator'"
         },
+        "heatPumpHk3CoolingMode": {
+          "type": "select",
+          "label": "Cooling circuit 3",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Preview only",
+              "value": "preview"
+            },
+            {
+              "value": "active",
+              "label": "Write flow setpoint"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor'",
+          "newLine": true
+        },
+        "_hpKK3Help": {
+          "type": "staticText",
+          "text": "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "heatPumpHk3CoolingBaseC": {
+          "type": "number",
+          "label": "Normal cooling flow",
+          "default": 22,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "heatPumpHk3CoolingFlowTargetC": {
+          "type": "number",
+          "label": "Requested cooling flow target",
+          "default": 20,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "heatPumpHk3CoolingRoomTargetC": {
+          "type": "number",
+          "label": "Requested cooling room target",
+          "default": 24,
+          "unit": "°C",
+          "min": 20,
+          "max": 30,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "heatPumpHk3CoolingMarginK": {
+          "type": "number",
+          "label": "Cooling dew-point safety margin",
+          "default": 2,
+          "unit": "K",
+          "min": 2,
+          "max": 10,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "heatPumpHk3CoolingFlowId": {
+          "type": "objectId",
+          "label": "Measured cooling flow temperature (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "heatPumpHk3CoolingPermitId": {
+          "type": "objectId",
+          "label": "Local dew point protection permit (true/1)",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off' || data.heatPumpHk3CoolingMode !== 'active'"
+        },
+        "heatPumpHk3CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Actual room temperature source",
+              "default": "",
+              "width": "50%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Relative humidity source (%)",
+              "default": "",
+              "width": "50%"
+            }
+          ]
+        },
+        "_hpKK3Status": {
+          "type": "state",
+          "label": "Cooling circuit 3",
+          "oid": "Devices.HeatPump.Setpoints.KK3.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
+        "_hpKK3Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.KK3.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
+        },
         "heatPumpHk4Type": {
           "type": "select",
           "label": "Heating circuit 4",
@@ -8989,6 +9547,192 @@
           "xl": 3,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off' || !data.heatPumpHk4Custom || data.heatPumpHk4Type !== 'radiator'"
         },
+        "heatPumpHk4CoolingMode": {
+          "type": "select",
+          "label": "Cooling circuit 4",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Preview only",
+              "value": "preview"
+            },
+            {
+              "value": "active",
+              "label": "Write flow setpoint"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor'",
+          "newLine": true
+        },
+        "_hpKK4Help": {
+          "type": "staticText",
+          "text": "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "heatPumpHk4CoolingBaseC": {
+          "type": "number",
+          "label": "Normal cooling flow",
+          "default": 22,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "heatPumpHk4CoolingFlowTargetC": {
+          "type": "number",
+          "label": "Requested cooling flow target",
+          "default": 20,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "heatPumpHk4CoolingRoomTargetC": {
+          "type": "number",
+          "label": "Requested cooling room target",
+          "default": 24,
+          "unit": "°C",
+          "min": 20,
+          "max": 30,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "heatPumpHk4CoolingMarginK": {
+          "type": "number",
+          "label": "Cooling dew-point safety margin",
+          "default": 2,
+          "unit": "K",
+          "min": 2,
+          "max": 10,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "heatPumpHk4CoolingFlowId": {
+          "type": "objectId",
+          "label": "Measured cooling flow temperature (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "heatPumpHk4CoolingPermitId": {
+          "type": "objectId",
+          "label": "Local dew point protection permit (true/1)",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off' || data.heatPumpHk4CoolingMode !== 'active'"
+        },
+        "heatPumpHk4CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Actual room temperature source",
+              "default": "",
+              "width": "50%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Relative humidity source (%)",
+              "default": "",
+              "width": "50%"
+            }
+          ]
+        },
+        "_hpKK4Status": {
+          "type": "state",
+          "label": "Cooling circuit 4",
+          "oid": "Devices.HeatPump.Setpoints.KK4.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
+        "_hpKK4Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.KK4.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
+        },
         "heatPumpHk5Type": {
           "type": "select",
           "label": "Heating circuit 5",
@@ -9146,6 +9890,192 @@
           "lg": 3,
           "xl": 3,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off' || !data.heatPumpHk5Custom || data.heatPumpHk5Type !== 'radiator'"
+        },
+        "heatPumpHk5CoolingMode": {
+          "type": "select",
+          "label": "Cooling circuit 5",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Preview only",
+              "value": "preview"
+            },
+            {
+              "value": "active",
+              "label": "Write flow setpoint"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor'",
+          "newLine": true
+        },
+        "_hpKK5Help": {
+          "type": "staticText",
+          "text": "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "heatPumpHk5CoolingBaseC": {
+          "type": "number",
+          "label": "Normal cooling flow",
+          "default": 22,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "heatPumpHk5CoolingFlowTargetC": {
+          "type": "number",
+          "label": "Requested cooling flow target",
+          "default": 20,
+          "unit": "°C",
+          "min": 18,
+          "max": 25,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "heatPumpHk5CoolingRoomTargetC": {
+          "type": "number",
+          "label": "Requested cooling room target",
+          "default": 24,
+          "unit": "°C",
+          "min": 20,
+          "max": 30,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "heatPumpHk5CoolingMarginK": {
+          "type": "number",
+          "label": "Cooling dew-point safety margin",
+          "default": 2,
+          "unit": "K",
+          "min": 2,
+          "max": 10,
+          "step": 0.1,
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3,
+          "newLine": false,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "heatPumpHk5CoolingFlowId": {
+          "type": "objectId",
+          "label": "Measured cooling flow temperature (°C)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "heatPumpHk5CoolingPermitId": {
+          "type": "objectId",
+          "label": "Local dew point protection permit (true/1)",
+          "default": "",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off' || data.heatPumpHk5CoolingMode !== 'active'"
+        },
+        "heatPumpHk5CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Actual room temperature source",
+              "default": "",
+              "width": "50%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Relative humidity source (%)",
+              "default": "",
+              "width": "50%"
+            }
+          ]
+        },
+        "_hpKK5Status": {
+          "type": "state",
+          "label": "Cooling circuit 5",
+          "oid": "Devices.HeatPump.Setpoints.KK5.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
+        },
+        "_hpKK5Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.KK5.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'"
         },
         "heatPumpDhwShiftEnabled": {
           "type": "checkbox",
@@ -9519,7 +10449,7 @@
         },
         "_heatPumpAdviceHelp": {
           "type": "staticText",
-          "text": "SG Ready and cooling are advisory only. No ISG mode endpoint is written.",
+          "text": "This section only provides recommendations. No ISG mode endpoint is written.",
           "xs": 12,
           "sm": 12,
           "md": 12,

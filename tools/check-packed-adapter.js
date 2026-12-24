@@ -84,7 +84,7 @@ try {
     vm.runInContext('createStates(); createBatteryStates(); createHeatingStates(); createHeatPumpStates(); createHeatPumpSetpointStates(); createEnergyCoordinationStates()', context);
     assert.ok(states.size > 100);
     assert.equal(typeof localRequire('./lib/heatpump-output').HeatPumpOutput, 'function');
-    for (const channel of ['HK1', 'HK2', 'HK3', 'HK4', 'HK5', 'DHW'])
+    for (const channel of ['HK1', 'HK2', 'HK3', 'HK4', 'HK5', 'DHW', 'KK1', 'KK2', 'KK3', 'KK4', 'KK5'])
         assert.equal(states.get(`ems.0.Devices.HeatPump.Setpoints.${channel}.Target_C`).val, null);
     assert.equal(vm.runInContext('splitRealtimePair(6000, 9000, 7360, 50).wallboxW', context), 3000);
     assert.equal(vm.runInContext('quantizeWallbox(1380, {phaseSwitchEnabled:false, maximumPhases:1, minCurrent1pA:6, maxCurrent1pA:16, maximumPowerW:3680}, 0).amps', context), 6);

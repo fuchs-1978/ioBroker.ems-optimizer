@@ -79,7 +79,7 @@ test('the profile only derives explicit zero-based WPM paths and cannot subscrib
     assert.equal(isgProfile('modbus.*'), null);
     assert.deepEqual(sources(defaults), []);
     const ids = sources({...defaults, heatPumpIsgInstance: 'modbus.6', heatPumpHk1RoomId: 'a.0.*'});
-    assert.equal(ids.length, 18);
+    assert.equal(ids.length, 23);
     assert.ok(ids.includes('modbus.6.inputRegisters.517_0517_Systemwerte_actual_buffer_temperature_r'));
     assert.ok(ids.includes('modbus.6.holdingRegisters.1504_1504_Systemparameter_comfort_temperature_hk_2_rw'));
 });
@@ -342,12 +342,18 @@ test('admin separates optional sections, hides inactive circuits and leaves link
 
 test('HK1–5 and DHW resolve only the six documented comfort registers', () => {
     const p = isgProfile('modbus.6');
-    assert.deepEqual(addresses, {HK1: 1501, HK2: 1504, HK3: 1550, HK4: 1553, HK5: 1556, DHW: 1509});
+    assert.deepEqual(addresses, {HK1: 1501, HK2: 1504, HK3: 1550, HK4: 1553, HK5: 1556, DHW: 1509,
+        KK1: 1703, KK2: 1704, KK3: 1705, KK4: 1706, KK5: 1707});
     const ids = sources({...defaults, heatPumpIsgInstance: 'modbus.6',
         heatPumpHk3RoomId: 'room.0.three', heatPumpHk4RoomId: 'room.0.four', heatPumpHk5RoomId: 'room.0.*'});
-    assert.equal(new Set(ids).size, 20);
+    assert.equal(new Set(ids).size, 25);
     assert.ok(ids.includes('room.0.three') && ids.includes('room.0.four') && !ids.includes('room.0.*'));
     for (const [key, offset] of Object.entries(addresses)) {
+        if (key.startsWith('KK')) {
+            assert.equal(p.targets[key], `modbus.6.holdingRegisters.${offset}_${offset}_Erweiterte_Systemparameter_set_flow_temperature_cc_${key[2]}_hk_${key[2]}_rw`);
+            assert.ok(ids.includes(p.targets[key]));
+            continue;
+        }
         const name = key === 'DHW' ? 'dhw' : 'hk_' + key[2];
         assert.equal(p.targets[key], `modbus.6.holdingRegisters.${offset}_${offset}_Systemparameter_comfort_temperature_${name}_rw`);
         assert.ok(ids.includes(p.targets[key]));
@@ -485,7 +491,7 @@ test('all five circuits and DHW can preheat together and still reserve the WP sh
     h.own('Control.HeaterCheapGridAllocation_W', 500);
     h.advance(10);
     await h.driver.tick();
-    assert.deepEqual(h.writes, Object.values(h.p.targets).map(id => [id, id === h.p.targets.DHW ? 53 : 21.5]));
+    assert.deepEqual(h.writes, Object.values(h.p.targets).slice(0, 6).map(id => [id, id === h.p.targets.DHW ? 53 : 21.5]));
     assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
     h.advance(10);
     for (const [id, value] of h.writes) h.put(id, value);
@@ -493,4 +499,184 @@ test('all five circuits and DHW can preheat together and still reserve the WP sh
     await h.driver.tick();
     assert.deepEqual(h.writes.slice(6), [[h.p.targets.HK4, 21]]);
     assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+});
+
+function cooled(t, numbers = [2]) {
+    const h = rig(t, '12:00', {heatPumpDhwShiftEnabled: true});
+    mixedCircuits(h, numbers);
+    h.put(h.p.locks.Kühlung, 1);
+    h.pv(3000);
+    for (const i of numbers) {
+        const name = 'heatPumpHk' + i + 'Cooling';
+        h.config[name + 'Mode'] = 'active';
+        h.config[name + 'FlowId'] = 'sensor.0.flow' + i;
+        h.config[name + 'PermitId'] = 'sensor.0.permit' + i;
+        h.config[name + 'Rooms'] = ['a', 'b'].map(suffix => ({
+            temperatureId: 'knx.0.temp' + i + suffix, humidityId: 'knx.0.rh' + i + suffix
+        }));
+        h.put('sensor.0.flow' + i, 22);
+        h.put('sensor.0.permit' + i, true);
+        h.put(h.p.targets['KK' + i], 22);
+        h.put('knx.0.temp' + i + 'a', 26);
+        h.put('knx.0.temp' + i + 'b', 25);
+        h.put('knx.0.rh' + i + 'a', 45);
+        h.put('knx.0.rh' + i + 'b', 45);
+    }
+    return h;
+}
+
+test('cooling uses the highest paired dew point per floor loop rounded upward and excludes radiators and DHW', async t => {
+    const h = cooled(t, [2, 3, 4, 5]);
+    h.put('knx.0.rh2b', 68);
+    h.config.heatPumpHk4CoolingFlowTargetC = 18;
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.KK2, 20.7], [h.p.targets.KK4, 18]], h.read('Setpoints.KK2.Status'));
+    assert.match(h.read('Setpoints.KK2.Status'), /Taupunkt 18.7/);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 0);
+    h.advance(10);
+    h.put(h.p.targets.KK2, 20.7); h.put(h.p.targets.KK4, 18);
+    h.put('knx.0.rh2a', 90);
+    await h.driver.tick();
+    assert.deepEqual(h.writes.slice(2), [[h.p.targets.KK2, 22]]);
+    assert.equal(h.read('OutputActive'), true);
+    assert.match(h.read('Setpoints.KK4.Status'), /bestätigt/);
+});
+
+test('cooling is off by default, preview never grants a write, and exact sensor IDs are subscribed', async t => {
+    const h = cooled(t, [2, 4]);
+    for (let i = 1; i <= 5; i++) assert.equal(defaults['heatPumpHk' + i + 'CoolingMode'], 'off');
+    h.config.heatPumpHk2CoolingMode = 'preview';
+    h.config.heatPumpHk2CoolingPermitId = '';
+    h.config.heatPumpHk4CoolingMode = 'off';
+    const ids = sources(h.config);
+    assert.ok(ids.includes('knx.0.temp2a') && ids.includes('knx.0.rh2b') && ids.includes('sensor.0.flow2'));
+    assert.ok(!ids.includes('knx.0.temp4a'));
+    await h.start();
+    assert.equal(h.read('Setpoints.KK2.Target_C'), 20);
+    assert.match(h.read('Setpoints.KK2.Status'), /Vorschau/);
+    assert.deepEqual(h.writes, []);
+    h.config.heatPumpSetpointMode = 'preview';
+    h.config.heatPumpHk4CoolingMode = 'active';
+    await h.driver.tick();
+    assert.equal(h.read('Setpoints.KK4.Target_C'), 20);
+    assert.deepEqual(h.writes, []);
+});
+
+for (const [label, change] of Object.entries({
+    'loss of power feedback': h => h.put(h.config.heatPumpPowerId, null),
+    'stale permit': h => h.put('sensor.0.permit2', 1, {ts: Date.now() - 121000}),
+    'denied permit': h => h.put('sensor.0.permit2', false),
+    'stale humidity': h => h.put('knx.0.rh2b', 40, {ts: Date.now() - 301000}),
+    'missing room': h => {h.config.heatPumpHk2CoolingRooms = [];},
+    'wildcard': h => {h.config.heatPumpHk2CoolingRooms[1].temperatureId = 'knx.0.*';},
+    'repeated humidity': h => {h.config.heatPumpHk2CoolingRooms[1].humidityId = 'knx.0.rh2a';},
+    'bad quality': h => h.put('knx.0.temp2a', 26, {q: 64}),
+    'unacknowledged flow': h => h.put('sensor.0.flow2', 22, {ack: false}),
+    'invalid humidity': h => h.put('knx.0.rh2b', 0),
+    'insufficient margin': h => {h.config.heatPumpHk2CoolingMarginK = 1.9;},
+    'target below limit': h => {h.config.heatPumpHk2CoolingFlowTargetC = 17;},
+    'flow below dew guard': h => {h.put('knx.0.rh2b', 68); h.put('sensor.0.flow2', 20.6);},
+    'no demand': h => {h.config.heatPumpHk2CoolingRoomTargetC = 26;},
+    'insufficient PV': h => h.pv(2400),
+    'unconfirmed mode': h => h.put(h.p.locks.Kühlung, 2),
+    'conflicting feedback': h => {h.config.heatingCoolingActiveId = 'knx.0.mode'; h.put('knx.0.mode', false);},
+    'lost master': h => h.own('System.RealOutputsEnabled', false),
+    'wrong baseline': h => h.put(h.p.targets.KK2, 23),
+    'permission revoked during persistence': h => {
+        const save = h.adapter.setCompatState;
+        h.adapter.setCompatState = async (id, value) => {
+            await save(id, value);
+            if (id.endsWith('.KK2.Claim_JSON')) h.config.heatPumpHk2CoolingMode = 'preview';
+        };
+    }
+})) test('cooling blocked on ' + label, async t => {
+    const h = cooled(t);
+    change(h);
+    assert.ok(sources(h.config).every(id => !id.includes('*')));
+    await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.equal(h.read('OutputOwned'), false);
+});
+
+test('pending cooling return survives permission loss and stale bus until exact fresh readback', async t => {
+    const h = cooled(t);
+    await h.start();
+    h.advance(10); h.put(h.p.targets.KK2, 20, {ack: false}); h.put('sensor.0.permit2', 0);
+    await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    h.advance(10); h.put(h.p.targets.KK2, 20); h.put('sensor.0.permit2', 1);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.KK2, 22]);
+    h.advance(10); h.put(h.p.targets.KK2, 22);
+    await h.driver.tick();
+    assert.equal(h.read('OutputOwned'), false);
+});
+
+test('cooling return precedes heating and survives restart with the channel disabled', async t => {
+    const h = cooled(t);
+    await h.start();
+    h.advance(10); h.put(h.p.targets.KK2, 20); h.put(h.p.locks.Kühlung, 0);
+    h.config.heatPumpHk2CoolingMode = 'off';
+    const restarted = new HeatPumpOutput(h.adapter);
+    restarted.start(); await restarted.running;
+    assert.deepEqual(h.writes, [[h.p.targets.KK2, 20], [h.p.targets.KK2, 22]]);
+});
+
+test('cooling uses only measured export, with a separate hold threshold', async t => {
+    const h = cooled(t);
+    await h.start();
+    h.advance(10); h.put(h.p.targets.KK2, 20); h.pv(1400);
+    await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    h.advance(10); h.put(h.config.gridExportId, 0);
+    h.own('Control.HeaterPVAllocation_W', 3000);
+    h.own('Devices.MyPV_DHW.OutputActive', true); h.own('Actual.MyPV_DHW_W', 3000);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.KK2, 22]);
+});
+
+test('preview and denied commands never prime the lower cooling threshold', async t => {
+    const h = cooled(t, [2, 4]);
+    h.config.heatPumpHk2CoolingMode = 'preview';
+    h.own('System.RealOutputsEnabled', false);
+    await h.start();
+    assert.equal(h.read('Setpoints.KK4.Target_C'), 20);
+    h.advance(10); h.pv(1500);
+    h.config.heatPumpHk2CoolingMode = 'active';
+    h.own('System.RealOutputsEnabled', true);
+    await h.driver.tick();
+    assert.deepEqual(h.writes, []);
+    h.pv(2600);
+    await h.driver.tick();
+    assert.deepEqual(h.writes, [[h.p.targets.KK2, 20], [h.p.targets.KK4, 20]]);
+});
+
+test('a configured cooling flag must agree with the WPM and cannot also be the permit', async t => {
+    const h = cooled(t);
+    h.config.heatingCoolingActiveId = 'sensor.0.permit2';
+    await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.match(h.read('Setpoints.KK2.Status'), /Taupunktfreigabe/);
+    h.config.heatingCoolingActiveId = 'sensor.0.active';
+    h.put('sensor.0.active', true);
+    await h.driver.tick();
+    assert.deepEqual(h.writes, [[h.p.targets.KK2, 20]]);
+});
+
+test('admin only exposes per-loop cooling controls on selected floor circuits', () => {
+    const fields = require('../admin/jsonConfig.json').items.heatPumpTab.items;
+    const visible = (name, data) => !new Function('data', 'return ' + fields[name].hidden)(data);
+    for (let i = 1; i <= 5; i++) {
+        const name = 'heatPumpHk' + i;
+        const config = {...defaults, heatPumpSetpointMode: 'preview', [name + 'Type']: 'radiator'};
+        assert.equal(visible(name + 'CoolingMode', config), false);
+        config[name + 'Type'] = 'floor';
+        assert.equal(visible(name + 'CoolingMode', config), true);
+        assert.equal(visible(name + 'CoolingRooms', config), false);
+        config[name + 'CoolingMode'] = 'preview';
+        assert.equal(visible(name + 'CoolingRooms', config), true);
+        assert.equal(visible(name + 'CoolingPermitId', config), false);
+        config[name + 'CoolingMode'] = 'active';
+        assert.equal(visible(name + 'CoolingPermitId', config), true);
+    }
 });
