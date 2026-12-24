@@ -20,7 +20,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.12.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.13.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Installation und Aktualisierung
 
@@ -404,11 +404,11 @@ Zur Diagnose zeigen `Plan.BatteryForecastReserve_JSON` die erwartete Unterschrei
 
 ## Admin: Wärmepumpe
 
-Das EMS kann die WPM-Komfortwerte für Heizkreis 1, Heizkreis 2 und Warmwasser getrennt verschieben. Nach einem Update bleibt die Sollwertsteuerung aus.
+Das EMS kann die WPM-Komfortwerte für bis zu fünf Heizkreise und Warmwasser getrennt verschieben. HK3 bis HK5 sind beim Update aus. Die Einstellungen von HK1, HK2 und Warmwasser bleiben erhalten.
 
 1. Ordne die gemessene elektrische WP-Leistung mit Einheit und Messumfang zu. Aktiviere **Wärmepumpe vorhanden** erst, wenn die Messung läuft.
 2. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Ordne jedem verwendeten Heizkreis den Heizflächentyp und einen Raumfühler zu. Übernimm den Komfortwert vom WPM als Normalwert und setze die Komfortuntergrenze.
-3. Prüfe Ziel, Grund und WPM-Rücklesung. Unter **Grenzen und Zeiten anzeigen** kannst du Vorheizzeiten, PV-Schwellen und Netzanteil anpassen. Tarifzeiten kommen aus **Preise & Tarife**, Preisgrenze und Netzbudget aus **Wärmestrategie**.
+3. Prüfe Ziel, Grund und WPM-Rücklesung. Mit **Eigene Werte für diesen Heizkreis** legst du Anhebung, Absenkung und Vorheizzeit individuell fest. Unter **Grenzen und Zeiten anzeigen** kannst du Vorheizzeiten, PV-Schwellen und Netzanteil anpassen. Tarifzeiten kommen aus **Preise & Tarife**, Preisgrenze und Netzbudget aus **Wärmestrategie**.
 4. Zum begleiteten Test eines Kreises wähle **Komfortwerte schreiben** und prüfe die EMS-Teilnahme sowie die globale Freigabe. Kontrolliere Übernahme und Rückgabe am WPM. Bei Strom- oder Verbindungsausfall kann der zuletzt geschriebene Wert bestehen bleiben.
 
 [Inbetriebnahme und Register](docs/heatpump-preparation.md) · [Felder und optionale SG-Ready-Empfehlungen](docs/admin-reference.de.md#admin-wärmepumpe)

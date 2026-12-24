@@ -54,7 +54,7 @@ export default [
             readHeaterWriteProof: 'readonly', readHeaterWriteStatus: 'readonly',
             loadComparisonAllowed: 'readonly', loadForecastComparison: 'readonly', vehicleSocEstimator: 'readonly', departureMeterPolicy: 'readonly', wallboxAllocationPolicy: 'readonly', gridConstraints: 'readonly',
             gridMeasurement: 'readonly', gridOperatorRuntime: 'readonly', batteryTemperatureReserve: 'readonly', batteryOperatingWindow: 'readonly', sunEnergyHeads: 'readonly',
-            heatPumpTelemetryParser: 'readonly', SMA_GRID_MAX_AGE_MS: 'readonly'
+            heatPumpChannels: 'readonly', heatPumpTelemetryParser: 'readonly', SMA_GRID_MAX_AGE_MS: 'readonly'
             , getSourceUnit: 'readonly', getHeaterWriteOnlyZeroStatus: 'readonly', getActualState: 'readonly',
             historyRetryAllowed: 'readonly', shadowElectricalResponseValid: 'readonly', normalizeWallboxPowerKW: 'readonly',
             meanProgramWatts: 'readonly', applianceHistorySources: 'readonly', readApplianceHistory: 'readonly'
