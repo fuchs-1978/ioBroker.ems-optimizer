@@ -173,6 +173,91 @@ test('safe zero cancels obsolete queued nonzero but remains ordered after an in-
     assert.deepEqual(f.writes.map(write => write.value), [-600, 0]);
 });
 
+for (const [allowHandoff, failure] of [false, true].flatMap(handoff =>
+    ['none', 'in-flight', 'zero'].map(failure => [handoff, failure]))) {
+    test(`unload distinguishes a discarded queued GS from an actual transport failure: ${allowHandoff}/${failure}`, async () => {
+        const f = fixture(1);
+        const a = f.adapter;
+        const infos = [], errors = [];
+        a.log.info = message => infos.push(message);
+        a.log.error = message => errors.push(message);
+        let releaseInFlight, inFlightStarted, collectedStops;
+        const started = new Promise(resolve => { inFlightStarted = resolve; });
+        const collected = new Promise(resolve => { collectedStops = resolve; });
+        const sameMessage = 'Schreibfreigabe vor Ausgabe entzogen';
+        a.setForeignStateAsync = async (id, value, ack) => {
+            f.writes.push({id, value, ack});
+            if (value === -600) {
+                await new Promise(resolve => { releaseInFlight = resolve; inFlightStarted(); });
+                if (failure === 'in-flight') throw new Error(sameMessage);
+            } else if (value === 0 && failure === 'zero') throw new Error(sameMessage);
+        };
+        let cancelled, zeroResult;
+        const guardedCheck = a.runEngine;
+        a.runEngine = source => {
+            if (source.startsWith('batteryHeadsQueuedCheck(')) return guardedCheck(source);
+            if (source.includes('stopBatteryOutput')) {
+                assert.equal(a.writeForeignStateGuarded(f.id(1), 0, error => { zeroResult = error; }), true);
+            }
+        };
+        a.getForeignObjectAsync = async () => ({common: {enabled: allowHandoff}, native: {...a.config}});
+        a.wallboxOutput.waitForIdle = async () => {};
+        a.wallboxOutput.stopAll = async () => collectedStops();
+        assert.equal(a.writeForeignStateGuarded(f.id(1), -600), true);
+        await started;
+        assert.equal(a.writeForeignStateGuarded(f.id(1), -1200, (error, result) => {
+            cancelled = {error, result};
+        }), true);
+        const unloading = a.prepareUnload({allowHandoff});
+        await collected;
+        // The shutdown is now waiting on the in-flight, queued and zero writes.
+        releaseInFlight();
+        await unloading;
+
+        assert.deepEqual(f.writes.map(write => [write.value, write.ack]), [[-600, false], [0, false]]);
+        assert.equal(cancelled.error.message, sameMessage);
+        assert.equal(cancelled.result.notDispatched, true);
+        if (failure === 'none') {
+            assert.equal(zeroResult, null);
+            assert.deepEqual(errors, []);
+        } else {
+            // Same text from an actual transport exception must not be hidden.
+            assert.equal(errors.filter(message => message.includes('Cannot write production output')).length, 1);
+            // The restart-specific battery stop may queue zero after the
+            // common drain took its snapshot; its own transport error must
+            // still be visible independently of this aggregate diagnostic.
+            if (!allowHandoff)
+                assert.equal(errors.filter(message => message.includes('Cannot stop output on unload')).length, 1);
+            if (failure === 'zero') {
+                assert.equal(zeroResult.message, sameMessage);
+                assert.ok(errors.some(message => message.includes('(zero/stop command)')));
+            } else {
+                assert.equal(zeroResult, null);
+                assert.ok(!errors.some(message => message.includes('(zero/stop command)')));
+            }
+        }
+        assert.equal(infos.filter(message => message.includes('Discarded queued nonzero production output')).length, 1);
+    });
+}
+
+test('live write permission withdrawal remains an error outside unload', async () => {
+    const f = fixture(1);
+    const errors = [], infos = [];
+    f.adapter.log.error = message => errors.push(message);
+    f.adapter.log.info = message => infos.push(message);
+    let result;
+    assert.equal(f.adapter.writeForeignStateGuarded(f.id(1), -600, (error, meta) => {
+        result = {error, meta};
+    }), true);
+    f.adapter.config.globalWriteEnabled = false;
+    await f.drain();
+    assert.equal(f.writes.length, 0);
+    assert.equal(result.error.message, 'Schreibfreigabe vor Ausgabe entzogen');
+    assert.equal(result.meta.notDispatched, true);
+    assert.equal(errors.length, 1);
+    assert.equal(infos.length, 0);
+});
+
 test('former owned head GS is zero-only even before a changed topology metadata refresh finishes', async () => {
     const f = fixture(3);
     f.adapter.config.batteryHeadCount = 2;

@@ -52,6 +52,10 @@ const RECORDER_MAPPING_FIELDS = ["dataPointMapJson", "energyPriceSource", "batte
     ...Object.keys(FIELD_TO_MAPPING),
     ...[0, 1, 2].flatMap(wb => Object.keys(WALLBOX_FIELDS).map(field => `wb${wb}${field}`))];
 
+// Only the local, pre-dispatch shutdown gate can create this cancellation.
+// A transport error with the same message is still an actual failure.
+class QueuedOutputCancelledOnUnload extends Error {}
+
 class EmsOptimizer extends utils.Adapter {
     constructor(options = {}) {
         super({...options, name: "ems-optimizer"});
@@ -929,7 +933,9 @@ class EmsOptimizer extends utils.Adapter {
                     throw new Error('Ausgangsbesitz und Ziel muessen vor dem Stellbefehl dokumentiert sein');
             }
             // Recheck after queued work, immediately before the actual write.
-            if (nonzero && (this.unloading || this.config.globalWriteEnabled !== true
+            if (nonzero && this.unloading)
+                throw new QueuedOutputCancelledOnUnload('Schreibfreigabe vor Ausgabe entzogen');
+            if (nonzero && (this.config.globalWriteEnabled !== true
                 || this.getCachedState(`${this.namespace}.System.RealOutputsEnabled`)?.val !== true))
                 throw new Error('Schreibfreigabe vor Ausgabe entzogen');
             // A lower safety budget supersedes an old queued increase just as
@@ -1012,8 +1018,10 @@ class EmsOptimizer extends utils.Adapter {
         void promise.then(() => onComplete?.(null, {value}), error => {
             const replanBattery = !dispatchStarted
                 && ['BATTERY_CHARGE_REPLAN', 'BATTERY_DISCHARGE_REPLAN', 'BATTERY_LIVE_REPLAN'].includes(error.code);
-            if (replanBattery) this.log.debug(`Deferred production output ${id}: ${error.message}`);
-            else this.log.error(`Cannot write production output ${id}: ${error.message}`);
+            if (!dispatchStarted && error instanceof QueuedOutputCancelledOnUnload)
+                this.log.info(`Discarded queued nonzero production output ${id} on unload before dispatch`);
+            else if (replanBattery) this.log.debug(`Deferred production output ${id}: ${error.message}`);
+            else this.log.error(`Cannot write production output ${id}${nonzero ? '' : ' (zero/stop command)'}: ${error.message}`);
             onComplete?.(error, device === 'Battery' && nonzero && !dispatchStarted ? {notDispatched: true} : undefined);
         }).catch(error => this.log.warn(`Output callback failed: ${error.message}`))
             .finally(() => {
@@ -1393,7 +1401,12 @@ class EmsOptimizer extends utils.Adapter {
         }
         stops.push(heatPumpStop);
         if (batteryStop) stops.push(batteryStop);
-        stops.push(...this.pendingForeignWrites);
+        // Wait for all writes as before, but an intentionally cancelled queued
+        // nonzero command is not a failed stop. The original rejected promise
+        // and controller callback are unchanged; actual stop errors stay visible.
+        stops.push(...[...this.pendingForeignWrites].map(promise => promise.catch(error => {
+            if (!(error instanceof QueuedOutputCancelledOnUnload)) throw error;
+        })));
         const results = await Promise.allSettled(stops);
         for (const result of results) if (result.status === "rejected")
             this.log.error(`Cannot stop output on unload: ${result.reason}`);
