@@ -663,7 +663,7 @@ test('a configured cooling flag must agree with the WPM and cannot also be the p
     assert.deepEqual(h.writes, [[h.p.targets.KK2, 20]]);
 });
 
-test('admin only exposes per-loop cooling controls on selected floor circuits', () => {
+test('admin shows rooms before enabling cooling and limits cooling to selected floor circuits', () => {
     const fields = require('../admin/jsonConfig.json').items.heatPumpTab.items;
     const visible = (name, data) => !new Function('data', 'return ' + fields[name].hidden)(data);
     for (let i = 1; i <= 5; i++) {
@@ -672,11 +672,178 @@ test('admin only exposes per-loop cooling controls on selected floor circuits', 
         assert.equal(visible(name + 'CoolingMode', config), false);
         config[name + 'Type'] = 'floor';
         assert.equal(visible(name + 'CoolingMode', config), true);
-        assert.equal(visible(name + 'CoolingRooms', config), false);
+        assert.equal(visible(name + 'CoolingRooms', config), true);
         config[name + 'CoolingMode'] = 'preview';
         assert.equal(visible(name + 'CoolingRooms', config), true);
         assert.equal(visible(name + 'CoolingPermitId', config), false);
         config[name + 'CoolingMode'] = 'active';
         assert.equal(visible(name + 'CoolingPermitId', config), true);
+    }
+});
+
+function heated(t, time = '12:00') {
+    const h = rig(t, time);
+    h.config.heatPumpHk1CoolingRooms = [
+        {name: 'Bedroom', role: 'heat', temperatureId: 'room.0.sleep', heatC: 19, ceilingC: 20.5},
+        {name: 'Bath', role: 'both', temperatureId: 'room.0.bath', humidityId: 'room.0.rh', heatC: 23, ceilingC: 24},
+        {name: 'Unused', role: 'off', temperatureId: 'room.0.inactive'}
+    ];
+    h.put('room.0.sleep', 19.2);
+    h.put('room.0.bath', 23);
+    return h;
+}
+
+test('radiator heating uses selected indoor temperatures without requiring cooling or humidity', async t => {
+    const h = heated(t);
+    const ids = sources(h.config);
+    assert.ok(ids.includes('room.0.sleep') && ids.includes('room.0.bath'));
+    assert.ok(!ids.includes('room.0.inactive') && !ids.includes('room.0.rh') && !ids.includes('room.0.radiator'));
+    h.put('room.0.radiator', 30);
+    h.pv(3000);
+    await h.start();
+    assert.equal(h.read('Setpoints.HK1.ColdestRoom_C'), 19.2);
+    assert.match(h.read('Setpoints.HK1.RoomsStatus'), /Bedroom/);
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 22]]);
+    h.advance(10); h.put(h.p.targets.HK1, 22); h.put('room.0.bath', 24);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+    assert.match(h.read('Setpoints.HK1.Status'), /Bath.*Komfortobergrenze/);
+});
+
+test('HT checks every relative floor including warmer rooms with higher targets', async t => {
+    const h = heated(t, '17:00');
+    h.put('room.0.bath', 22.6);
+    await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.match(h.read('Setpoints.HK1.Status'), /Bath.*Komfortgrenze/);
+    h.put('room.0.bath', 22.8);
+    await h.driver.tick();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 20.5]]);
+    h.advance(10); h.put(h.p.targets.HK1, 20.5); h.put('room.0.sleep', 18.5);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+    assert.match(h.read('Setpoints.HK1.Status'), /Bedroom.*Komfortgrenze/);
+});
+
+test('room headroom limits the common NT shift without writing individual room values', async t => {
+    const h = heated(t, '01:00');
+    h.config.heatPumpHk1CoolingRooms[0].ceilingC = 19.3;
+    h.put('room.0.sleep', 18.9); h.put('room.0.bath', 22);
+    await h.start();
+    assert.deepEqual(h.writes, [[h.p.targets.HK1, 21.3]]);
+    assert.equal(h.read('Setpoints.GridReserve_W'), 2500);
+});
+
+test('legacy cooling rows leave the single heating input in charge and preserve cooling subscriptions', async t => {
+    const h = cooled(t);
+    h.put(h.p.locks.Kühlung, 0);
+    h.put('room.0.circuit2', 23);
+    h.put('knx.0.temp2a', 18);
+    await h.start();
+    assert.equal(h.read('Setpoints.HK2.ColdestRoom_C'), 23);
+    assert.equal(h.read('Setpoints.KK2.HottestRoom_C'), 25);
+    assert.ok(!h.writes.some(([id]) => id === h.p.targets.HK2));
+    const ids = sources(h.config);
+    assert.ok(ids.includes('room.0.circuit2') && ids.includes('knx.0.rh2a'));
+});
+
+test('preview shows room measurements without ISG or WP enable and never dispatches', async t => {
+    const h = cooled(t);
+    h.config.heatPumpIsgInstance = '';
+    h.config.heatPumpSetpointMode = 'preview';
+    h.config.heatPumpPresent = false;
+    h.config.heatPumpHk2CoolingRooms[0].role = 'both';
+    h.put('knx.0.rh2b', 68);
+    assert.equal(sources(h.config).filter(id => id === 'knx.0.temp2a').length, 1);
+    await h.start();
+    assert.equal(h.read('Setpoints.HK2.ColdestRoom_C'), 26);
+    assert.equal(h.read('Setpoints.KK2.HottestRoom_C'), 26);
+    assert.ok(Math.abs(h.read('Setpoints.KK2.MaxDewPoint_C') - 18.68) < 0.01);
+    assert.deepEqual(h.writes, []);
+});
+
+test('cooling compares individual goals, and includes guard-only rooms in the dew limit', async t => {
+    const h = cooled(t);
+    const rows = h.config.heatPumpHk2CoolingRooms;
+    Object.assign(rows[0], {name: 'Living', role: 'both', coolC: 27});
+    Object.assign(rows[1], {name: 'Sleep', role: 'cool', coolC: 24});
+    rows.push({name: 'Bath', role: 'heatDew', temperatureId: 'knx.0.tempC', humidityId: 'knx.0.rhC'});
+    rows.push({role: 'heat', temperatureId: 'knx.0.tempD'});
+    h.put('knx.0.tempC', 25); h.put('knx.0.rhC', 68); h.put('knx.0.tempD', 20);
+    await h.start();
+    assert.equal(h.read('Setpoints.HK2.ColdestRoom_C'), 20);
+    assert.equal(h.read('Setpoints.KK2.HottestRoom_C'), 26);
+    assert.match(h.read('Setpoints.HK2.RoomsStatus'), /Living.*Bath/);
+    assert.match(h.read('Setpoints.KK2.Status'), /Sleep/);
+    assert.deepEqual(h.writes, [[h.p.targets.KK2, 20.7]]);
+    h.advance(10); h.put(h.p.targets.KK2, 20.7); h.put('knx.0.temp2b', 24);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.KK2, 22]);
+});
+
+test('missing humidity from a guard-only room blocks its loop and clears stale diagnostics', async t => {
+    const h = cooled(t, [2, 4]);
+    h.config.heatPumpHk2CoolingRooms[1].role = 'dew';
+    await h.start();
+    h.advance(10); h.put(h.p.targets.KK2, 20); h.put(h.p.targets.KK4, 20);
+    h.put('knx.0.rh2b', 55, {ack: false});
+    await h.driver.tick();
+    assert.equal(h.read('Setpoints.KK2.MaxDewPoint_C'), null);
+    assert.equal(h.read('Setpoints.KK2.HottestRoom_C'), null);
+    assert.deepEqual(h.writes.slice(2), [[h.p.targets.KK2, 22]]);
+    assert.match(h.read('Setpoints.KK4.Status'), /bestätigt/);
+});
+
+test('dew point monitoring alone cannot request cooling', async t => {
+    const h = cooled(t);
+    for (const row of h.config.heatPumpHk2CoolingRooms) row.role = 'dew';
+    await h.start();
+    assert.ok(h.read('Setpoints.KK2.MaxDewPoint_C') > 0);
+    assert.equal(h.read('Setpoints.KK2.HottestRoom_C'), null);
+    assert.deepEqual(h.writes, []);
+});
+
+for (const [label, change] of Object.entries({
+    'stale sensor': h => h.put('room.0.sleep', 19, {ts: Date.now() - 3600001}),
+    'untrusted reading': h => h.put('room.0.sleep', 19, {ack: false}),
+    'wildcard': (h, row) => {row.temperatureId = 'room.0.*';},
+    'WPM target': (h, row) => {row.temperatureId = h.p.targets.HK1;},
+    'duplicate ID': (h, row) => {row.temperatureId = 'room.0.bath';},
+    'invalid role': (h, row) => {row.role = 'typo';},
+    'inverted bounds': (h, row) => {row.ceilingC = 17;},
+    'invalid override': (h, row) => {row.heatC = '21';},
+    'malformed row': h => {h.config.heatPumpHk1CoolingRooms[0] = null;}
+})) test('selected heating rooms cannot fall back to a healthy legacy sensor on ' + label, async t => {
+    const h = heated(t);
+    change(h, h.config.heatPumpHk1CoolingRooms[0]);
+    assert.ok(sources(h.config).every(id => !id.includes('*')));
+    h.pv(3000);
+    await h.start();
+    assert.deepEqual(h.writes, []);
+    assert.equal(h.read('Setpoints.HK1.ColdestRoom_C'), null);
+});
+
+test('a lost room aborts queued heating and requires a return after delayed confirmation', async t => {
+    const h = heated(t);
+    h.pv(3000); await h.start();
+    h.advance(10); h.put(h.p.targets.HK1, 22, {ack: false}); h.put('room.0.sleep', null);
+    await h.driver.tick();
+    assert.equal(h.writes.length, 1);
+    h.advance(10); h.put(h.p.targets.HK1, 22); h.put('room.0.sleep', 19);
+    await h.driver.tick();
+    assert.deepEqual(h.writes[1], [h.p.targets.HK1, 21]);
+});
+
+test('the same room table is available for all enabled circuits, including radiators', () => {
+    const fields = require('../admin/jsonConfig.json').items.heatPumpTab.items;
+    for (let i = 1; i <= 5; i++) {
+        const name = 'heatPumpHk' + i;
+        const table = fields[name + 'CoolingRooms'];
+        const hidden = new Function('data', 'return ' + table.hidden);
+        assert.equal(hidden({...defaults, heatPumpSetpointMode: 'preview'}), true);
+        for (const type of ['floor', 'radiator'])
+            assert.equal(hidden({...defaults, heatPumpSetpointMode: 'preview', [name + 'Type']: type}), false);
+        assert.deepEqual(table.items.map(x => x.attr), ['name', 'role', 'temperatureId', 'humidityId', 'heatC', 'ceilingC', 'coolC']);
+        assert.equal(table.items.find(x => x.attr === 'role').default, 'cool');
     }
 });

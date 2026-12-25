@@ -20,7 +20,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.14.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.15.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Installation und Aktualisierung
 
@@ -404,14 +404,14 @@ Zur Diagnose zeigen `Plan.BatteryForecastReserve_JSON` die erwartete Unterschrei
 
 ## Admin: Wärmepumpe
 
-Das EMS kann die WPM-Komfortwerte für bis zu fünf Heizkreise und Warmwasser getrennt verschieben. Ab Beta 14 gibt es bei **Fußbodenheizung** direkt unter dem jeweiligen Heizkreis einen eigenen **Kühlkreis**. Alle Kühlkreise sind beim Update aus. Die vorhandenen Heiz- und Warmwassereinstellungen bleiben erhalten.
+Das EMS kann die WPM-Komfortwerte für bis zu fünf Heizkreise und Warmwasser getrennt verschieben. Ab Beta 15 gibt es je Heizkreis eine [gemeinsame Raumtabelle](docs/heatpump-preparation.md#gemeinsame-raumtabelle) mit individuellen Zielen und Heizobergrenzen. Bestehende Kühlräume behalten ihre Funktion. Die Vorschau zeigt Raumwerte bereits ohne angeschlossenen WPM.
 
 1. Ordne die gemessene elektrische WP-Leistung mit Einheit und Messumfang zu. Aktiviere **Wärmepumpe vorhanden** erst, wenn die Messung läuft.
-2. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Ordne jedem verwendeten Heizkreis den Heizflächentyp und einen Raumfühler zu. Übernimm den Komfortwert vom WPM als Normalwert und setze die Komfortuntergrenze.
+2. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Ordne jedem verwendeten Heizkreis den Heizflächentyp und einen Einzelfühler oder mehrere Räume zu. Wähle in der Raumtabelle den Modus je Raum. Eine ausgewählte Heizzeile ersetzt den Einzelfühler. Übernimm den Komfortwert vom WPM als Normalwert und setze die Komfortuntergrenze.
 3. Prüfe Ziel, Grund und WPM-Rücklesung. Mit **Eigene Werte für diesen Heizkreis** legst du Anhebung, Absenkung und Vorheizzeit individuell fest. Unter **Grenzen und Zeiten anzeigen** kannst du Vorheizzeiten, PV-Schwellen und Netzanteil anpassen. Tarifzeiten kommen aus **Preise & Tarife**, Preisgrenze und Netzbudget aus **Wärmestrategie**.
 4. Zum begleiteten Test eines Kreises wähle **Freigegebene WPM-Sollwerte schreiben** und prüfe die EMS-Teilnahme sowie die globale Freigabe. Kontrolliere Übernahme und Rückgabe am WPM. Bei Strom- oder Verbindungsausfall kann der zuletzt geschriebene Wert bestehen bleiben.
 
-Bei bereits laufender WPM-Kühlung kann das EMS mit PV-Überschuss den Kühlvorlauf senken. Für die Vorschau braucht es den gemessenen Kreisvorlauf und je Raum die beiden Objekt-IDs für Temperatur und relative Feuchte. Vor dem Schreiben die Kreiszuordnung und einen unabhängig wirksamen lokalen Kondensationsschutz mit Freigabesignal prüfen.
+Bei bereits laufender WPM-Kühlung kann das EMS mit PV-Überschuss den Kühlvorlauf senken. Für die Berechnung des Kühlvorlaufs braucht es den gemessenen Kreisvorlauf und je Raum die beiden Objekt-IDs für Temperatur und relative Feuchte. Vor dem Schreiben die Kreiszuordnung und einen unabhängig wirksamen lokalen Kondensationsschutz mit Freigabesignal prüfen.
 
 [Inbetriebnahme und Register](docs/heatpump-preparation.md) · [Felder und optionale SG-Ready-Empfehlungen](docs/admin-reference.de.md#admin-wärmepumpe)
 

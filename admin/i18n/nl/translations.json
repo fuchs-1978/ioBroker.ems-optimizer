@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Alle ruimten van dit circuit",
   "Relative humidity source (%)": "Bron relatieve vochtigheid (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Alleen tijdens WPM-koeling met PV-overschot. Controleer de circuits en onafhankelijke lokale condensbeveiliging voordat u schrijven toestaat.",
-  "Write enabled WPM setpoints": "Vrijgegeven WPM-setpunten schrijven"
+  "Write enabled WPM setpoints": "Vrijgegeven WPM-setpunten schrijven",
+  "Heating only": "Alleen verwarmen",
+  "Cooling only": "Alleen koelen",
+  "Heating and cooling": "Verwarmen en koelen",
+  "Dew point only": "Alleen dauwpunt",
+  "Heating and dew point": "Verwarmen en dauwpunt",
+  "Heat °C": "Verwarmen °C",
+  "Heat limit °C": "Bovengrens °C",
+  "Cool °C": "Koelen °C",
+  "Room readings": "Ruimtemetingen",
+  "Temperature ID": "Temperatuur-ID",
+  "Humidity ID": "Vochtigheids-ID",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Verwarmde ruimten vervangen de enkele sensor. 0 gebruikt het circuitdoel of de verwarmingsgrens van 26 °C. Controleer het dauwpunt in elke gekoelde ruimte."
 }

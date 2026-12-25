@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Все помещения контура",
   "Relative humidity source (%)": "Источник относительной влажности (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Только при охлаждении WPM и избытке солнечной энергии. Перед записью проверьте контуры и независимую местную защиту от конденсата.",
-  "Write enabled WPM setpoints": "Записать разрешённые уставки WPM"
+  "Write enabled WPM setpoints": "Записать разрешённые уставки WPM",
+  "Heating only": "Только отопление",
+  "Cooling only": "Только охлаждение",
+  "Heating and cooling": "Отопление и охлаждение",
+  "Dew point only": "Только точка росы",
+  "Heating and dew point": "Отопление и точка росы",
+  "Heat °C": "Нагрев °C",
+  "Heat limit °C": "Предел нагрева °C",
+  "Cool °C": "Охлаждение °C",
+  "Room readings": "Показания по комнатам",
+  "Temperature ID": "ID температуры",
+  "Humidity ID": "ID влажности",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Отапливаемые комнаты заменяют одиночный датчик. 0 задаёт уставку контура или предел нагрева 26 °C. Проверяйте точку росы во всех охлаждаемых комнатах."
 }

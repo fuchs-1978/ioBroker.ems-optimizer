@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Усі приміщення контуру",
   "Relative humidity source (%)": "Джерело відносної вологості (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Лише під час охолодження WPM з надлишком сонячної енергії. Перед записом перевірте контури й незалежний місцевий захист від конденсату.",
-  "Write enabled WPM setpoints": "Записати дозволені уставки WPM"
+  "Write enabled WPM setpoints": "Записати дозволені уставки WPM",
+  "Heating only": "Лише опалення",
+  "Cooling only": "Лише охолодження",
+  "Heating and cooling": "Опалення й охолодження",
+  "Dew point only": "Лише точка роси",
+  "Heating and dew point": "Опалення й точка роси",
+  "Heat °C": "Нагрів °C",
+  "Heat limit °C": "Межа нагріву °C",
+  "Cool °C": "Охолодження °C",
+  "Room readings": "Показники кімнат",
+  "Temperature ID": "ID температури",
+  "Humidity ID": "ID вологості",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Опалювані кімнати замінюють окремий датчик. 0 задає значення контуру або межу нагріву 26 °C. Перевіряйте точку роси в кожній охолоджуваній кімнаті."
 }

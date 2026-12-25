@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Tutti i locali del circuito",
   "Relative humidity source (%)": "Fonte umidità relativa (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Solo con raffrescamento WPM e surplus FV. Prima di abilitare la scrittura verificare i circuiti e la protezione locale indipendente dalla condensa.",
-  "Write enabled WPM setpoints": "Scrivi setpoint WPM abilitati"
+  "Write enabled WPM setpoints": "Scrivi setpoint WPM abilitati",
+  "Heating only": "Solo riscaldamento",
+  "Cooling only": "Solo raffrescamento",
+  "Heating and cooling": "Riscaldamento e raffrescamento",
+  "Dew point only": "Solo punto di rugiada",
+  "Heating and dew point": "Riscaldamento e punto di rugiada",
+  "Heat °C": "Caldo °C",
+  "Heat limit °C": "Limite caldo °C",
+  "Cool °C": "Freddo °C",
+  "Room readings": "Valori dei locali",
+  "Temperature ID": "ID temperatura",
+  "Humidity ID": "ID umidità",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "I locali riscaldati sostituiscono il sensore singolo. 0 usa il valore del circuito o il limite di riscaldamento di 26 °C. Verificare il punto di rugiada di ogni locale raffrescato."
 }
