@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.15",
+    "version": "0.17.0-beta.16",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.16": {
+        "en": "Distinguish queued nonzero commands cancelled during shutdown from actual output and stop failures.",
+        "de": "Beim Beenden verworfene Nichtnull-Aufträge von echten Ausgabe- und Stoppfehlern unterscheiden.",
+        "es": "Distingue las órdenes no nulas canceladas al cerrar de los fallos reales de salida y parada.",
+        "fr": "Distingue les commandes non nulles annulées à l’arrêt des erreurs de sortie et d’arrêt réelles.",
+        "it": "Distingue i comandi non nulli annullati allo spegnimento dagli errori reali di uscita e arresto.",
+        "nl": "Onderscheidt bij het afsluiten geannuleerde niet-nulopdrachten van echte uitvoer- en stopfouten.",
+        "pl": "Rozróżnia anulowane przy zamykaniu polecenia niezerowe od rzeczywistych błędów wyjścia i zatrzymania.",
+        "pt": "Distingue comandos não nulos cancelados no encerramento de falhas reais de saída e paragem.",
+        "ru": "Отличает отменённые при завершении ненулевые команды от реальных ошибок вывода и остановки.",
+        "uk": "Розрізняє скасовані під час завершення ненульові команди та справжні помилки виведення й зупинки.",
+        "zh-cn": "区分关闭时取消的非零指令与实际输出及停止故障。"
+      },
       "0.17.0-beta.15": {
         "en": "Shared WPM room table with individual targets, heating limits and dew point monitoring.",
         "de": "Gemeinsame WPM-Raumtabelle mit individuellen Sollwerten, Heizobergrenzen und Taupunktüberwachung.",
@@ -81,19 +94,6 @@
         "ru": "Сохраняет активную ночную зарядку при перепланировании и избегает позднего переключения фаз при небольшом восполнимом дефиците.",
         "uk": "Зберігає активне нічне заряджання при переплануванні та уникає пізнього перемикання фаз за малого відновлюваного дефіциту.",
         "zh-cn": "重新规划时保持正在进行的夜间充电，并避免因少量可及时补足的最低SoC缺口而在末尾切换相位。"
-      },
-      "0.17.0-beta.9": {
-        "en": "Shape the long overnight vehicle charge around staggered short charges and forecast site load, in whole amperes within the same tariff, retaining minimum-SoC and safety fallbacks.",
-        "de": "Lange Nachtladung in ganzen Ampere-Schritten an gestaffelte kurze Ladevorgänge und prognostizierten Netzbezug anpassen; gleiches Tariffenster, Mindest-SoCs und Sicherheitsrückfall bleiben erhalten.",
-        "es": "Ajusta la carga nocturna larga a las cargas cortas escalonadas y a la demanda prevista, en amperios enteros dentro de la misma tarifa, conservando los límites y el SoC mínimo.",
-        "fr": "Adapte la charge nocturne longue aux charges courtes échelonnées et à la demande prévue, en ampères entiers au même tarif, en conservant les limites et le SoC minimal.",
-        "it": "Adatta la ricarica notturna lunga alle ricariche brevi scaglionate e al carico previsto, in ampere interi alla stessa tariffa, mantenendo limiti e SoC minimo.",
-        "nl": "Past de lange nachtlading in hele ampères aan gespreide korte laadbeurten en de verwachte netlast aan, binnen hetzelfde tarief en met behoud van grenzen en minimale SoC.",
-        "pl": "Dostosowuje długie ładowanie nocne do krótszych sesji i prognozy obciążenia, w pełnych amperach w tej samej taryfie, zachowując limity i minimalny SoC.",
-        "pt": "Ajusta o carregamento noturno longo às cargas curtas escalonadas e à procura prevista, em amperes inteiros na mesma tarifa, mantendo os limites e o SoC mínimo.",
-        "ru": "Регулирует длительную ночную зарядку с учётом коротких сеансов и прогноза нагрузки целыми амперами в рамках одного тарифа, сохраняя ограничения и минимальный SoC.",
-        "uk": "Регулює тривале нічне заряджання з урахуванням коротких сеансів і прогнозу навантаження цілими амперами в межах одного тарифу, зберігаючи обмеження та мінімальний SoC.",
-        "zh-cn": "按整安培调节夜间长时充电，结合错开的短时充电和预测负荷，保持同一电价时段、最低SoC和安全回退。"
       }
     },
     "titleLang": {
