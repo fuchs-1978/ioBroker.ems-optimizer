@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Wszystkie pomieszczenia obiegu",
   "Relative humidity source (%)": "Źródło wilgotności względnej (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Tylko podczas chłodzenia WPM z nadwyżką PV. Przed włączeniem zapisu sprawdź obiegi i niezależną lokalną ochronę przed kondensacją.",
-  "Write enabled WPM setpoints": "Zapisz dozwolone nastawy WPM"
+  "Write enabled WPM setpoints": "Zapisz dozwolone nastawy WPM",
+  "Heating only": "Tylko ogrzewanie",
+  "Cooling only": "Tylko chłodzenie",
+  "Heating and cooling": "Ogrzewanie i chłodzenie",
+  "Dew point only": "Tylko punkt rosy",
+  "Heating and dew point": "Ogrzewanie i punkt rosy",
+  "Heat °C": "Grzanie °C",
+  "Heat limit °C": "Limit grzania °C",
+  "Cool °C": "Chłodzenie °C",
+  "Room readings": "Pomiary pomieszczeń",
+  "Temperature ID": "ID temperatury",
+  "Humidity ID": "ID wilgotności",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Ogrzewane pomieszczenia zastępują pojedynczy czujnik. 0 oznacza nastawę obiegu lub limit ogrzewania 26 °C. Sprawdź punkt rosy w każdym chłodzonym pomieszczeniu."
 }

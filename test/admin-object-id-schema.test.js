@@ -80,6 +80,7 @@ test('heat-pump status widgets only display internal states without write or sav
     const fields = collectFields(config.items.heatPumpTab, 'state');
     const expected = [
         'Setpoints.Status',
+        ...[1, 2, 3, 4, 5].map(i => `Setpoints.HK${i}.RoomsStatus`),
         ...['HK1', 'HK2', 'HK3', 'HK4', 'HK5', 'DHW', 'KK1', 'KK2', 'KK3', 'KK4', 'KK5'].flatMap(key => [`Setpoints.${key}.Status`, `Setpoints.${key}.Readback_C`]),
         'PowerStatus', 'Power_W', 'SGReadyFeedbackState', 'SGReadyFeedbackStatus',
         'SGReadyRequestedState', 'SGReadyRecommendationValid', 'SGReadyRecommendationReason',

@@ -1,14 +1,14 @@
 # Stiebel-Wärmepumpe im EMS einrichten
 
-Ab Beta 13 kann der Adapter die Komfortwerte von bis zu fünf Heizkreisen und Warmwasser getrennt verändern. Der WPM regelt die Heizkurve, die Leistung des Verdichters und die Geräteschutzfunktionen. **HK3, HK4 und HK5 sind nach dem Update aus.** Vorhandene Freigaben und Werte für HK1, HK2 und Warmwasser bleiben erhalten. Die bisherigen Schalter für Empfehlungen allein erlauben keine Schreibbefehle.
+Ab Beta 15 teilen sich Heizen und Kühlen eine [Raumtabelle je Kreis](#gemeinsame-raumtabelle). Der WPM regelt die Heizkurve, die Leistung des Verdichters und die Geräteschutzfunktionen. Der Adapter kann die Komfortwerte von bis zu fünf Heizkreisen und Warmwasser getrennt verändern. Bei laufender WPM-Kühlung kann jeder Fußbodenkreis einen eigenen PV-Vorlaufsollwert erhalten. Die Betriebsart bleibt am WPM.
 
-Ab Beta 14 kann jeder Fußbodenkreis bei bereits laufender WPM-Kühlung einen eigenen PV-Vorlaufsollwert erhalten. **Alle Kühlkreise starten ausgeschaltet.** Die neue Funktion ändert weder Betriebsart noch Raumsollwert.
+Beim Update bleiben bisherige Freigaben, Einzelfühler und Kühlräume erhalten. Neue Kreise sind standardmäßig aus. Die Schalter für Empfehlungen allein erlauben keine Schreibbefehle.
 
 ## Vor dem ersten Schreibzugriff
 
 1. Prüfe an der Anlage WPM-Typ, Firmware, Betriebsart, Zuordnung der Heizkreise und die tatsächlich unterstützten Register. Das Profil erwartet den unten beschriebenen Import mit Geräte-ID 1, zyklischem Lesen und aktualisierten Zeitstempeln auch bei unverändertem Wert. Wähle den festen Komfortbetrieb am WPM nur, wenn er zum Heiz- und Warmwasserkonzept passt. Prüfe auch die lokale Fernbedienung und bisherige Zeitprogramme.
 2. Unter **Wärmepumpe** trägst du die elektrische Leistungsquelle, Einheit und Messumfang ein. Eine Invertermessung wie ISG 3680 in kW erfasst nur einen Teil. Für Netzvorwärmung und das gemeinsame Leistungsbudget braucht das EMS die gesamte elektrische Aufnahme samt Zusatzheizung. Aktiviere **Wärmepumpe vorhanden** erst mit gültiger Leistungsmessung. Fehlende Messwerte können sonst auch die übrige EMS-Regelung sperren.
-3. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Beispielsweise bedeutet `modbus.6` genau diese Instanz. Wähle zunächst einen Heizkreis und ordne seinen realen Raumfühler zu. Bei mehreren Räumen sollte die Messung den Komfort in den empfindlichsten Räumen abbilden. Jeder Kreis hat einen eigenen Heizflächentyp und Raumfühler. Warmwasser hat eine separate Freigabe.
+3. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Beispielsweise bedeutet `modbus.6` genau diese Instanz. Wähle zunächst einen Heizkreis und ordne den Heizflächentyp sowie den Einzelfühler oder die Räume aus der Tabelle zu. Warmwasser hat eine separate Freigabe.
 4. Übernimm den unveränderten Komfortwert am WPM als **Normalwert**. Vergleiche nach dem Speichern die WPM-Rücklesung mit diesem Wert und dem errechneten Ziel. Beobachte mindestens einen Tarifwechsel. Bei aktiver Abweichung vom Normalwert startet keine neue Verstellung. Die Vorschau braucht keine globale Schreibfreigabe.
 5. Lege unter **Preise & Tarife** den vollständigen Jahreszeitplan an und aktiviere die zeitvariablen Netzentgelte. Für eine Anhebung mit Netzstrom müssen unter **Wärmestrategie** die Preisfreigabe, die Obergrenze des Gesamtpreises und ein ausreichendes Netzbudget gesetzt sein. Diese Einstellungen betreffen auch die Heizstäbe. Prüfe deren Freigaben vorab.
 6. Erst für den begleiteten Test **Freigegebene WPM-Sollwerte schreiben**, **Teilnahme am EMS freigeben** und die globale Schreibfreigabe verwenden. Prüfe einen einzelnen Kreis auf Übernahme am WPM, Raumtemperatur, Verdichterleistung und Rückgabe auf den Normalwert. Beende konkurrierende Stellskripte für diese Register. Prüfe danach weitere Kreise einzeln.
@@ -28,6 +28,50 @@ Ohne **Eigene Werte für diesen Heizkreis** gelten die gemeinsamen Werte. Mit de
 | Zeit vor HT bei Heizkörpern | 0 bis 120 Minuten | 45 Minuten |
 
 0 K deaktiviert die jeweilige Verschiebung. 0 Minuten deaktiviert nur das Vorheizen vor HT. Jede Zone benötigt bei aktiver Sollwertsteuerung einen gültigen Raum-Istwert, Normalwert und Mindestwert. Die Vorlauf- und Puffergrenzen des EMS gelten für die gesamte Anlage. Die Begrenzung einzelner Mischerkreise bleibt am Regler erforderlich.
+
+## Gemeinsame Raumtabelle
+
+Im Reiter **Wärmepumpe** die WPM-Sollwertsteuerung auf **Nur Vorschau** stellen und für den jeweiligen Heizkreis **Heizkörper** oder **Fußbodenheizung** wählen. Unter **Alle Räume dieses Kreises** lässt sich eine Zeile pro Raum anlegen. Für den Taupunkt zusätzlich im jeweiligen Fußbodenkreis **Kühlkreis → Nur Vorschau** wählen. Speichern und die angezeigten **Raumwerte** prüfen. Dafür können Wärmepumpe, Modbus und Schreibfreigabe ausgeschaltet bleiben. Erst die Berechnung eines WPM-Stellwerts braucht gültige Anlagen- und Leistungsdaten.
+
+| Modus pro Raum | Heizbedarf und Komfort | Kühlbedarf | Taupunkt |
+| --- | --- | --- | --- |
+| Nur Heizen | ja | nein | nein |
+| Nur Kühlen | nein | ja | ja |
+| Heizen und Kühlen | ja | ja | ja |
+| Nur Taupunkt | nein | nein | ja |
+| Heizen und Taupunkt | ja | nein | ja |
+| Aus | nein | nein | nein |
+
+Für Heizkörper **Nur Heizen** wählen. Kühlung steht nur bei Fußbodenheizung zur Verfügung. Jeder hydraulisch mitgekühlte Raum braucht eine Rolle mit Taupunktprüfung. **Nur Heizen** oder **Aus** schließt kein Ventil. Jede Zeile mit Taupunkt braucht die Temperatur und die relative Feuchte aus demselben Raum. Ein einzelner Raum mit hoher Feuchte kann auch dann die Absenkung begrenzen, wenn er selbst keinen Kühlbedarf hat.
+
+### Beispiel für einen Fußbodenkreis
+
+| Raum | Modus | Temperatur-ID | Feuchte-ID | Heizen °C | Heizgrenze °C | Kühlen °C |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| Wohnzimmer | Heizen und Kühlen | `knx.0.wohnen.temp` | `knx.0.wohnen.rh` | 21 | 22,5 | 25 |
+| Schlafzimmer | Heizen und Kühlen | `knx.0.schlafen.temp` | `knx.0.schlafen.rh` | 19 | 20 | 24 |
+| Bad | Heizen und Taupunkt | `knx.0.bad.temp` | `knx.0.bad.rh` | 23 | 24 | 0 |
+
+Die Objekt-IDs und Werte sind Beispiele. Temperaturen in °C und relative Feuchte in Prozent als Zahlen liefern. Die Raumziele gelten nur für die Bewertung im EMS. Es gibt weiterhin einen gemeinsamen WPM-Sollwert pro Kreis. Eine Einzelraumregelung über Ventile bleibt Aufgabe der lokalen Regelung.
+
+- **Heizen** ist das normale Raumziel von 16 bis 26 °C. 0 übernimmt den Normalwert des Heizkreises. Für die Komfortuntergrenze gilt die gleiche Differenz wie am Kreis, mindestens 15 °C. Bei 21 °C normal und 20,5 °C Untergrenze ergeben sich im Beispiel 18,5 °C fürs Schlafzimmer und 22,5 °C fürs Bad. Im HT beendet bereits ein Raum an seiner Grenze die Absenkung. Zum erneuten Start braucht jeder mehr als 0,2 K Reserve.
+- **Heizgrenze** ist die Obergrenze für zusätzliche Wärme im Raum. Sie muss mindestens dem Raumziel entsprechen und darf höchstens 26 °C betragen. 0 verwendet 26 °C. Die kleinste Differenz zwischen Raumziel und Obergrenze begrenzt die Anhebung des gesamten Kreises. Mindestens ein Raum muss noch Wärme aufnehmen können. Erreicht ein Raum seine Obergrenze, endet die Anhebung. Zum Start sind 0,2 K Abstand zu berücksichtigen. Gleiche Werte für Raumziel und Obergrenze sperren die Anhebung.
+- **Kühlen** ist das Raumziel von 20 bis 30 °C. 0 verwendet die Grenze des Kühlkreises. Die größte Überschreitung eines individuellen Ziels bestimmt den Bedarf. Bei gleichen Zielen entscheidet der wärmste Raum. Für den Taupunkt zählt immer das kritischste Temperatur-Feuchte-Paar einschließlich der reinen Überwachungsräume.
+- **Bestehende Einstellungen** bleiben erhalten. Zeilen aus Beta 14 ohne Modus gelten als **Nur Kühlen**. Auch bei neuen Zeilen den Modus bewusst auswählen. Solange keine Heizzeile ausgewählt ist, gilt der bisherige Einzelfühler. Sobald ein Heizraum ausgewählt ist, verwendet das EMS nur die Heizzeilen. Beim Entfernen der letzten Heizzeile wird ein noch eingetragener Einzelfühler wieder wirksam.
+- **Fehlende Daten** sperren die betreffende Funktion des Kreises. Ein ausgefallener ausgewählter Heizfühler führt zu keiner Ersatzregelung über den Einzelfühler. Eine fehlende Feuchte sperrt die Kühlabsenkung, während die Heizbewertung mit gültiger Temperatur möglich bleibt. Die maximale Messwertdauer beträgt 3.600 s beim Heizen und 300 s für Kühlräume. Kürzere konfigurierte Fristen bleiben wirksam.
+
+### Raumwerte in ioBroker
+
+Die Datenpunkte unter `Devices.HeatPump.Setpoints` zeigen die Messwerte für den jeweiligen Kreis. Beispiel für Kreis 2 mit aktiver Vorschau.
+
+| Datenpunkt | Inhalt |
+| --- | --- |
+| `HK2.ColdestRoom_C` | Niedrigste Temperatur aller ausgewählten Heizräume |
+| `HK2.RoomsStatus` | Raumbezeichnungen für Minimum, Maximum und Taupunkt oder Hinweis auf fehlende Messwerte |
+| `KK2.HottestRoom_C` | Höchste Temperatur der Räume, die Kühlbedarf melden dürfen |
+| `KK2.MaxDewPoint_C` | Höchster berechneter Taupunkt einschließlich der überwachten Räume, ohne Sicherheitsabstand |
+
+Unbekannte Werte erscheinen als `null`. Der Versatz eines Raumziels kann dazu führen, dass der im Stellwertstatus angezeigte Raum vom Raum mit der höchsten oder niedrigsten Temperatur abweicht.
 
 ## Wann verändert sich der Sollwert?
 
@@ -81,9 +125,9 @@ Im Reiter **Wärmepumpe** zuerst die WPM-Sollwertsteuerung auf **Nur Vorschau** 
 
 1. Prüfe für das konkrete WPMsystem die Geräteversion, Unterstützung der Einzelregister und den Abgleich von °C und Skalierung am Display. Das Profil erwartet z. B. `modbus.6.holdingRegisters.1704_1704_Erweiterte_Systemparameter_set_flow_temperature_cc_2_hk_2_rw` für KK2, `int16be` mit Faktor 0,1. Diese Importannahme vor Ort bestätigen. Das globale Register 1514 dient nicht als Ersatz. Betriebsart 1501 und Status 2520 liest das EMS nur. Die Raum-Kühlsollwerte 1604 bis 1608 bleiben unverändert.
 2. Wähle **Nur Vorschau** im Kühlkreis. Trage den am WPM abgelesenen normalen Kühlvorlauf (18–25 °C), das gewünschte PV-Ziel (mindestens 18 °C, höchstens Normalwert), die Raumgrenze (20–30 °C) und den Taupunktabstand (2–10 K) ein. Die voreingestellten 22 / 20 / 24 °C und 2 K sind Beispiele. Für den gemessenen Kreisvorlauf den tatsächlichen Vorlauffühler nach dem Mischer verwenden. Ein Sollwert ist kein Fühler.
-3. Trage in der Tabelle **alle Räume dieses Kreises** ein. Je Zeile zwei vollständige ioBroker-IDs als Text, etwa `knx.0.raum1.temperatur` in °C und `knx.0.raum1.feuchte` in Prozent. Ein fehlender Raum in der Planung ist für das EMS nicht erkennbar. Jedes eingetragene Paar muss aktuell sein (maximal 300 s). Für Kreisvorlauf und Schutzfreigabe gelten höchstens 120 s. Kürzer konfigurierte Fristen bleiben wirksam.
+3. Trage in der [Raumtabelle](#gemeinsame-raumtabelle) alle hydraulisch mitgekühlten Räume mit Taupunktprüfung ein. Je Kühlraum zwei vollständige ioBroker-IDs als Text, etwa `knx.0.raum1.temperatur` in °C und `knx.0.raum1.feuchte` in Prozent. Ein fehlender Raum in der Planung ist für das EMS nicht erkennbar. Jedes eingetragene Paar muss aktuell sein (maximal 300 s). Für Kreisvorlauf und Schutzfreigabe gelten höchstens 120 s. Kürzer konfigurierte Fristen bleiben wirksam.
 4. Der WPM muss Komfortbetrieb 3 und Kühlung 1 melden. Ein zusätzlich zugeordneter Kühlstatus muss übereinstimmen. Bei Kühlung startet keine neue Komfortverschiebung für Heizkreise oder Warmwasser. Vor einem Wechsel gibt das EMS eigene Aufträge der bisherigen Richtung zurück und wartet auf Bestätigung.
-5. Die wärmste Raumtemperatur muss die Raumgrenze um mehr als 0,3 K überschreiten. Bei laufender Verschiebung genügt eine Überschreitung der Raumgrenze. Das EMS verwendet das Minimum aus gemessener PV-Erzeugung und Einspeisung. Die PV-Schwellen gelten ohne Heizstabgutschrift, Netzbudget oder Tarifstart.
+5. Mindestens ein Kühlbedarfsraum muss sein Ziel um mehr als 0,3 K überschreiten. Bei laufender Verschiebung genügt eine Überschreitung des Raumziels. Das EMS verwendet das Minimum aus gemessener PV-Erzeugung und Einspeisung. Die PV-Schwellen gelten ohne Heizstabgutschrift, Netzbudget oder Tarifstart.
 6. Das EMS berechnet je Wertepaar den Taupunkt nach Magnus. Der höchste Taupunkt plus Abstand, auf das nächste Zehntel aufgerundet, begrenzt den Vorlauf zusammen mit der festen Untergrenze von 18 °C. Bei 25 °C und 68 % relativer Feuchte ergibt das mit 2 K Abstand mindestens 20,7 °C. Liegt der gemessene Vorlauf oder der Normalwert unter der Grenze, entfällt die Absenkung. Bei einer Zieländerung geht ein eigener Auftrag zuerst zum Normalwert zurück. Die Mindestpause gilt vor der nächsten Absenkung.
 7. Erst nach fachlicher Prüfung auf **Vorlaufsollwert schreiben** und **Freigegebene WPM-Sollwerte schreiben** wechseln. Dafür muss ein unabhängiger lokaler Kondensationsschutz die Kühlung bei Gefahr auch ohne EMS unterbinden. Sein zyklisch bestätigter Freigabedatenpunkt muss `true` oder die Zahl `1` liefern. Alle weiteren Anlagen- und Schreibfreigaben gelten weiterhin. Vor dem Aktivieren die Heiz- und Warmwasserfreigaben mitprüfen, weil der übergeordnete Modus auch diese betrifft.
 

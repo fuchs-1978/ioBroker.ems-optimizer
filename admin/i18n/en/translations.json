@@ -770,5 +770,17 @@
   "All rooms in this circuit": "All rooms in this circuit",
   "Relative humidity source (%)": "Relative humidity source (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.",
-  "Write enabled WPM setpoints": "Write enabled WPM setpoints"
+  "Write enabled WPM setpoints": "Write enabled WPM setpoints",
+  "Heating only": "Heating only",
+  "Cooling only": "Cooling only",
+  "Heating and cooling": "Heating and cooling",
+  "Dew point only": "Dew point only",
+  "Heating and dew point": "Heating and dew point",
+  "Heat °C": "Heat °C",
+  "Heat limit °C": "Heat limit °C",
+  "Cool °C": "Cool °C",
+  "Room readings": "Room readings",
+  "Temperature ID": "Temperature ID",
+  "Humidity ID": "Humidity ID",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check."
 }

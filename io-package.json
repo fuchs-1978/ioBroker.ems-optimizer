@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.14",
+    "version": "0.17.0-beta.15",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.15": {
+        "en": "Shared WPM room table with individual targets, heating limits and dew point monitoring.",
+        "de": "Gemeinsame WPM-Raumtabelle mit individuellen Sollwerten, Heizobergrenzen und Taupunktüberwachung.",
+        "es": "Tabla común de estancias WPM con consignas individuales, límites de calefacción y control del punto de rocío.",
+        "fr": "Tableau WPM commun avec consignes par pièce, limites de chauffage et contrôle du point de rosée.",
+        "it": "Tabella WPM comune con obiettivi per locale, limiti di riscaldamento e controllo del punto di rugiada.",
+        "nl": "Gedeelde WPM-ruimtetabel met individuele doelen, verwarmingsgrenzen en dauwpuntbewaking.",
+        "pl": "Wspólna tabela pomieszczeń WPM z indywidualnymi nastawami, limitami ogrzewania i kontrolą punktu rosy.",
+        "pt": "Tabela comum de divisões WPM com objetivos individuais, limites de aquecimento e controlo do ponto de orvalho.",
+        "ru": "Общая таблица помещений WPM с отдельными уставками, пределами нагрева и контролем точки росы.",
+        "uk": "Спільна таблиця кімнат WPM з окремими цілями, межами нагріву й контролем точки роси.",
+        "zh-cn": "共用 WPM 房间表，支持各房间的目标温度、供暖上限和露点监测。"
+      },
       "0.17.0-beta.14": {
         "en": "Optional PV cooling per floor circuit with room dew point checks. Disabled by default.",
         "de": "Optionale PV-Kühlung je Fußbodenkreis mit Taupunktprüfung je Raum. Standardmäßig aus.",
@@ -81,19 +94,6 @@
         "ru": "Регулирует длительную ночную зарядку с учётом коротких сеансов и прогноза нагрузки целыми амперами в рамках одного тарифа, сохраняя ограничения и минимальный SoC.",
         "uk": "Регулює тривале нічне заряджання з урахуванням коротких сеансів і прогнозу навантаження цілими амперами в межах одного тарифу, зберігаючи обмеження та мінімальний SoC.",
         "zh-cn": "按整安培调节夜间长时充电，结合错开的短时充电和预测负荷，保持同一电价时段、最低SoC和安全回退。"
-      },
-      "0.17.0-beta.8": {
-        "en": "Coordinate nighttime site peaks across EV, battery, heat and house-load forecasts; redistribute already authorized equal-price storage energy and permit only replay-proven live reductions.",
-        "de": "NT-Netzbezug gemeinsam für Wallboxen, Speicher, Wärme und Hausverbrauch glätten; bereits freigegebene Speicherenergie im selben Preisfenster verteilen und live nur nachweislich nachholbare Ladeleistung reduzieren.",
-        "es": "Coordina los picos nocturnos de vehículos, batería, calor y hogar; redistribuye la energía autorizada al mismo precio y permite reducciones verificadas.",
-        "fr": "Coordonne les pointes nocturnes des véhicules, du stockage, du chauffage et du foyer; répartit l’énergie autorisée au même prix et permet uniquement les réductions vérifiées.",
-        "it": "Coordina i picchi notturni di veicoli, batteria, calore e casa; ridistribuisce l’energia autorizzata allo stesso prezzo e consente solo riduzioni verificate.",
-        "nl": "Coördineert nachtelijke pieken van auto’s, accu, warmte en huislast; verdeelt reeds toegestane energie tegen dezelfde prijs en beperkt live uitsluitend aantoonbaar inhaalbare laadstroom.",
-        "pl": "Koordynuje nocne szczyty pojazdów, magazynu, ogrzewania i domu; rozdziela zatwierdzoną energię po tej samej cenie i dopuszcza wyłącznie zweryfikowane redukcje.",
-        "pt": "Coordena picos noturnos de veículos, bateria, calor e casa; redistribui energia autorizada ao mesmo preço e permite apenas reduções verificadas.",
-        "ru": "Согласует ночные пики автомобилей, накопителя, отопления и дома; распределяет разрешённую энергию по той же цене и допускает только проверенное снижение мощности.",
-        "uk": "Узгоджує нічні піки автомобілів, накопичувача, опалення та будинку; розподіляє дозволену енергію за тією ж ціною й дозволяє лише перевірене зниження потужності.",
-        "zh-cn": "协调车辆、储能、供热及家庭负荷的夜间峰值；在相同电价下重新分配已授权储能电量，仅允许经过验证的实时降功率。"
       }
     },
     "titleLang": {

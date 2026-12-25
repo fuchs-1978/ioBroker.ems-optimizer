@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Alle Räume dieses Kreises",
   "Relative humidity source (%)": "Quelle der relativen Feuchte (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Nur bei laufender WPM-Kühlung und PV-Überschuss. Vor der Schreibfreigabe die Kreiszuordnung und den unabhängigen lokalen Kondensationsschutz prüfen.",
-  "Write enabled WPM setpoints": "Freigegebene WPM-Sollwerte schreiben"
+  "Write enabled WPM setpoints": "Freigegebene WPM-Sollwerte schreiben",
+  "Heating only": "Nur Heizen",
+  "Cooling only": "Nur Kühlen",
+  "Heating and cooling": "Heizen und Kühlen",
+  "Dew point only": "Nur Taupunkt",
+  "Heating and dew point": "Heizen und Taupunkt",
+  "Heat °C": "Heizen °C",
+  "Heat limit °C": "Heizgrenze °C",
+  "Cool °C": "Kühlen °C",
+  "Room readings": "Raumwerte",
+  "Temperature ID": "Temperatur-ID",
+  "Humidity ID": "Feuchte-ID",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Heizräume ersetzen den Einzelfühler. 0 übernimmt das Kreissoll bzw. die Heizobergrenze von 26 °C. Jeden gekühlten Raum in die Taupunktprüfung einbeziehen."
 }

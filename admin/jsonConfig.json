@@ -8427,6 +8427,120 @@
           "xl": 2,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
         },
+        "heatPumpHk1CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "12%"
+            },
+            {
+              "type": "select",
+              "attr": "role",
+              "title": "Mode",
+              "default": "cool",
+              "width": "19%",
+              "options": [
+                {
+                  "value": "heat",
+                  "label": "Heating only"
+                },
+                {
+                  "value": "cool",
+                  "label": "Cooling only"
+                },
+                {
+                  "value": "both",
+                  "label": "Heating and cooling"
+                },
+                {
+                  "value": "dew",
+                  "label": "Dew point only"
+                },
+                {
+                  "value": "heatDew",
+                  "label": "Heating and dew point"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Humidity ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "number",
+              "attr": "heatC",
+              "title": "Heat °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "ceilingC",
+              "title": "Heat limit °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "coolC",
+              "title": "Cool °C",
+              "default": 0,
+              "min": 0,
+              "max": 30,
+              "step": 0.1,
+              "width": "9%"
+            }
+          ],
+          "help": "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check."
+        },
+        "_hpHK1RoomsStatus": {
+          "type": "state",
+          "label": "Room readings",
+          "oid": "Devices.HeatPump.Setpoints.HK1.RoomsStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
         "heatPumpHk1Custom": {
           "type": "checkbox",
           "label": "Custom settings for this circuit",
@@ -8644,34 +8758,6 @@
           "xl": 6,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off' || data.heatPumpHk1CoolingMode !== 'active'"
         },
-        "heatPumpHk1CoolingRooms": {
-          "type": "table",
-          "label": "All rooms in this circuit",
-          "default": [],
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'",
-          "items": [
-            {
-              "type": "text",
-              "attr": "temperatureId",
-              "title": "Actual room temperature source",
-              "default": "",
-              "width": "50%"
-            },
-            {
-              "type": "text",
-              "attr": "humidityId",
-              "title": "Relative humidity source (%)",
-              "default": "",
-              "width": "50%"
-            }
-          ]
-        },
         "_hpKK1Status": {
           "type": "state",
           "label": "Cooling circuit 1",
@@ -8769,6 +8855,120 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "heatPumpHk2CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "12%"
+            },
+            {
+              "type": "select",
+              "attr": "role",
+              "title": "Mode",
+              "default": "cool",
+              "width": "19%",
+              "options": [
+                {
+                  "value": "heat",
+                  "label": "Heating only"
+                },
+                {
+                  "value": "cool",
+                  "label": "Cooling only"
+                },
+                {
+                  "value": "both",
+                  "label": "Heating and cooling"
+                },
+                {
+                  "value": "dew",
+                  "label": "Dew point only"
+                },
+                {
+                  "value": "heatDew",
+                  "label": "Heating and dew point"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Humidity ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "number",
+              "attr": "heatC",
+              "title": "Heat °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "ceilingC",
+              "title": "Heat limit °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "coolC",
+              "title": "Cool °C",
+              "default": 0,
+              "min": 0,
+              "max": 30,
+              "step": 0.1,
+              "width": "9%"
+            }
+          ],
+          "help": "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check."
+        },
+        "_hpHK2RoomsStatus": {
+          "type": "state",
+          "label": "Room readings",
+          "oid": "Devices.HeatPump.Setpoints.HK2.RoomsStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
         },
         "heatPumpHk2Custom": {
@@ -8988,34 +9188,6 @@
           "xl": 6,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off' || data.heatPumpHk2CoolingMode !== 'active'"
         },
-        "heatPumpHk2CoolingRooms": {
-          "type": "table",
-          "label": "All rooms in this circuit",
-          "default": [],
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'",
-          "items": [
-            {
-              "type": "text",
-              "attr": "temperatureId",
-              "title": "Actual room temperature source",
-              "default": "",
-              "width": "50%"
-            },
-            {
-              "type": "text",
-              "attr": "humidityId",
-              "title": "Relative humidity source (%)",
-              "default": "",
-              "width": "50%"
-            }
-          ]
-        },
         "_hpKK2Status": {
           "type": "state",
           "label": "Cooling circuit 2",
@@ -9113,6 +9285,120 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
+        },
+        "heatPumpHk3CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "12%"
+            },
+            {
+              "type": "select",
+              "attr": "role",
+              "title": "Mode",
+              "default": "cool",
+              "width": "19%",
+              "options": [
+                {
+                  "value": "heat",
+                  "label": "Heating only"
+                },
+                {
+                  "value": "cool",
+                  "label": "Cooling only"
+                },
+                {
+                  "value": "both",
+                  "label": "Heating and cooling"
+                },
+                {
+                  "value": "dew",
+                  "label": "Dew point only"
+                },
+                {
+                  "value": "heatDew",
+                  "label": "Heating and dew point"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Humidity ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "number",
+              "attr": "heatC",
+              "title": "Heat °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "ceilingC",
+              "title": "Heat limit °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "coolC",
+              "title": "Cool °C",
+              "default": 0,
+              "min": 0,
+              "max": 30,
+              "step": 0.1,
+              "width": "9%"
+            }
+          ],
+          "help": "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check."
+        },
+        "_hpHK3RoomsStatus": {
+          "type": "state",
+          "label": "Room readings",
+          "oid": "Devices.HeatPump.Setpoints.HK3.RoomsStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
         },
         "heatPumpHk3Custom": {
@@ -9332,34 +9618,6 @@
           "xl": 6,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off' || data.heatPumpHk3CoolingMode !== 'active'"
         },
-        "heatPumpHk3CoolingRooms": {
-          "type": "table",
-          "label": "All rooms in this circuit",
-          "default": [],
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'",
-          "items": [
-            {
-              "type": "text",
-              "attr": "temperatureId",
-              "title": "Actual room temperature source",
-              "default": "",
-              "width": "50%"
-            },
-            {
-              "type": "text",
-              "attr": "humidityId",
-              "title": "Relative humidity source (%)",
-              "default": "",
-              "width": "50%"
-            }
-          ]
-        },
         "_hpKK3Status": {
           "type": "state",
           "label": "Cooling circuit 3",
@@ -9457,6 +9715,120 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
+        },
+        "heatPumpHk4CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "12%"
+            },
+            {
+              "type": "select",
+              "attr": "role",
+              "title": "Mode",
+              "default": "cool",
+              "width": "19%",
+              "options": [
+                {
+                  "value": "heat",
+                  "label": "Heating only"
+                },
+                {
+                  "value": "cool",
+                  "label": "Cooling only"
+                },
+                {
+                  "value": "both",
+                  "label": "Heating and cooling"
+                },
+                {
+                  "value": "dew",
+                  "label": "Dew point only"
+                },
+                {
+                  "value": "heatDew",
+                  "label": "Heating and dew point"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Humidity ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "number",
+              "attr": "heatC",
+              "title": "Heat °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "ceilingC",
+              "title": "Heat limit °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "coolC",
+              "title": "Cool °C",
+              "default": 0,
+              "min": 0,
+              "max": 30,
+              "step": 0.1,
+              "width": "9%"
+            }
+          ],
+          "help": "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check."
+        },
+        "_hpHK4RoomsStatus": {
+          "type": "state",
+          "label": "Room readings",
+          "oid": "Devices.HeatPump.Setpoints.HK4.RoomsStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
         },
         "heatPumpHk4Custom": {
@@ -9676,34 +10048,6 @@
           "xl": 6,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off' || data.heatPumpHk4CoolingMode !== 'active'"
         },
-        "heatPumpHk4CoolingRooms": {
-          "type": "table",
-          "label": "All rooms in this circuit",
-          "default": [],
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'",
-          "items": [
-            {
-              "type": "text",
-              "attr": "temperatureId",
-              "title": "Actual room temperature source",
-              "default": "",
-              "width": "50%"
-            },
-            {
-              "type": "text",
-              "attr": "humidityId",
-              "title": "Relative humidity source (%)",
-              "default": "",
-              "width": "50%"
-            }
-          ]
-        },
         "_hpKK4Status": {
           "type": "state",
           "label": "Cooling circuit 4",
@@ -9801,6 +10145,120 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
+        },
+        "heatPumpHk5CoolingRooms": {
+          "type": "table",
+          "label": "All rooms in this circuit",
+          "default": [],
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "12%"
+            },
+            {
+              "type": "select",
+              "attr": "role",
+              "title": "Mode",
+              "default": "cool",
+              "width": "19%",
+              "options": [
+                {
+                  "value": "heat",
+                  "label": "Heating only"
+                },
+                {
+                  "value": "cool",
+                  "label": "Cooling only"
+                },
+                {
+                  "value": "both",
+                  "label": "Heating and cooling"
+                },
+                {
+                  "value": "dew",
+                  "label": "Dew point only"
+                },
+                {
+                  "value": "heatDew",
+                  "label": "Heating and dew point"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Humidity ID",
+              "default": "",
+              "width": "21%"
+            },
+            {
+              "type": "number",
+              "attr": "heatC",
+              "title": "Heat °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "ceilingC",
+              "title": "Heat limit °C",
+              "default": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.1,
+              "width": "9%"
+            },
+            {
+              "type": "number",
+              "attr": "coolC",
+              "title": "Cool °C",
+              "default": 0,
+              "min": 0,
+              "max": 30,
+              "step": 0.1,
+              "width": "9%"
+            }
+          ],
+          "help": "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check."
+        },
+        "_hpHK5RoomsStatus": {
+          "type": "state",
+          "label": "Room readings",
+          "oid": "Devices.HeatPump.Setpoints.HK5.RoomsStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
         },
         "heatPumpHk5Custom": {
@@ -10019,34 +10477,6 @@
           "lg": 6,
           "xl": 6,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off' || data.heatPumpHk5CoolingMode !== 'active'"
-        },
-        "heatPumpHk5CoolingRooms": {
-          "type": "table",
-          "label": "All rooms in this circuit",
-          "default": [],
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type !== 'floor' || !data.heatPumpHk5CoolingMode || data.heatPumpHk5CoolingMode === 'off'",
-          "items": [
-            {
-              "type": "text",
-              "attr": "temperatureId",
-              "title": "Actual room temperature source",
-              "default": "",
-              "width": "50%"
-            },
-            {
-              "type": "text",
-              "attr": "humidityId",
-              "title": "Relative humidity source (%)",
-              "default": "",
-              "width": "50%"
-            }
-          ]
         },
         "_hpKK5Status": {
           "type": "state",

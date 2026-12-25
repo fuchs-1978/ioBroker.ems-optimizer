@@ -770,5 +770,17 @@
   "All rooms in this circuit": "Todas las estancias del circuito",
   "Relative humidity source (%)": "Fuente de humedad relativa (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "Solo con refrigeración WPM y excedente FV. Compruebe los circuitos y la protección local independiente contra la condensación antes de permitir la escritura.",
-  "Write enabled WPM setpoints": "Escribir consignas WPM habilitadas"
+  "Write enabled WPM setpoints": "Escribir consignas WPM habilitadas",
+  "Heating only": "Solo calefacción",
+  "Cooling only": "Solo refrigeración",
+  "Heating and cooling": "Calefacción y refrigeración",
+  "Dew point only": "Solo punto de rocío",
+  "Heating and dew point": "Calefacción y punto de rocío",
+  "Heat °C": "Calor °C",
+  "Heat limit °C": "Límite calor °C",
+  "Cool °C": "Frío °C",
+  "Room readings": "Lecturas por estancia",
+  "Temperature ID": "ID de temperatura",
+  "Humidity ID": "ID de humedad",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "Las estancias de calefacción sustituyen al sensor único. 0 adopta la consigna del circuito o el límite de calor de 26 °C. Compruebe el punto de rocío de cada estancia refrigerada."
 }

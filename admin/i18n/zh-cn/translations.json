@@ -770,5 +770,17 @@
   "All rooms in this circuit": "此回路中的所有房间",
   "Relative humidity source (%)": "相对湿度来源 (%)",
   "Only during WPM cooling with PV surplus. Verify circuit mapping and independent local condensation protection before enabling writes.": "仅在 WPM 制冷且光伏电量有剩余时使用。允许写入前，请确认回路分配和独立的本地防冷凝保护。",
-  "Write enabled WPM setpoints": "写入已启用的 WPM 设定值"
+  "Write enabled WPM setpoints": "写入已启用的 WPM 设定值",
+  "Heating only": "仅供暖",
+  "Cooling only": "仅制冷",
+  "Heating and cooling": "供暖和制冷",
+  "Dew point only": "仅露点",
+  "Heating and dew point": "供暖和露点",
+  "Heat °C": "供暖 °C",
+  "Heat limit °C": "供暖上限 °C",
+  "Cool °C": "制冷 °C",
+  "Room readings": "房间读数",
+  "Temperature ID": "温度 ID",
+  "Humidity ID": "湿度 ID",
+  "Heating rows replace the single sensor. Set 0 for circuit targets or a 26 °C heating limit. Include every cooled room in the dew point check.": "供暖房间取代单个传感器。设为 0 时采用回路目标值或 26 °C 的供暖上限。所有制冷房间均应检查露点。"
 }
