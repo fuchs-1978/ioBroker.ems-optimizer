@@ -20,6 +20,9 @@ const {SourcePowerHistory} = require("./lib/source-power-history");
 const {WeatherForecastHistory} = require("./lib/weather-forecast-history");
 const {RoomTemperatureHistory} = require("./lib/room-temperature-history");
 const {ThermalShadow} = require("./lib/thermal-shadow");
+const {ExistingHeatingLearning} = require("./lib/heatpump-existing-learning");
+const {simpleMigration} = require("./lib/heatpump-room-entry");
+const {centralTopology} = require("./lib/heatpump-room-topology");
 const {AppliancePhases, appliancePowerSourceIds} = require("./lib/appliance-phases");
 const {historyCorrections} = require("./lib/appliance-load");
 const {createEngineContext} = require("./lib/engine-loader");
@@ -99,6 +102,7 @@ class EmsOptimizer extends utils.Adapter {
         this.weatherForecastHistory = new WeatherForecastHistory(this);
         this.roomTemperatureHistory = new RoomTemperatureHistory(this);
         this.thermalShadow = new ThermalShadow(this);
+        this.existingHeatingLearning = new ExistingHeatingLearning(this);
         this.appliancePhases = new AppliancePhases(this);
         this.marketPrices = new MarketPrices(this, {onUpdate: () => {
             if (this.engineContext && !this.unloading)
@@ -196,6 +200,8 @@ class EmsOptimizer extends utils.Adapter {
         this.weatherForecastHistoryInitialization = this.weatherForecastHistory.initialize().catch(error => this.warnDebug(error));
         this.roomTemperatureHistoryInitialization = this.roomTemperatureHistory.initialize().catch(error => this.warnDebug(error));
         this.thermalShadowInitialization = this.thermalShadow.initialize().catch(error => this.warnDebug(error));
+        this.existingHeatingInitialization = this.existingHeatingLearning.initialize().catch(error => this.warnDebug(error));
+        await this.persistSimpleRoomMigration();
         await this.persistBatteryCadenceMigration();
         await this.persistGridTargetMigration();
     }
@@ -655,6 +661,21 @@ class EmsOptimizer extends utils.Adapter {
             await this.queueCompatState(`${this.namespace}.${relativeId}`, fallback,
                 {type: "boolean", role: "indicator"});
             this.setCompatState(`${this.namespace}.${relativeId}`, value, true);
+        }
+    }
+
+    async persistSimpleRoomMigration() {
+        if (this.unloading) return;
+        const patch = simpleMigration(this.config);
+        if (!patch || !centralTopology({...this.config, ...patch}, this.namespace).valid) return;
+        try {
+            const id = `system.adapter.${this.namespace}`;
+            const current = await this.getForeignObjectAsync(id);
+            if (this.unloading || JSON.stringify(simpleMigration(current?.native || {})) !== JSON.stringify(patch)) return;
+            await this.extendForeignObjectAsync(id, {native: patch});
+            this.log.info("Central room entry migrated; existing advanced rows and control permissions unchanged");
+        } catch (error) {
+            this.log.warn(`Room entry migration not saved: ${error.message}`);
         }
     }
 
@@ -1349,6 +1370,7 @@ class EmsOptimizer extends utils.Adapter {
         this.weatherForecastHistory?.stop();
         this.roomTemperatureHistory?.stop();
         this.thermalShadow?.stop();
+        this.existingHeatingLearning?.stop();
         // Passive checkpoint starts independently of actuator stop queues.
         this.dailySummaryStop = this.dailySummary?.stop().catch(error => this.warnDebug(error));
         this.wallboxOutput.stopping = true;

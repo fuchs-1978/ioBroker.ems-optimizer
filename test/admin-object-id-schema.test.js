@@ -86,6 +86,7 @@ test('heat-pump status widgets only display internal states without write or sav
         'SGReadyRequestedState', 'SGReadyRecommendationValid', 'SGReadyRecommendationReason',
         'HeatingBoostRequested', 'CoolingBoostRequested', 'CoolingBoostReason', 'CoolingBoostValid',
     ].map(suffix => `Devices.HeatPump.${suffix}`);
+    expected.push('Debug.ExistingHeating.Status');
     assert.deepEqual(fields.map(field => field.oid).sort(), expected.sort(),
         'all expected WP displays must reference the existing internal state contract');
     for (const field of fields) {

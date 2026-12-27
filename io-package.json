@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.20",
+    "version": "0.17.0-beta.21",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.21": {
+        "en": "Single-row room setup with two circuits and passive learning from existing heating requests without a heat pump.",
+        "de": "Eine Zeile je Raum mit zwei Heizkreisen und passives Lernen aus vorhandenen Heizanforderungen ohne Wärmepumpe.",
+        "es": "Una fila por habitación con dos circuitos y aprendizaje pasivo de la calefacción existente sin bomba de calor.",
+        "fr": "Une ligne par pièce avec deux circuits et apprentissage passif du chauffage existant sans pompe à chaleur.",
+        "it": "Una riga per stanza con due circuiti e apprendimento passivo dal riscaldamento esistente senza pompa di calore.",
+        "nl": "Eén rij per kamer met twee kringen en passief leren van bestaande verwarming zonder warmtepomp.",
+        "pl": "Jeden wiersz na pomieszczenie z dwoma obiegami i pasywne uczenie istniejącego ogrzewania bez pompy ciepła.",
+        "pt": "Uma linha por divisão com dois circuitos e aprendizagem passiva do aquecimento existente sem bomba de calor.",
+        "ru": "Одна строка на комнату с двумя контурами и пассивное обучение действующего отопления без теплового насоса.",
+        "uk": "Один рядок на кімнату з двома контурами та пасивне навчання наявного опалення без теплового насоса.",
+        "zh-cn": "每个房间一行，可配置两个回路，并在没有热泵时从现有供暖请求中被动学习。"
+      },
       "0.17.0-beta.20": {
         "en": "Central room mapping across heating circuits; separate measured and nominal heat shares; passive isolated response learning.",
         "de": "Zentrale Raumzuordnung über mehrere Heizkreise; getrennte gemessene und nominale Wärmeanteile; passives Lernen isolierter Heizreaktionen.",
@@ -81,19 +94,6 @@
         "ru": "Общая таблица помещений WPM с отдельными уставками, пределами нагрева и контролем точки росы.",
         "uk": "Спільна таблиця кімнат WPM з окремими цілями, межами нагріву й контролем точки роси.",
         "zh-cn": "共用 WPM 房间表，支持各房间的目标温度、供暖上限和露点监测。"
-      },
-      "0.17.0-beta.14": {
-        "en": "Optional PV cooling per floor circuit with room dew point checks. Disabled by default.",
-        "de": "Optionale PV-Kühlung je Fußbodenkreis mit Taupunktprüfung je Raum. Standardmäßig aus.",
-        "es": "Refrigeración FV opcional por circuito de suelo con control del punto de rocío por estancia. Desactivada por defecto.",
-        "fr": "Refroidissement PV facultatif par circuit de plancher avec contrôle du point de rosée par pièce. Désactivé par défaut.",
-        "it": "Raffrescamento FV opzionale per circuito a pavimento con controllo del punto di rugiada per locale. Disattivato di default.",
-        "nl": "Optionele PV-koeling per vloercircuit met dauwpuntcontrole per ruimte. Standaard uit.",
-        "pl": "Opcjonalne chłodzenie PV dla obiegów podłogowych z kontrolą punktu rosy w każdym pomieszczeniu. Domyślnie wyłączone.",
-        "pt": "Arrefecimento FV opcional por circuito de piso com controlo do ponto de orvalho por divisão. Desativado por predefinição.",
-        "ru": "Дополнительное охлаждение от солнечной энергии по контурам пола с проверкой точки росы в каждом помещении. По умолчанию выключено.",
-        "uk": "Додаткове охолодження від сонячної енергії за контурами підлоги з перевіркою точки роси в кожній кімнаті. Типово вимкнено.",
-        "zh-cn": "可选的分回路光伏地板制冷，逐室检查露点。默认关闭。"
       }
     },
     "titleLang": {
@@ -902,7 +902,16 @@
     "heatPumpCentralRoomsUseForWpm": false,
     "heatPumpCentralRooms": [],
     "heatPumpRoomAssignments": [],
-    "thermalShadowCircuitMeters": []
+    "thermalShadowCircuitMeters": [],
+    "heatPumpRoomEntryMode": "auto",
+    "heatPumpSimpleRooms": [],
+    "heatPumpRoomLearningEnabled": false,
+    "heatPumpRoomLearningOutsideId": "",
+    "heatPumpHk1Name": "",
+    "heatPumpHk2Name": "",
+    "heatPumpHk3Name": "",
+    "heatPumpHk4Name": "",
+    "heatPumpHk5Name": ""
   },
   "objects": [],
   "instanceObjects": [
