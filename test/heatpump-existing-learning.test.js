@@ -99,3 +99,48 @@ test('runtime runs without a connected WP, reads each source once, writes only o
     await learner.tick();
     assert.equal(reads.length, 7);
 });
+
+test('byte encoding normalizes 0–255 before selecting modes and integrating request statistics', () => {
+    const native = {...config(), heatPumpRoomLearningDemandScale: 'byte'};
+    const settings = existingSettings(native), model = new ExistingRoomModel(settings);
+    assert.equal(settings.demandMax, 255);
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 20, 'knx.0.target': 21, 'knx.0.request1': 12, 'knx.0.request2': 138,
+        'knx.0.wohnen': 20, 'knx.0.request3': 255};
+    let live;
+    for (let i = 0; i <= 60; i++) {
+        const now = start + i * 60000;
+        live = model.observe(read(now, {...values, 'knx.0.bad': 20 + i * 0.01}), now);
+    }
+    const room = live.rooms[0], key = room.key;
+    assert.equal(room.mode, 'HK2', '12 raw is below the 5 % threshold');
+    assert.equal(room.links[1].demandRaw, 138);
+    assert.ok(Math.abs(room.links[1].demandPct - 138 / 255 * 100) < 1e-10);
+    assert.equal(live.rooms[1].links[0].demandPct, 100);
+    assert.equal(model.stats[key]['HK2:5'].temperatureChangeKPerHour.count, 1);
+    assert.ok(Math.abs(model.stats[key]['HK2:5'].requestPct.HK2.value - 138 / 255 * 100) < 1e-10);
+    const now = start + 61 * 60000;
+    for (const invalid of [-1, 256, '138', null]) {
+        const sample = model.observe(read(now, {...values, 'knx.0.request2': invalid}), now);
+        assert.equal(sample.rooms[0].links[1].demandPct, null);
+        assert.equal(sample.rooms[0].mode, 'unknown');
+    }
+    const stale = model.observe(id => id === 'knx.0.request2' ? {val: 138, ts: now - 901000, ack: true, q: 0} : read(now, values)(id), now);
+    assert.equal(stale.rooms[0].links[1].demandPct, null);
+});
+
+test('changing demand scale rejects prior aggregates, default percent is backward compatible', () => {
+    const old = config(); delete old.heatPumpRoomLearningDemandScale;
+    const percent = existingSettings(old);
+    assert.equal(percent.signature, existingSettings(config()).signature);
+    const bytes = existingSettings({...config(), heatPumpRoomLearningDemandScale: 'byte'});
+    assert.notEqual(percent.signature, bytes.signature);
+    const key = percent.rooms[0].key;
+    const saved = {signature: percent.signature, savedAt: start, stats: {
+        [key]: {'HK1:5': {temperatureChangeKPerHour: {count: 1, value: 0.2}, outsideC: {count: 1, value: 5}}}
+    }};
+    const current = new ExistingRoomModel(percent), changed = new ExistingRoomModel(bytes);
+    current.restore(saved, start); changed.restore(saved, start);
+    assert.deepEqual(current.stats, saved.stats);
+    assert.deepEqual(changed.stats, {});
+    assert.equal(existingSettings({...config(), heatPumpRoomLearningDemandScale: 'invalid'}), null);
+});

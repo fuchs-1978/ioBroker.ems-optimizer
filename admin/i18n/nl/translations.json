@@ -834,8 +834,6 @@
   "Circuit B": "Kring B",
   "Share A (%)": "Aandeel A (%)",
   "Share B (%)": "Aandeel B (%)",
-  "Heat request A ID (%)": "Warmtevraag A ID (%)",
-  "Heat request B ID (%)": "Warmtevraag B ID (%)",
   "Learn from existing heating (read-only)": "Leren van bestaande verwarming (alleen lezen)",
   "Outdoor temperature for existing heating (optional)": "Buitentemperatuur voor bestaande verwarming (optioneel)",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "Indien leeg, gebruik de ingestelde buitensensor. Geen warmtepomp of warmtemeter nodig.",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "Naam verwarmingskring 3",
   "Name of heating circuit 4": "Naam verwarmingskring 4",
   "Name of heating circuit 5": "Naam verwarmingskring 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Eén rij per kamer. Kies een of twee verwarmingskringen; 0 % betekent onbekend. Warmtevragen zijn optionele alleen-lezen opdrachten, geen gemeten klepstanden. Gebruik uitgebreide invoer voor meer dan twee kringen of extra meters."
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Eén rij per kamer. Kies een of twee verwarmingskringen; 0 % betekent onbekend. Warmtevragen zijn optionele alleen-lezen opdrachten, geen gemeten klepstanden. Gebruik uitgebreide invoer voor meer dan twee kringen of extra meters.",
+  "Heat request A ID": "Warmtevraag A ID",
+  "Heat request B ID": "Warmtevraag B ID",
+  "Heating request scale": "Schaal warmtevraag",
+  "0–100 % (percentage)": "0–100 % (percentagewaarde)",
+  "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · ruwe waarde",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Kies de werkelijke ingangscodering voor alle warmtevraag-ID’s. Een schaalwijziging reset incompatibele leerstatistieken. Uitgangsopdrachten blijven ongewijzigd."
 }

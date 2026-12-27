@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.21",
+    "version": "0.17.0-beta.22",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.22": {
+        "en": "Explicit 0–100 percent or 0–255 raw heating-request scale for passive existing-heating learning; incompatible statistics reset.",
+        "de": "Wählbare Skalierung 0–100 Prozent oder 0–255 Rohwert für die passive Bestandsheizungs-Lernfunktion; inkompatible Lernstatistiken werden zurückgesetzt.",
+        "es": "Escala de demanda de calefacción seleccionable de 0–100 por ciento o 0–255 valor bruto; se reinician las estadísticas incompatibles.",
+        "fr": "Échelle de demande de chauffage configurable de 0–100 pour cent ou 0–255 valeur brute ; statistiques incompatibles réinitialisées.",
+        "it": "Scala richiesta di riscaldamento selezionabile 0–100 percento o 0–255 valore grezzo; statistiche incompatibili azzerate.",
+        "nl": "Instelbare warmtevraagschaal 0–100 procent of 0–255 ruwe waarde; incompatibele statistieken gereset.",
+        "pl": "Wybieralna skala żądania grzania 0–100 procent lub 0–255 wartość surowa; niezgodne statystyki resetowane.",
+        "pt": "Escala de pedido de aquecimento selecionável de 0–100 por cento ou 0–255 valor bruto; estatísticas incompatíveis repostas.",
+        "ru": "Выбор шкалы запроса тепла 0–100 процентов или 0–255 в исходных единицах; несовместимая статистика сбрасывается.",
+        "uk": "Вибір шкали запиту тепла 0–100 відсотків або 0–255 у необроблених одиницях; несумісна статистика скидається.",
+        "zh-cn": "可选供暖请求量程 0–100 百分比或 0–255 原始值；重置不兼容的学习统计。"
+      },
       "0.17.0-beta.21": {
         "en": "Single-row room setup with two circuits and passive learning from existing heating requests without a heat pump.",
         "de": "Eine Zeile je Raum mit zwei Heizkreisen und passives Lernen aus vorhandenen Heizanforderungen ohne Wärmepumpe.",
@@ -81,19 +94,6 @@
         "ru": "Отличает отменённые при завершении ненулевые команды от реальных ошибок вывода и остановки.",
         "uk": "Розрізняє скасовані під час завершення ненульові команди та справжні помилки виведення й зупинки.",
         "zh-cn": "区分关闭时取消的非零指令与实际输出及停止故障。"
-      },
-      "0.17.0-beta.15": {
-        "en": "Shared WPM room table with individual targets, heating limits and dew point monitoring.",
-        "de": "Gemeinsame WPM-Raumtabelle mit individuellen Sollwerten, Heizobergrenzen und Taupunktüberwachung.",
-        "es": "Tabla común de estancias WPM con consignas individuales, límites de calefacción y control del punto de rocío.",
-        "fr": "Tableau WPM commun avec consignes par pièce, limites de chauffage et contrôle du point de rosée.",
-        "it": "Tabella WPM comune con obiettivi per locale, limiti di riscaldamento e controllo del punto di rugiada.",
-        "nl": "Gedeelde WPM-ruimtetabel met individuele doelen, verwarmingsgrenzen en dauwpuntbewaking.",
-        "pl": "Wspólna tabela pomieszczeń WPM z indywidualnymi nastawami, limitami ogrzewania i kontrolą punktu rosy.",
-        "pt": "Tabela comum de divisões WPM com objetivos individuais, limites de aquecimento e controlo do ponto de orvalho.",
-        "ru": "Общая таблица помещений WPM с отдельными уставками, пределами нагрева и контролем точки росы.",
-        "uk": "Спільна таблиця кімнат WPM з окремими цілями, межами нагріву й контролем точки роси.",
-        "zh-cn": "共用 WPM 房间表，支持各房间的目标温度、供暖上限和露点监测。"
       }
     },
     "titleLang": {
@@ -911,7 +911,8 @@
     "heatPumpHk2Name": "",
     "heatPumpHk3Name": "",
     "heatPumpHk4Name": "",
-    "heatPumpHk5Name": ""
+    "heatPumpHk5Name": "",
+    "heatPumpRoomLearningDemandScale": "percent"
   },
   "objects": [],
   "instanceObjects": [

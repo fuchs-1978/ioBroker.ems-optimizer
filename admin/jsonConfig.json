@@ -8550,7 +8550,7 @@
             {
               "type": "text",
               "attr": "demandAId",
-              "title": "Heat request A ID (%)",
+              "title": "Heat request A ID",
               "default": "",
               "width": "15%"
             },
@@ -8629,7 +8629,7 @@
             {
               "type": "text",
               "attr": "demandBId",
-              "title": "Heat request B ID (%)",
+              "title": "Heat request B ID",
               "default": "",
               "width": "15%"
             }
@@ -8648,6 +8648,29 @@
           "label": "Learn from existing heating (read-only)",
           "default": false,
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpRoomLearningDemandScale": {
+          "type": "select",
+          "label": "Heating request scale",
+          "default": "percent",
+          "options": [
+            {
+              "value": "percent",
+              "label": "0–100 % (percentage)"
+            },
+            {
+              "value": "byte",
+              "label": "0–255 (255 = 100 %)"
+            }
+          ],
+          "help": "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
           "xs": 12,
           "sm": 12,
           "md": 12,

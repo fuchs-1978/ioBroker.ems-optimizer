@@ -834,8 +834,6 @@
   "Circuit B": "Контур B",
   "Share A (%)": "Доля A (%)",
   "Share B (%)": "Доля B (%)",
-  "Heat request A ID (%)": "ID запроса тепла A (%)",
-  "Heat request B ID (%)": "ID запроса тепла B (%)",
   "Learn from existing heating (read-only)": "Обучение на действующем отоплении (только чтение)",
   "Outdoor temperature for existing heating (optional)": "Наружная температура для действующего отопления (необязательно)",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "Если пусто, используется настроенный наружный датчик. Тепловой насос и теплосчётчик не требуются.",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "Название контура отопления 3",
   "Name of heating circuit 4": "Название контура отопления 4",
   "Name of heating circuit 5": "Название контура отопления 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Одна строка на комнату. Выберите один или два контура; 0 % означает неизвестную долю. Запросы тепла — необязательные команды только для чтения, не измеренные положения клапанов. Для более двух контуров или дополнительных счётчиков используйте расширенный ввод."
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Одна строка на комнату. Выберите один или два контура; 0 % означает неизвестную долю. Запросы тепла — необязательные команды только для чтения, не измеренные положения клапанов. Для более двух контуров или дополнительных счётчиков используйте расширенный ввод.",
+  "Heat request A ID": "ID запроса тепла A",
+  "Heat request B ID": "ID запроса тепла B",
+  "Heating request scale": "Шкала запроса тепла",
+  "0–100 % (percentage)": "0–100 % (процентное значение)",
+  "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · исходное значение",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Выберите фактическое кодирование всех ID запроса тепла. Изменение шкалы сбрасывает несовместимую статистику обучения. Выходные команды не меняются."
 }

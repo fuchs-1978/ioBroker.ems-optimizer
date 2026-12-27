@@ -1162,9 +1162,9 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 - **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
 
-### Vereinfachte Raumzuordnung und Lernen der Bestandsheizung (Beta 21)
+### Vereinfachte Raumzuordnung und Lernen der Bestandsheizung (Beta 22)
 
 - **Raumeingabe**: automatisch (bestehende Einstellungen), eine Zeile je Raum oder erweiterte Zuordnung.
 - **Räume und Heizkreise**: Temperatur-/Feuchte-ID, optional aktueller Raum-Sollwert, Komfortwerte, Heizkreis A/B, jeweilige Rolle und Anteil, optional Heizanforderung A/B ID (%).
-- **Aus bestehender Heizung lernen (nur lesend)**: unabhängig von der WP-Vorschau. Außentemperatur für Bestandsheizung optional; leer verwendet den vorhandenen Außentemperaturfühler.
+- **Aus bestehender Heizung lernen (nur lesend)**: unabhängig von der WP-Vorschau. Außentemperatur für Bestandsheizung optional; leer verwendet den vorhandenen Außentemperaturfühler. **Skalierung der Heizanforderung**: 0–100 % (Standard) oder 0–255 (255 = 100 %). Die Auswahl gilt für alle Anforderungen der einfachen Raumtabelle. Bei Wechsel neue Lernstatistiken.
 - **Lernstatus Bestandsheizung**: `Debug.ExistingHeating.Status`; Details und begrenzte Lernaggregate unter `Debug.ExistingHeating.Learning_JSON`. Keine Wärmeleistungs-/COP-Messung, keine Steuerung. [Details](release-0.17.0-beta.21.md).

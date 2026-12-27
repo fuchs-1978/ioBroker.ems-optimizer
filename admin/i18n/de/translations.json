@@ -834,8 +834,6 @@
   "Circuit B": "Heizkreis B",
   "Share A (%)": "Anteil A (%)",
   "Share B (%)": "Anteil B (%)",
-  "Heat request A ID (%)": "Heizanforderung A ID (%)",
-  "Heat request B ID (%)": "Heizanforderung B ID (%)",
   "Learn from existing heating (read-only)": "Aus bestehender Heizung lernen (nur lesend)",
   "Outdoor temperature for existing heating (optional)": "Außentemperatur für Bestandsheizung (optional)",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "Leer: vorhandenen Außentemperaturfühler verwenden. Keine Wärmepumpe oder Wärmemessung erforderlich.",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "Name Heizkreis 3",
   "Name of heating circuit 4": "Name Heizkreis 4",
   "Name of heating circuit 5": "Name Heizkreis 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Je Raum eine Zeile. Einen oder zwei Heizkreise wählen; 0 % bedeutet unbekannt. Heizanforderungen sind optionale, nur gelesene Stellbefehle, keine gemessenen Ventilstellungen. Für mehr als zwei Heizkreise oder zusätzliche Messgeräte die erweiterte Zuordnung verwenden."
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Je Raum eine Zeile. Einen oder zwei Heizkreise wählen; 0 % bedeutet unbekannt. Heizanforderungen sind optionale, nur gelesene Stellbefehle, keine gemessenen Ventilstellungen. Für mehr als zwei Heizkreise oder zusätzliche Messgeräte die erweiterte Zuordnung verwenden.",
+  "Heat request A ID": "Heizanforderung A ID",
+  "Heat request B ID": "Heizanforderung B ID",
+  "Heating request scale": "Skalierung der Heizanforderung",
+  "0–100 % (percentage)": "0–100 % (Prozentwert)",
+  "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · KNX-Rohwert",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Tatsächliche Eingangscodierung aller Heizanforderungs-IDs wählen. Eine Änderung der Skalierung setzt inkompatible Lernstatistiken zurück. Stellbefehle bleiben unverändert."
 }
