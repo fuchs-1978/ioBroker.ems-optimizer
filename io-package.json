@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.17",
+    "version": "0.17.0-beta.18",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.18": {
+        "en": "Read-only thermal shadow: measured COP, room response and coordinated modulation scenarios.",
+        "de": "Passive thermische Vorschau: gemessener COP, Raumverhalten und koordinierte Modulationsszenarien.",
+        "es": "Vista térmica pasiva: COP medido, respuesta de las habitaciones y escenarios de modulación.",
+        "fr": "Aperçu thermique passif : COP mesuré, réponse des pièces et scénarios de modulation.",
+        "it": "Anteprima termica passiva: COP misurato, risposta degli ambienti e scenari di modulazione.",
+        "nl": "Passieve thermische prognose: gemeten COP, ruimterespons en modulatiescenario’s.",
+        "pl": "Pasywna prognoza termiczna: zmierzony COP, reakcja pomieszczeń i scenariusze modulacji.",
+        "pt": "Previsão térmica passiva: COP medido, resposta dos espaços e cenários de modulação.",
+        "ru": "Пассивная тепловая оценка: измеренный COP, реакция помещений и сценарии модуляции.",
+        "uk": "Пасивна теплова оцінка: виміряний COP, реакція кімнат і сценарії модуляції.",
+        "zh-cn": "被动热力预测：实测 COP、房间响应和调制方案。"
+      },
       "0.17.0-beta.17": {
         "en": "Repair missing object hierarchy and migrate appliance program status without changing announcement IDs.",
         "de": "Fehlende Objektordner ergänzen und Gerätestatus migrieren; Ansage-Datenpunkte bleiben unverändert.",
@@ -81,19 +94,6 @@
         "ru": "При кратком дефиците мощности ФЭ/батареи приостанавливает отсчёт старта без учёта паузы и ослабления ограничений безопасности.",
         "uk": "Призупиняє відлік старту ФЕ/батареї при короткому дефіциті без зарахування паузи та послаблення меж безпеки.",
         "zh-cn": "光伏/电池功率短暂不足时暂停充电启动计时，不计入暂停时间，也不放宽安全限制。"
-      },
-      "0.17.0-beta.11": {
-        "en": "Add a joint plan comparison, observed battery response and efficiency, sampled decision history, and an opt-in validated adaptive load forecast.",
-        "de": "Gemeinsamer Fahrplanvergleich, beobachtete Speicherreaktion und Wirkungsgrad, Entscheidungshistorie und optional adaptive validierte Lastprognose.",
-        "es": "Añade comparación conjunta de planes, aprendizaje de batería, historial de decisiones y pronóstico adaptativo opcional validado.",
-        "fr": "Ajoute une comparaison conjointe des plans, apprentissage batterie, historique des décisions et prévision adaptative validée en option.",
-        "it": "Aggiunge confronto dei piani, apprendimento batteria, cronologia decisioni e previsione adattiva opzionale convalidata.",
-        "nl": "Voegt gezamenlijke planvergelijking, acculeren, beslissingshistorie en optionele gevalideerde adaptieve prognose toe.",
-        "pl": "Dodaje wspólne porównanie planów, uczenie akumulatora, historię decyzji i opcjonalną zweryfikowaną prognozę adaptacyjną.",
-        "pt": "Adiciona comparação conjunta de planos, aprendizagem da bateria, histórico de decisões e previsão adaptativa validada opcional.",
-        "ru": "Добавлены совместное сравнение планов, изучение батареи, история решений и опциональный проверенный адаптивный прогноз.",
-        "uk": "Додано спільне порівняння планів, навчання батареї, історію рішень та опційний перевірений адаптивний прогноз.",
-        "zh-cn": "新增联合计划比较、电池响应与效率学习、决策历史及可选的经验证自适应负荷预测。"
       }
     },
     "titleLang": {
