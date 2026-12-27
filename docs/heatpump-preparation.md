@@ -148,3 +148,8 @@ Die Angaben unter `Devices.HeatPump.Setpoints` trennen das gewünschte Ziel `Tar
 Die optionalen Empfehlungen bleiben intern. NORMAL und REDUCED stehen für SG Ready 2, BOOST für 3 und MAX für 4. Stufe 1, die Eingangsbits und das Leistungsregister 4259 werden nicht angesteuert. Die HT-Absenkung erfolgt ausschließlich über den Komfortwert.
 
 Die getrennte Kühl-Empfehlung braucht bestätigten Kühlbetrieb, elektrische Leistung, gemessenen PV-Überschuss, Raum-, Vorlauf- und Taupunktmessung. Der vorgeschlagene Vorlauf liegt mindestens beim Taupunkt plus Sicherheitsabstand. Die Feuchte- und Taupunktüberwachung der Anlage bleibt maßgeblich. Weitere Angaben stehen in der [ISG-Installationsanleitung](https://www.stiebel-eltron.com/static/ste/docportal/manual/DM0000117548-gxg.pdf).
+
+
+## Passive thermische Flexibilität ab Beta 19
+
+Nach der Inbetriebnahme mit verifizierten Strom-, Wärme-, Vorlauf-, Außen- und Raummesswerten lässt sich im Reiter **Wärmestrategie** die rein lesende thermische Vorschau einrichten. Sie nutzt die Raumtabelle aus der WP-Konfiguration und betrachtet COP, Modulation und Wärmekosten zusätzlich zum unveränderten Fahrplan. Sie bleibt standardmäßig aus und erteilt keine WP-/Speicherbefehle. [Einrichtung und Grenzen](release-0.17.0-beta.19.md).

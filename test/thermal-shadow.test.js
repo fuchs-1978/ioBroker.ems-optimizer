@@ -2,7 +2,7 @@
 
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {ThermalShadow, ThermalLearning, settings, forecast, optimize, configDefault, roomList} = require('../lib/thermal-shadow');
+const {ThermalShadow, ThermalLearning, settings, selectedSettings, forecast, optimize, configDefault, roomList} = require('../lib/thermal-shadow');
 
 const now = 1800000000000;
 const config = {...configDefault, enabled: true, thermalPowerId: 'meter.0.thermal', compressorId: 'meter.0.compressor',
@@ -136,4 +136,27 @@ test('empirical room responses are learned from separate heating and idle window
         outside: 0, flow: 35, electricW: 1000, thermalW: 50000});
     assert.equal(m.thermalKWh, previous);
     assert.equal(m.rejectedPowerIntervals, 1);
+});
+
+
+test('Admin opt-in preserves legacy settings unless explicitly selected and does not fall back on invalid values', () => {
+    const namespace = 'ems-optimizer.0';
+    const legacy = JSON.stringify(config);
+    assert.deepEqual(selectedSettings({}, legacy, namespace), settings(legacy, namespace));
+    const native = Object.fromEntries(Object.entries(config).map(([key, val]) =>
+        ['thermalShadow' + key[0].toUpperCase() + key.slice(1), val]));
+    native.thermalShadowUseAdmin = true;
+    assert.deepEqual(selectedSettings(native, '{}', namespace), settings(legacy, namespace));
+    assert.deepEqual(selectedSettings({...native, thermalShadowEnabled: false}, legacy, namespace), {enabled: false});
+    assert.equal(selectedSettings({...native, thermalShadowFeedInCt: -1}, legacy, namespace), null);
+    assert.equal(selectedSettings({...native, thermalShadowMinRunMinutes: 17}, legacy, namespace), null);
+    assert.equal(selectedSettings({...native, thermalShadowThermalPowerId: 'ems-optimizer.0.fake'}, legacy, namespace), null);
+});
+
+test('COP chooses nearest qualified bin with stable insertion-order ties', () => {
+    const m = new ThermalLearning();
+    m.cop = {'-5:35': {count: 5, value: 2}, '5:35': {count: 10, value: 3}, '0:35': {count: 4, value: 4}};
+    assert.equal(m.estimateCop(0, 35), 2);
+    assert.equal(m.estimateCop(8, 35), 3);
+    assert.equal(m.estimateCop(20, 50), null);
 });

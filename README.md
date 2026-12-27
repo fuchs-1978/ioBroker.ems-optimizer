@@ -29,7 +29,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta 18 (thermal shadow)](docs/release-0.17.0-beta.18.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ### What can be used today, and what is still being evaluated?
 
@@ -38,7 +38,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | Meter-based PV surplus control, battery, up to three vehicles, heating elements | Implemented control paths with separate permissions and device feedback; commission individually. |
 | Price-aware scheduling, morning minimum SoC, departure targets, off-peak load smoothing and appliance programmes | Implemented for the configured sources and enabled devices; a forecast is not a guarantee of available energy or a completed charge. |
 | Heat pump WPM/ISG comfort shifts | Optional preview and explicitly enabled setpoint control; local heat-pump protection remains responsible. |
-| Learned building response, COP and modulation scenarios | Beta 18 thermal shadow, off by default and read-only with respect to devices. Model calibration and joint heat-pump/battery optimisation are still open. [Details](docs/release-0.17.0-beta.18.md) |
+| Learned building response, COP and modulation scenarios | Read-only thermal shadow since Beta 18, configured in Admin since Beta 19; off by default. Model calibration and joint heat-pump/battery optimisation are still open. [Details](docs/release-0.17.0-beta.18.md) |
 | Generic hardware support and catalogue admission | Compatibility depends on actual object mappings, hardware and firmware. See [integrations](#integrations) and the [open roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36). |
 
 ## Requirements
@@ -69,6 +69,11 @@ Create an instance on first installation. After an install or update, check `ems
 | my-PV heaters | Domestic hot water and the heating buffer each use a separate power command and feedback. Check tank temperatures, available power and releases before commissioning the heaters. [Hot water](README.de.md#admin-warmwasser-heizstab) · [Heating buffer](README.de.md#admin-heizpuffer) |
 | Heat pump | Preview optional Stiebel WPM/ISG comfort setpoints for up to five heating circuits and hot water. Separate write permission enables tariff and PV shifts. During confirmed cooling, individual floor circuits can lower their flow targets on PV surplus with independent local condensation protection. SG Ready stays advisory. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
 | Household appliances | Schedule dishwasher and dryer programs with remote start, status and a metered power profile. A compatible refrigerator with a writable temperature setpoint and feedback can pre-cool during surplus or a cheap window. [Device setup](README.de.md#admin-geräte) |
+
+
+### Thermal preview (optional)
+
+Open **Heat pump** to map total electrical power and room sensors, then **Thermal strategy → Thermal preview (read-only)**. Select Admin settings, choose measured thermal output, actual compressor/space-heating status, outdoor and flow temperatures, and enter model parameters including feed-in compensation. Enable the preview explicitly, save and restart. Existing Beta 18 JSON settings remain effective unless Admin settings are selected; the old configuration is shown read-only before switching. The status and learning progress indicate missing sources or incomplete calibration. The preview never writes device commands and never credits the same battery discharge twice. [Setup and limitations](docs/release-0.17.0-beta.19.md).
 
 ## Energy dashboard and vehicle charging
 
@@ -148,6 +153,11 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md) · [Resource and write-load audit](docs/resource-audit-2026-12-27.md)
 
 ## Changelog
+
+### 0.17.0-beta.19 (2026-12-27)
+
+- Thermal strategy Admin controls and read-only learning/status display for the optional thermal shadow; legacy JSON remains effective until Admin settings are explicitly selected.
+- Avoid repeated identical appliance chart updates (refresh every five minutes and immediately on changes). Reduce allocations and decimal formatting in the thermal scenario search. No change to actuator commands or recorder contracts. [Release notes and verification](docs/release-0.17.0-beta.19.md)
 
 ### 0.17.0-beta.18 (2026-12-27)
 

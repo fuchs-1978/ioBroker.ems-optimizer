@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.18');
+    assert.equal(packageJson.version, '0.17.0-beta.19');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -366,5 +366,25 @@ test('both heaters have independent emergency configuration and safe defaults', 
             assert.equal(allFields[key].default, value);
             assert.equal(ioPackage.native[key], value);
         }
+    }
+});
+
+
+test('thermal preview has all Admin settings, safe defaults and independent read-only status', () => {
+    const {configDefault} = require('../lib/thermal-shadow');
+    const items = tabs.thermalStrategyTab.items;
+    assert.equal(items.thermalShadowUseAdmin.default, false);
+    assert.equal(ioPackage.native.thermalShadowUseAdmin, false);
+    for (const [key, value] of Object.entries(configDefault)) {
+        const field = 'thermalShadow' + key[0].toUpperCase() + key.slice(1);
+        assert.equal(items[field].default, key === 'feedInCt' ? -1 : value, field);
+        assert.equal(items[field].default, ioPackage.native[field], field);
+        if (key.endsWith('Id')) assert.equal(items[field].type, 'objectId', field);
+    }
+    for (const key of ['Status', 'LearningProgress']) {
+        const field = items['_thermalShadow' + key];
+        assert.equal(field.oid, 'Debug.ThermalShadow.' + key);
+        assert.equal(field.controlled, false);
+        assert.equal(field.doNotSave, true);
     }
 });

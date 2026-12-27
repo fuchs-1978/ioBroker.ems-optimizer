@@ -12,6 +12,7 @@ const BASE = new Date(2026, 10, 17, 12, 0).getTime();
 
 function simulation(t, devices) {
     const own = new Map(), objects = new Map(), published = new Map(), foreign = new Map(), writes = [], warnings = [];
+    const ownWrites = [], objectCalls = [];
     const rows = devices.map((options, i) => ({
         name: 'Gerät ' + (i + 1), mode: 'observe', statusObject: 'status.' + i, readyValue: 'Ready',
         runningValue: 'Running', finishedValue: 'Finished', remoteObject: 'remote.' + i, remoteValue: 'true',
@@ -32,7 +33,7 @@ function simulation(t, devices) {
             timestamp: BASE + i * SLOT, value_ct_kWh, valid: true
         }))));
     }
-    const result = {own, objects, rows, writes, warnings, state, forecast, afterPublish: null, history: [], historyReads: [],
+    const result = {own, objects, rows, writes, warnings, ownWrites, objectCalls, state, forecast, afterPublish: null, history: [], historyReads: [],
         status: i => JSON.parse(own.get('Devices.Programs.' + (i + 1) + '.Status_JSON')),
         legacyStatus(i, value, ts = now) {
             const id = 'Devices.Programs.' + (i + 1);
@@ -81,10 +82,12 @@ function simulation(t, devices) {
             const row = rows.find(device => device.startObject === id);
             return {common: {type: row?.startFromSelection ? 'string' : 'boolean', write: true}};
         },
-        async setObjectNotExistsAsync(id, object) { if (!objects.has(id)) objects.set(id, object); },
+        async setObjectNotExistsAsync(id, object) { objectCalls.push(id); if (!objects.has(id)) objects.set(id, object); },
         async setObjectAsync(id, object) { objects.set(id, object); },
         async delStateAsync(id) { own.delete(id); published.delete(id); },
         async setStateAsync(id, val) {
+            ownWrites.push(id);
+            if (result.failOwnWrite === id) throw new Error("injected write failure");
             if (typeof val === 'object') { published.set(id, val.ts); val = val.val; }
             else published.set(id, now);
             own.set(id, val); result.afterPublish?.(id, JSON.parse(val));
@@ -878,4 +881,30 @@ test('a transport exception retains the attempt and retries only after fifteen m
     await h.tick();
     assert.equal(h.status(0).startAttempt.status, 'confirmed');
     assert.equal(h.writes.length, 2);
+});
+
+
+test('identical display charts skip writes and metadata calls, refresh and recover deleted or failed states', async t => {
+    const h = simulation(t, [{mode: 'observe'}]);
+    const id = 'Chart.DeviceProgram1_48h_json_chart';
+    h.state('remote.0', false);
+    for (let i = 0; i < 100; i++) {
+        h.at(BASE + i * 15000);
+        h.forecast(Array(192).fill(0));
+        await h.tick();
+    }
+    assert.equal(h.ownWrites.filter(x => x === id).length, 5);
+    assert.equal(h.objectCalls.filter(x => x === id).length, 5);
+    assert.equal(h.ownWrites.filter(x => x === 'Plan.Appliances_48h_JSON').length, 100);
+    assert.deepEqual(h.writes, []);
+    h.own.delete(id); h.objects.delete(id);
+    h.at(BASE + 25 * 60000); h.forecast(Array(192).fill(0));
+    h.allowWarnings = true; h.failOwnWrite = id;
+    await h.tick();
+    assert.equal(h.own.has(id), false);
+    h.failOwnWrite = null;
+    await h.tick();
+    assert.ok(h.objects.has(id)); assert.ok(h.own.has(id));
+    h.restart(); await h.tick();
+    assert.equal(h.ownWrites.filter(x => x === id).length, 8);
 });

@@ -37,7 +37,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.18.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Was das EMS kann – und was noch in Entwicklung ist
 
@@ -47,19 +47,19 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Zeitvariable Strompreise und Netzentgelte | 48-Stunden-Fahrplan, Mindest- und Abfahrts-SoC, Verteilung der notwendigen Nachtladung im NT (Niedertarif) unter Berücksichtigung anderer geplanter Lasten. Ein nicht erreichbares Ziel bleibt ein Engpass, kein Versprechen. |
 | Haushaltsgeräte | Beobachten und Lernen von Programmlasten, optionaler zeitgesteuerter Start geeigneter Geräte und Berücksichtigung ihrer Last im Plan. |
 | Wärmepumpe WPM/ISG | Vorschau und separat freigegebene Komfort-/Sollwertverschiebung für Heizkreise und Warmwasser; die Wärmepumpe behält ihre eigene Regelung und Schutzfunktionen. |
-| Thermisches Lernen und gemeinsame WP-/Batterieoptimierung | Beta 18 liefert die erste rein passive Modellvorschau. Kalibrierung anhand echter Messdaten und eine gemeinsame produktive Optimierung sind noch offen. |
+| Thermisches Lernen und gemeinsame WP-/Batterieoptimierung | Seit Beta 18 gibt es eine rein passive Modellvorschau; Beta 19 ergänzt die Einrichtung im Admin. Kalibrierung anhand echter Messdaten und eine gemeinsame produktive Optimierung sind noch offen. |
 
 Nicht jedes Gerät ist automatisch kompatibel. Die vorhandenen unterstützten Steuerpfade benötigen passende Datenpunkte, bestätigte Rückmeldungen und eine Inbetriebnahme vor Ort. [Geräte und Schnittstellen](README.md#integrations) · [Offene Arbeiten](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
-## Thermische Vorschau (Beta 18)
+## Thermische Vorschau (Beta 19)
 
-Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md) lernt aus echten WP- und Raummesswerten. Sie bewertet Wärmekosten, Modulation und mögliche Zusatzlast im bestehenden Fahrzeug-, Speicher- und Haushaltsplan. Sie verändert keine Sollwerte. Die geplante Batterieentladung im Hochtarif wird aus dem bestehenden Netzplan übernommen und nicht ein zweites Mal für die WP gutgeschrieben. Die Vorschau ist standardmäßig aus und erfordert gültige gekoppelte Strom-, Wärme-, Temperatur- und Betriebsdaten. [Messquellen und Freigabe](docs/release-0.17.0-beta.18.md#messung-und-lernen) · [Fachlicher Hintergrund](docs/thermal-flexibility-podcast-2026-12-27.md).
+Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md) lernt aus echten WP- und Raummesswerten. Sie bewertet Wärmekosten, Modulation und mögliche Zusatzlast im bestehenden Fahrzeug-, Speicher- und Haushaltsplan. Sie verändert keine Sollwerte. Die geplante Batterieentladung im Hochtarif wird aus dem bestehenden Netzplan übernommen und nicht ein zweites Mal für die WP gutgeschrieben. Die Vorschau ist standardmäßig aus und erfordert gültige gekoppelte Strom-, Wärme-, Temperatur- und Betriebsdaten. [Einrichtung im Reiter Wärmestrategie](#admin-wärmestrategie) · [Messquellen und Freigabe](docs/release-0.17.0-beta.18.md#messung-und-lernen) · [Fachlicher Hintergrund](docs/thermal-flexibility-podcast-2026-12-27.md).
 
 ## Installation und Aktualisierung
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-**Versionsstand vom 27.12.2026:** Auf npm zeigen `latest`, `beta` und `alpha` auf **0.17.0-beta.17**. Auf GitHub ist **0.17.0-beta.18** auf main. Der npm-Kanal `latest` ist hier noch eine Vorabversion, keine Stable-Freigabe. Prüfe bei einer späteren Installation die aktuelle Paketliste.
+**Versionsstand auf GitHub:** 0.17.0-beta.19. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
@@ -455,6 +455,19 @@ Bei bereits laufender WPM-Kühlung kann das EMS mit PV-Überschuss den Kühlvorl
 Ordne den **gemeinsamen Kühlstatus** zu, wenn der Heizpuffer-Kreis auch kühlt. Ein bestätigtes `true` beziehungsweise `1` meldet Kühlung. Prüfe bei einem konstanten Signal, ob der Treiber oder ein echter Quell-Heartbeat seine Aktualität nachweist. Während der Kühlung sperrt das EMS den Heizpuffer-Heizstab. Die Trinkwarmwasserbereitung hat einen eigenen Pfad.
 
 Für bewusstes **Günstigpreisheizen** setzt du die gemeinsame Freigabe, den maximal akzeptierten Gesamtpreis in ct/kWh und das maximale gesamte Netzleistungsbudget in W. 0 W erlaubt kein preisgeführtes Netzheizen. Beim vorgesehenen Festtarif ist eine zusätzliche Zustimmung erforderlich. Prüfe im Fahrplan Zeitfenster und Wärmebedarf sowie im Livebetrieb Temperatur, Freigabe und gemessene Leistung. [Wärmefreigaben und Kühlstatus](docs/admin-reference.de.md#admin-wärmestrategie)
+
+
+### Thermische Vorschau einrichten (Beta 19)
+
+Dieser Abschnitt ist optional und nur sinnvoll, wenn eine Wärmepumpe mit passenden Messdaten vorhanden ist. Die Vorschau beobachtet und rechnet; sie steuert weder die Wärmepumpe noch den Speicher.
+
+1. Im Reiter **Wärmepumpe** tatsächliche elektrische Gesamtleistung der WP (nicht nur den Inverter) und die Raumtemperaturen mit Komfortgrenzen hinterlegen. Die thermische Vorschau benötigt dafür keine Stellfreigabe.
+2. In **Wärmestrategie → Thermische Vorschau (nur lesend)** das Häkchen **Admin-Einstellungen für thermische Vorschau verwenden** setzen. Wer Beta 18 bereits per JSON konfiguriert hat, kann die bisherigen Werte im Reiter einsehen und vor dem Wechsel in die Felder übernehmen. Ohne Häkchen bleibt die bisherige Objektkonfiguration unverändert wirksam.
+3. Die fünf unterschiedlichen, bestätigten Messdatenpunkte auswählen: tatsächliche Wärmeleistung (W oder kW), Verdichterbetrieb (Boolean oder 0/1), tatsächlicher Raumheizbetrieb (Boolean oder 0/1, nicht Warmwasser/Abtauung), Außen- und gemessene WP-Vorlauftemperatur (°C). Die Quellen müssen aktuell sein.
+4. Modellparameter eintragen: elektrische Planungsleistung bei voller Modulation, kleinster Modulationsanteil (0,3 = 30 %), Vorlaufsteigung, Einspeisevergütung und Netzbezugsgrenze. Mindestlauf- und Pausenzeiten sind Modellannahmen in 15-min-Schritten, keine Vorgaben an den Verdichter. Spitzen-/Modulationsgewichtungen sind Rechenstrafen, keine Gebühren. Puffervolumen und nutzbare Temperaturdifferenz sind optional; die Kapazität wird separat ausgewiesen.
+5. **Passive thermische Vorschau aktivieren**, speichern und neu starten. Die Status-/Lernanzeige zeigt, ob Daten fehlen und wie viele Räume bzw. COP-Temperaturbereiche bereits ausreichend gelernt sind. Erst nach gültigen Messungen und ausreichender Kalibrierung entsteht ein Modellfahrplan. Die Einspeisevergütung ist zunächst -1 (nicht gesetzt); 0 W Planungsleistung/Netzgrenze verhindert ebenfalls eine versehentliche Aktivierung.
+
+Die geplante Batterieentladung im Hochtarif wird nur einmal berücksichtigt. Eine gemeinsame, reale WP-/Batterieoptimierung bleibt ein späterer Arbeitsschritt. [Alle Modellgrenzen und Feldreferenz](docs/release-0.17.0-beta.19.md) · [Fachliche Grundlagen Beta 18](docs/release-0.17.0-beta.18.md).
 
 ## Admin: Echtzeitregelung
 
