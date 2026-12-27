@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.22",
+    "version": "0.17.0-beta.23",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.23": {
+        "en": "Learning analysis and optimization advice",
+        "de": "Lernanalyse und Optimierungsempfehlungen",
+        "es": "Análisis del aprendizaje y recomendaciones de optimización",
+        "fr": "Analyse de l’apprentissage et conseils d’optimisation",
+        "it": "Analisi dell’apprendimento e consigli di ottimizzazione",
+        "nl": "Leeranalyse en optimalisatieadvies",
+        "pl": "Analiza uczenia i zalecenia optymalizacji",
+        "pt": "Análise da aprendizagem e sugestões de otimização",
+        "ru": "Анализ обучения и рекомендации по оптимизации",
+        "uk": "Аналіз навчання та рекомендації з оптимізації",
+        "zh-cn": "学习分析与优化建议"
+      },
       "0.17.0-beta.22": {
         "en": "Explicit 0–100 percent or 0–255 raw heating-request scale for passive existing-heating learning; incompatible statistics reset.",
         "de": "Wählbare Skalierung 0–100 Prozent oder 0–255 Rohwert für die passive Bestandsheizungs-Lernfunktion; inkompatible Lernstatistiken werden zurückgesetzt.",
@@ -81,19 +94,6 @@
         "ru": "Восстанавливает иерархию объектов и переносит статусы программ без изменения ID объявлений.",
         "uk": "Відновлює ієрархію об’єктів і переносить статуси програм без зміни ID оголошень.",
         "zh-cn": "修复缺失的对象层级并迁移设备程序状态，保留语音播报数据点 ID。"
-      },
-      "0.17.0-beta.16": {
-        "en": "Distinguish queued nonzero commands cancelled during shutdown from actual output and stop failures.",
-        "de": "Beim Beenden verworfene Nichtnull-Aufträge von echten Ausgabe- und Stoppfehlern unterscheiden.",
-        "es": "Distingue las órdenes no nulas canceladas al cerrar de los fallos reales de salida y parada.",
-        "fr": "Distingue les commandes non nulles annulées à l’arrêt des erreurs de sortie et d’arrêt réelles.",
-        "it": "Distingue i comandi non nulli annullati allo spegnimento dagli errori reali di uscita e arresto.",
-        "nl": "Onderscheidt bij het afsluiten geannuleerde niet-nulopdrachten van echte uitvoer- en stopfouten.",
-        "pl": "Rozróżnia anulowane przy zamykaniu polecenia niezerowe od rzeczywistych błędów wyjścia i zatrzymania.",
-        "pt": "Distingue comandos não nulos cancelados no encerramento de falhas reais de saída e paragem.",
-        "ru": "Отличает отменённые при завершении ненулевые команды от реальных ошибок вывода и остановки.",
-        "uk": "Розрізняє скасовані під час завершення ненульові команди та справжні помилки виведення й зупинки.",
-        "zh-cn": "区分关闭时取消的非零指令与实际输出及停止故障。"
       }
     },
     "titleLang": {
@@ -912,7 +912,11 @@
     "heatPumpHk3Name": "",
     "heatPumpHk4Name": "",
     "heatPumpHk5Name": "",
-    "heatPumpRoomLearningDemandScale": "percent"
+    "heatPumpRoomLearningDemandScale": "percent",
+    "heatPumpLearningAdviceEnabled": false,
+    "heatPumpLearningAdvicePeriod": "Basis",
+    "heatPumpLearningSummerId": "",
+    "heatPumpLearningCircuitSources": []
   },
   "objects": [],
   "instanceObjects": [

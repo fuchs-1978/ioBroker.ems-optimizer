@@ -849,5 +849,22 @@
   "Heating request scale": "Skalierung der Heizanforderung",
   "0–100 % (percentage)": "0–100 % (Prozentwert)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · KNX-Rohwert",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Tatsächliche Eingangscodierung aller Heizanforderungs-IDs wählen. Eine Änderung der Skalierung setzt inkompatible Lernstatistiken zurück. Stellbefehle bleiben unverändert."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Tatsächliche Eingangscodierung aller Heizanforderungs-IDs wählen. Eine Änderung der Skalierung setzt inkompatible Lernstatistiken zurück. Stellbefehle bleiben unverändert.",
+  "Observe only (no advice)": "Nur beobachten (keine Empfehlung)",
+  "Learning analysis and optimization advice": "Lernanalyse und Optimierungsempfehlungen",
+  "Enable learning advice (read-only)": "Lernempfehlungen aktivieren (nur lesend)",
+  "Comparison label": "Vergleichskennung",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Bei manueller Änderung der Einstellungen die Kennung wechseln, um eine Vergleichsbasis zu behalten.",
+  "Summer operation ID (optional)": "Sommerbetrieb-ID (optional)",
+  "Heating circuit learning sources (optional)": "Heizkreis-Lernquellen (optional)",
+  "Pump request ID": "Pumpenanforderung-ID",
+  "Actual pump feedback ID": "Pumpenrückmeldung Ist-ID",
+  "Actual circuit flow temperature ID": "Ist-Vorlauftemperatur-ID des Heizkreises",
+  "Actual circuit return temperature ID": "Ist-Rücklauftemperatur-ID des Heizkreises",
+  "Special heating request ID": "Sonderheizanforderung-ID",
+  "Active heating curve slope ID": "Aktive Heizkurve Steigung-ID",
+  "Active heating curve level ID": "Aktive Heizkurve Niveau-ID",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Für Heizkurvenempfehlungen echte Messwerte nutzen, keine Pumpenbefehle oder simulierten Sollwerte. Alle Quellen werden nur gelesen.",
+  "Room regulator advice": "Raumregler-Empfehlungen",
+  "Heating curve advice": "Heizkurven-Empfehlungen"
 }

@@ -8632,6 +8632,13 @@
               "title": "Heat request B ID",
               "default": "",
               "width": "15%"
+            },
+            {
+              "type": "checkbox",
+              "attr": "adviceExclude",
+              "title": "Observe only (no advice)",
+              "default": false,
+              "width": "12%"
             }
           ],
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
@@ -12313,6 +12320,174 @@
           "xl": 12,
           "newLine": true,
           "hidden": "!data.heatPumpCentralRoomsEnabled"
+        },
+        "_learningAdviceHeader": {
+          "type": "header",
+          "text": "Learning analysis and optimization advice",
+          "size": 2,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "heatPumpLearningAdviceEnabled": {
+          "type": "checkbox",
+          "label": "Enable learning advice (read-only)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": false,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "heatPumpLearningAdvicePeriod": {
+          "type": "text",
+          "label": "Comparison label",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": "Basis",
+          "help": "Change the label when manually adjusting settings to retain a comparable baseline.",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "heatPumpLearningSummerId": {
+          "type": "objectId",
+          "label": "Summer operation ID (optional)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": "",
+          "types": "state",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "heatPumpLearningCircuitSources": {
+          "type": "table",
+          "label": "Heating circuit learning sources (optional)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": [],
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled",
+          "help": "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.",
+          "items": [
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "12%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "pumpRequestId",
+              "title": "Pump request ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "pumpFeedbackId",
+              "title": "Actual pump feedback ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "flowId",
+              "title": "Actual circuit flow temperature ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "returnId",
+              "title": "Actual circuit return temperature ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "boostId",
+              "title": "Special heating request ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "slopeId",
+              "title": "Active heating curve slope ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "levelId",
+              "title": "Active heating curve level ID",
+              "default": "",
+              "width": "15%"
+            }
+          ]
+        },
+        "_learningAdviceRooms": {
+          "type": "state",
+          "label": "Room regulator advice",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.AdviceSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "_learningAdviceCircuits": {
+          "type": "state",
+          "label": "Heating curve advice",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.CircuitSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
         }
       }
     },

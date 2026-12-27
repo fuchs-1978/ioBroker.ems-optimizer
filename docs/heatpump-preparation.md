@@ -155,6 +155,10 @@ Die getrennte Kühl-Empfehlung braucht bestätigten Kühlbetrieb, elektrische Le
 Nach der Inbetriebnahme mit verifizierten Strom-, Wärme-, Vorlauf-, Außen- und Raummesswerten lässt sich im Reiter **Wärmestrategie** die rein lesende thermische Vorschau einrichten. Sie nutzt die Raumtabelle aus der WP-Konfiguration und betrachtet COP, Modulation und Wärmekosten zusätzlich zum unveränderten Fahrplan. Sie bleibt standardmäßig aus und erteilt keine WP-/Speicherbefehle. [Einrichtung und Grenzen](release-0.17.0-beta.19.md).
 
 
+## Lernanalyse und Optimierungsempfehlungen (Beta 23)
+
+**Wärmestrategie → Lernanalyse und Optimierungsempfehlungen** zeigt Raumregler- und Heizkurven-Prüfhinweise. Die Lernfunktion arbeitet ohne Pumpenrückmeldung; Pumpenbefehle sind nur Indizien. Für stärkere Heizkurvenhinweise echte unabhängige Rückmeldung, Ist-Vorlauf und aktive Kurvenparameter wählen. **Nur beobachten (keine Empfehlung)** in der einfachen Raumtabelle schließt Räume von Vorschlägen aus. **Vergleichskennung** nach manueller Änderung wechseln. Keine Anlagensteuerung. [Einrichtung und Kriterien](release-0.17.0-beta.23.md).
+
 ## Zentrale Räume mit Heizkörper und FBH (Beta 22)
 
 Unter **Wärmepumpe → Zentrale Raum- und Heizkreiszuordnung** einen Raum einmal mit bis zu zwei Heizkreisen erfassen. Beide Kreise haben eigene Rolle, Nennanteil und optionale Heizanforderung. Für zusätzliche Kreise oder gemessene Ventilstellungen/Wärmeleistungen steht die erweiterte Zuordnung bereit. Vor dem WPM-Anschluss kann **Aus bestehender Heizung lernen (nur lesend)** unabhängig von Modbus und Wärmepumpe genutzt werden. Die **Skalierung der Heizanforderung** auf den tatsächlichen Eingangswertbereich einstellen: 0–100 % (Standard) oder 0–255 (255 = 100 %). Die beobachteten Temperaturänderungen sind keine kausalen Wärmeleistungs- oder COP-Messungen. Bestehende WPM-Raumtabellen bleiben erhalten; vor Übernahme in die WPM-Regelung Nummern und Typen der realen Kreise sowie Kühlflächen, Feuchtefühler und unabhängigen lokalen Kondensationsschutz prüfen. [Einrichtung und Lernmodell](release-0.17.0-beta.21.md).

@@ -144,3 +144,109 @@ test('changing demand scale rejects prior aggregates, default percent is backwar
     assert.deepEqual(changed.stats, {});
     assert.equal(existingSettings({...config(), heatPumpRoomLearningDemandScale: 'invalid'}), null);
 });
+
+test('advice learns repeated comparable room deviations, excludes special operation and never treats commands as measured flow', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpLearningSummerId = 'knx.0.summer';
+    native.heatPumpLearningCircuitSources = [{circuit: 'HK1', pumpRequestId: 'knx.0.pump', boostId: 'knx.0.boost'}];
+    native.heatPumpSimpleRooms[1].adviceExclude = true;
+    const settings = existingSettings(native), model = new ExistingRoomModel(settings);
+    assert.equal(settings.ids.length, 10);
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 20,
+        'knx.0.summer': false, 'knx.0.boost': false, 'knx.0.pump': true};
+    let now = start, live;
+    for (let i = 0; i < 6; i++) {
+        for (let minute = 0; minute <= 30; minute++) {
+            now += 60000; live = model.observe(read(now, values), now);
+        }
+    }
+    const report = model.advice.report(live, live.context, now);
+    assert.equal(report.rooms[0].windows, 6);
+    assert.match(report.rooms[0].action, /Regler prüfen/);
+    assert.equal(report.rooms[1].action, 'Nur beobachten');
+    assert.match(report.circuits[0].action, /Keine Kurvenänderung/);
+    assert.equal(report.circuits[0].pumpRequest.value, true);
+    assert.equal(report.circuits[0].pumpFeedback, null);
+    for (let minute = 0; minute <= 31; minute++) {
+        now += 60000; live = model.observe(read(now, {...values, 'knx.0.boost': true}), now);
+    }
+    assert.equal(model.advice.report(live, live.context, now).rooms[0].windows, 6);
+    assert.match(model.advice.report(live, live.context, now).rooms[0].action, /Sonderbetrieb/);
+    now += 60000;
+    const unknownValues = {...values}; delete unknownValues['knx.0.boost'];
+    live = model.observe(read(now, unknownValues), now);
+    const unknown = model.advice.report(live, live.context, now);
+    assert.match(unknown.rooms[0].action, /Sonderbetriebszustand fehlt/);
+    assert.equal(unknown.rooms[0].confidence, 'keine');
+    assert.match(unknown.circuits[0].action, /Sonderbetriebszustand fehlt/);
+    assert.equal(unknown.circuits[0].confidence, 'keine');
+    const saved = model.advice.save(now);
+    const next = new ExistingRoomModel(existingSettings({...native, heatPumpLearningAdvicePeriod: 'Geändert'}));
+    next.advice.restore(saved, now);
+    assert.equal(next.advice.baseline.period, 'Basis');
+    assert.deepEqual(next.advice.stats, {});
+    for (let i = 0; i < 3; i++) {
+        for (let minute = 0; minute <= 30; minute++) {
+            now += 60000; live = next.observe(read(now, {...values, 'knx.0.bad': 21.3}), now);
+        }
+    }
+    const comparison = next.advice.report(live, live.context, now).rooms[0].comparison;
+    assert.equal(comparison.beforeAbsoluteErrorK, 1);
+    assert.equal(comparison.afterAbsoluteErrorK, 0.3);
+    const invalid = existingSettings({...native, heatPumpLearningSummerId: 'knx.0.bad'});
+    assert.ok(invalid.advice.error);
+    assert.equal(invalid.ids.length, 7);
+});
+
+test('curve advice requires independent feedback, fresh flow and active parameters in isolated windows across rooms and weather bands', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpSimpleRooms[1].setpointId = 'knx.0.target2';
+    native.heatPumpLearningCircuitSources = [{circuit: 'HK1', pumpFeedbackId: 'knx.0.feedback', flowId: 'knx.0.flow',
+        slopeId: 'knx.0.slope', levelId: 'knx.0.level'}];
+    const model = new ExistingRoomModel(existingSettings(native));
+    let now = start, live;
+    const values = {'knx.0.bad': 20, 'knx.0.target': 21, 'knx.0.request1': 90, 'knx.0.request2': 0,
+        'knx.0.wohnen': 20, 'knx.0.target2': 21, 'knx.0.request3': 90, 'knx.0.feedback': true,
+        'knx.0.flow': 35, 'knx.0.slope': 0.5, 'knx.0.level': 2};
+    for (const outside of [0, 5]) {
+        for (let i = 0; i < 3; i++) {
+            for (let minute = 0; minute <= 30; minute++) {
+                now += 60000; live = model.observe(read(now, {...values, 'knx.0.outside': outside}), now);
+            }
+        }
+    }
+    const report = model.advice.report(live, live.context, now);
+    assert.match(report.circuits[0].action, /Versorgung\/Niveau prüfen/);
+    now += 60000;
+    live = model.observe(read(now, {...values, 'knx.0.outside': 5, 'knx.0.slope': 0.7}), now);
+    assert.doesNotMatch(model.advice.report(live, live.context, now).circuits[0].action, /Versorgung\/Niveau prüfen/);
+    now += 60000;
+    live = model.observe(id => id === 'knx.0.feedback' ? {val: true, ack: true, ts: now - 700000} : read(now, {...values, 'knx.0.outside': 5})(id), now);
+    assert.match(model.advice.report(live, live.context, now).circuits[0].action, /Keine Kurvenänderung/);
+});
+
+test('without pump feedback, repeated isolated observations with a pump command yield only an indirect circuit hint', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpSimpleRooms[1].setpointId = 'knx.0.target2';
+    native.heatPumpLearningCircuitSources = [{circuit: 'HK1', pumpRequestId: 'knx.0.pump'}];
+    const model = new ExistingRoomModel(existingSettings(native));
+    let now = start, live;
+    for (const outside of [0, 5]) {
+        for (let i = 0; i < 3; i++) {
+            for (let minute = 0; minute <= 30; minute++) {
+                now += 60000; live = model.observe(read(now, {'knx.0.outside': outside, 'knx.0.bad': 20, 'knx.0.target': 21,
+                    'knx.0.request1': 90, 'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.target2': 21,
+                    'knx.0.request3': 90, 'knx.0.pump': true}), now);
+            }
+        }
+    }
+    const circuit = model.advice.report(live, live.context, now).circuits[0];
+    assert.match(circuit.indirect, /Indiz: mehrere Räume zu kalt/);
+    assert.match(circuit.action, /Keine Kurvenänderung/);
+    assert.equal(circuit.windows, 0);
+    assert.equal(circuit.indirectWindows, 12);
+});
