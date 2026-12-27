@@ -37,7 +37,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta 22 – KNX-Heizanforderung skalieren](docs/release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](docs/release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta 23 – Lernanalyse und Optimierungsempfehlungen](docs/release-0.17.0-beta.23.md) · [Beta 22 – KNX-Heizanforderung skalieren](docs/release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](docs/release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Was das EMS kann – und was noch in Entwicklung ist
 
@@ -59,7 +59,7 @@ Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-**Versionsstand auf GitHub:** 0.17.0-beta.22. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
+**Versionsstand auf GitHub:** 0.17.0-beta.23. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
@@ -468,6 +468,10 @@ Dieser Abschnitt ist optional und nur sinnvoll, wenn eine Wärmepumpe mit passen
 5. **Passive thermische Vorschau aktivieren**, speichern und neu starten. Die Status-/Lernanzeige zeigt, ob Daten fehlen und wie viele Räume bzw. COP-Temperaturbereiche bereits ausreichend gelernt sind. Erst nach gültigen Messungen und ausreichender Kalibrierung entsteht ein Modellfahrplan. Die Einspeisevergütung ist zunächst -1 (nicht gesetzt); 0 W Planungsleistung/Netzgrenze verhindert ebenfalls eine versehentliche Aktivierung.
 
 Die geplante Batterieentladung im Hochtarif wird nur einmal berücksichtigt. Eine gemeinsame, reale WP-/Batterieoptimierung bleibt ein späterer Arbeitsschritt. [Alle Modellgrenzen und Feldreferenz](docs/release-0.17.0-beta.19.md) · [Fachliche Grundlagen Beta 18](docs/release-0.17.0-beta.18.md).
+
+### Lernanalyse und Optimierungsempfehlungen (Beta 23)
+
+Unter **Wärmestrategie → Lernanalyse und Optimierungsempfehlungen** können Raumregler- und Heizkurven-Prüfhinweise aktiviert werden. Die Raumlern-Funktion benötigt keine Pumpenrückmeldung. Pumpenanforderungen ermöglichen ergänzende indirekte Heizkreis-Hinweise; echte Messwerte und aktive Kurvenparameter liefern bessere Evidenz. Mit **Nur beobachten (keine Empfehlung)** in der Raumtabelle einzelne Räume ausschließen. Nach einer manuellen Änderung eine neue Vergleichskennung wählen, um vergleichbare Vorher-/Nachher-Fenster auszuwerten. Das EMS ändert weder KNX noch Heizkurven. [Einrichtung und Grenzen](docs/release-0.17.0-beta.23.md).
 
 ### Zentrale Raum- und Heizkreiszuordnung (Beta 22)
 

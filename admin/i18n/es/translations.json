@@ -849,5 +849,22 @@
   "Heating request scale": "Escala de demanda de calefacción",
   "0–100 % (percentage)": "0–100 % (porcentaje)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · valor bruto",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Seleccione la codificación real de todas las ID de demanda. Cambiar la escala reinicia las estadísticas de aprendizaje incompatibles. No se modifican los comandos de salida."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Seleccione la codificación real de todas las ID de demanda. Cambiar la escala reinicia las estadísticas de aprendizaje incompatibles. No se modifican los comandos de salida.",
+  "Observe only (no advice)": "Solo observar (sin recomendaciones)",
+  "Learning analysis and optimization advice": "Análisis del aprendizaje y recomendaciones de optimización",
+  "Enable learning advice (read-only)": "Activar recomendaciones de aprendizaje (solo lectura)",
+  "Comparison label": "Etiqueta de comparación",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Cambie la etiqueta al ajustar manualmente los parámetros para conservar una referencia comparable.",
+  "Summer operation ID (optional)": "ID de modo verano (opcional)",
+  "Heating circuit learning sources (optional)": "Fuentes de aprendizaje del circuito (opcionales)",
+  "Pump request ID": "ID de orden de bomba",
+  "Actual pump feedback ID": "ID de retorno real de bomba",
+  "Actual circuit flow temperature ID": "ID de temperatura real de ida del circuito",
+  "Actual circuit return temperature ID": "ID de temperatura real de retorno del circuito",
+  "Special heating request ID": "ID de demanda especial de calor",
+  "Active heating curve slope ID": "ID de pendiente de curva activa",
+  "Active heating curve level ID": "ID de nivel de curva activa",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Use mediciones reales para la curva, no órdenes de bomba ni consignas simuladas. Todas las fuentes son de solo lectura.",
+  "Room regulator advice": "Recomendaciones de reguladores de ambiente",
+  "Heating curve advice": "Recomendaciones de curva de calefacción"
 }

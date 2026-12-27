@@ -849,5 +849,22 @@
   "Heating request scale": "Heating request scale",
   "0–100 % (percentage)": "0–100 % (percentage)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %)",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.",
+  "Observe only (no advice)": "Observe only (no advice)",
+  "Learning analysis and optimization advice": "Learning analysis and optimization advice",
+  "Enable learning advice (read-only)": "Enable learning advice (read-only)",
+  "Comparison label": "Comparison label",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Change the label when manually adjusting settings to retain a comparable baseline.",
+  "Summer operation ID (optional)": "Summer operation ID (optional)",
+  "Heating circuit learning sources (optional)": "Heating circuit learning sources (optional)",
+  "Pump request ID": "Pump request ID",
+  "Actual pump feedback ID": "Actual pump feedback ID",
+  "Actual circuit flow temperature ID": "Actual circuit flow temperature ID",
+  "Actual circuit return temperature ID": "Actual circuit return temperature ID",
+  "Special heating request ID": "Special heating request ID",
+  "Active heating curve slope ID": "Active heating curve slope ID",
+  "Active heating curve level ID": "Active heating curve level ID",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.",
+  "Room regulator advice": "Room regulator advice",
+  "Heating curve advice": "Heating curve advice"
 }

@@ -849,5 +849,22 @@
   "Heating request scale": "Шкала запроса тепла",
   "0–100 % (percentage)": "0–100 % (процентное значение)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · исходное значение",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Выберите фактическое кодирование всех ID запроса тепла. Изменение шкалы сбрасывает несовместимую статистику обучения. Выходные команды не меняются."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Выберите фактическое кодирование всех ID запроса тепла. Изменение шкалы сбрасывает несовместимую статистику обучения. Выходные команды не меняются.",
+  "Observe only (no advice)": "Только наблюдение (без рекомендаций)",
+  "Learning analysis and optimization advice": "Анализ обучения и рекомендации по оптимизации",
+  "Enable learning advice (read-only)": "Включить рекомендации обучения (только чтение)",
+  "Comparison label": "Метка сравнения",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Измените метку при ручной настройке, чтобы сохранить сопоставимую базу.",
+  "Summer operation ID (optional)": "ID летнего режима (необязательно)",
+  "Heating circuit learning sources (optional)": "Источники обучения контура (необязательно)",
+  "Pump request ID": "ID команды насоса",
+  "Actual pump feedback ID": "ID фактической обратной связи насоса",
+  "Actual circuit flow temperature ID": "ID фактической температуры подачи контура",
+  "Actual circuit return temperature ID": "ID фактической температуры обратки контура",
+  "Special heating request ID": "ID особого запроса тепла",
+  "Active heating curve slope ID": "ID наклона активной отопительной кривой",
+  "Active heating curve level ID": "ID уровня активной отопительной кривой",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Для кривой используйте реальные измерения, а не команды насоса или расчётные уставки. Все источники доступны только для чтения.",
+  "Room regulator advice": "Рекомендации по комнатным регуляторам",
+  "Heating curve advice": "Рекомендации по отопительной кривой"
 }

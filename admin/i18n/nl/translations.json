@@ -849,5 +849,22 @@
   "Heating request scale": "Schaal warmtevraag",
   "0–100 % (percentage)": "0–100 % (percentagewaarde)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · ruwe waarde",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Kies de werkelijke ingangscodering voor alle warmtevraag-ID’s. Een schaalwijziging reset incompatibele leerstatistieken. Uitgangsopdrachten blijven ongewijzigd."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Kies de werkelijke ingangscodering voor alle warmtevraag-ID’s. Een schaalwijziging reset incompatibele leerstatistieken. Uitgangsopdrachten blijven ongewijzigd.",
+  "Observe only (no advice)": "Alleen observeren (geen advies)",
+  "Learning analysis and optimization advice": "Leeranalyse en optimalisatieadvies",
+  "Enable learning advice (read-only)": "Leeradvies activeren (alleen lezen)",
+  "Comparison label": "Vergelijkingslabel",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Wijzig het label bij handmatige instellingen om een vergelijkbare uitgangssituatie te behouden.",
+  "Summer operation ID (optional)": "Zomerbedrijf-ID (optioneel)",
+  "Heating circuit learning sources (optional)": "Leerbronnen verwarmingskring (optioneel)",
+  "Pump request ID": "ID pompaanvraag",
+  "Actual pump feedback ID": "ID werkelijke pompterugmelding",
+  "Actual circuit flow temperature ID": "ID werkelijke aanvoertemperatuur kring",
+  "Actual circuit return temperature ID": "ID werkelijke retourtemperatuur kring",
+  "Special heating request ID": "ID speciale warmtevraag",
+  "Active heating curve slope ID": "ID helling actieve stooklijn",
+  "Active heating curve level ID": "ID niveau actieve stooklijn",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Gebruik echte metingen voor stooklijnadvies, geen pompcommando’s of gesimuleerde doelen. Alle bronnen zijn alleen-lezen.",
+  "Room regulator advice": "Advies kamerregelaars",
+  "Heating curve advice": "Stooklijnadvies"
 }

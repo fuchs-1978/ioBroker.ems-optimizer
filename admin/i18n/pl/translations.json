@@ -849,5 +849,22 @@
   "Heating request scale": "Skala żądania grzania",
   "0–100 % (percentage)": "0–100 % (wartość procentowa)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · wartość surowa",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Wybierz rzeczywiste kodowanie wszystkich ID żądania grzania. Zmiana skali resetuje niezgodne statystyki uczenia. Polecenia wyjściowe pozostają bez zmian."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Wybierz rzeczywiste kodowanie wszystkich ID żądania grzania. Zmiana skali resetuje niezgodne statystyki uczenia. Polecenia wyjściowe pozostają bez zmian.",
+  "Observe only (no advice)": "Tylko obserwacja (bez zaleceń)",
+  "Learning analysis and optimization advice": "Analiza uczenia i zalecenia optymalizacji",
+  "Enable learning advice (read-only)": "Włącz zalecenia uczenia (tylko odczyt)",
+  "Comparison label": "Etykieta porównania",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Zmień etykietę przy ręcznej zmianie ustawień, aby zachować porównywalną bazę.",
+  "Summer operation ID (optional)": "ID trybu letniego (opcjonalnie)",
+  "Heating circuit learning sources (optional)": "Źródła uczenia obiegu grzewczego (opcjonalnie)",
+  "Pump request ID": "ID żądania pompy",
+  "Actual pump feedback ID": "ID rzeczywistej informacji zwrotnej pompy",
+  "Actual circuit flow temperature ID": "ID rzeczywistej temperatury zasilania obiegu",
+  "Actual circuit return temperature ID": "ID rzeczywistej temperatury powrotu obiegu",
+  "Special heating request ID": "ID specjalnego żądania grzania",
+  "Active heating curve slope ID": "ID nachylenia aktywnej krzywej grzewczej",
+  "Active heating curve level ID": "ID poziomu aktywnej krzywej grzewczej",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Użyj rzeczywistych pomiarów do zaleceń krzywej, nie poleceń pompy ani symulowanych nastaw. Wszystkie źródła są tylko do odczytu.",
+  "Room regulator advice": "Zalecenia regulatorów pokojowych",
+  "Heating curve advice": "Zalecenia krzywej grzewczej"
 }

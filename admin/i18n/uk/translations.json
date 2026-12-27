@@ -849,5 +849,22 @@
   "Heating request scale": "Шкала запиту тепла",
   "0–100 % (percentage)": "0–100 % (відсоткове значення)",
   "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · необроблене значення",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Оберіть фактичне кодування всіх ID запиту тепла. Зміна шкали скидає несумісну статистику навчання. Вихідні команди не змінюються."
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Оберіть фактичне кодування всіх ID запиту тепла. Зміна шкали скидає несумісну статистику навчання. Вихідні команди не змінюються.",
+  "Observe only (no advice)": "Лише спостереження (без рекомендацій)",
+  "Learning analysis and optimization advice": "Аналіз навчання та рекомендації з оптимізації",
+  "Enable learning advice (read-only)": "Увімкнути рекомендації навчання (лише читання)",
+  "Comparison label": "Мітка порівняння",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "Змініть мітку при ручному налаштуванні, щоб зберегти порівнянну базу.",
+  "Summer operation ID (optional)": "ID літнього режиму (необов’язково)",
+  "Heating circuit learning sources (optional)": "Джерела навчання контуру (необов’язково)",
+  "Pump request ID": "ID запиту насоса",
+  "Actual pump feedback ID": "ID фактичного зворотного зв’язку насоса",
+  "Actual circuit flow temperature ID": "ID фактичної температури подачі контуру",
+  "Actual circuit return temperature ID": "ID фактичної температури звороту контуру",
+  "Special heating request ID": "ID особливого запиту тепла",
+  "Active heating curve slope ID": "ID нахилу активної опалювальної кривої",
+  "Active heating curve level ID": "ID рівня активної опалювальної кривої",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Для кривої використовуйте фактичні вимірювання, а не команди насоса чи змодельовані уставки. Усі джерела лише для читання.",
+  "Room regulator advice": "Рекомендації для кімнатних регуляторів",
+  "Heating curve advice": "Рекомендації щодо опалювальної кривої"
 }

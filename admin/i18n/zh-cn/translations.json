@@ -849,5 +849,22 @@
   "Heating request scale": "供暖请求量程",
   "0–100 % (percentage)": "0–100 %（百分比）",
   "0–255 (255 = 100 %)": "0–255（255 = 100 %）· 原始值",
-  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "选择所有供暖请求 ID 的实际输入编码。改变量程会重置不兼容的学习统计。不会更改输出命令。"
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "选择所有供暖请求 ID 的实际输入编码。改变量程会重置不兼容的学习统计。不会更改输出命令。",
+  "Observe only (no advice)": "仅观察（无建议）",
+  "Learning analysis and optimization advice": "学习分析与优化建议",
+  "Enable learning advice (read-only)": "启用学习建议（只读）",
+  "Comparison label": "比较标记",
+  "Change the label when manually adjusting settings to retain a comparable baseline.": "手动调整参数时更改标记，以保留可比较的基准。",
+  "Summer operation ID (optional)": "夏季模式 ID（可选）",
+  "Heating circuit learning sources (optional)": "供暖回路学习数据源（可选）",
+  "Pump request ID": "泵请求 ID",
+  "Actual pump feedback ID": "泵实际反馈 ID",
+  "Actual circuit flow temperature ID": "回路实际供水温度 ID",
+  "Actual circuit return temperature ID": "回路实际回水温度 ID",
+  "Special heating request ID": "特殊供暖请求 ID",
+  "Active heating curve slope ID": "当前供暖曲线斜率 ID",
+  "Active heating curve level ID": "当前供暖曲线水平 ID",
+  "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "曲线建议应使用实际测量值，而非泵命令或模拟目标。所有数据源均为只读。",
+  "Room regulator advice": "房间调节器建议",
+  "Heating curve advice": "供暖曲线建议"
 }
