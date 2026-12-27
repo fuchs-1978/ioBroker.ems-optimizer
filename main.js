@@ -19,6 +19,7 @@ const ShadowHistory = require("./lib/shadow-history");
 const {SourcePowerHistory} = require("./lib/source-power-history");
 const {WeatherForecastHistory} = require("./lib/weather-forecast-history");
 const {RoomTemperatureHistory} = require("./lib/room-temperature-history");
+const {ThermalShadow} = require("./lib/thermal-shadow");
 const {AppliancePhases, appliancePowerSourceIds} = require("./lib/appliance-phases");
 const {historyCorrections} = require("./lib/appliance-load");
 const {createEngineContext} = require("./lib/engine-loader");
@@ -97,6 +98,7 @@ class EmsOptimizer extends utils.Adapter {
         this.sourcePowerHistory = new SourcePowerHistory(this);
         this.weatherForecastHistory = new WeatherForecastHistory(this);
         this.roomTemperatureHistory = new RoomTemperatureHistory(this);
+        this.thermalShadow = new ThermalShadow(this);
         this.appliancePhases = new AppliancePhases(this);
         this.marketPrices = new MarketPrices(this, {onUpdate: () => {
             if (this.engineContext && !this.unloading)
@@ -193,6 +195,7 @@ class EmsOptimizer extends utils.Adapter {
         this.sourcePowerHistoryInitialization = this.sourcePowerHistory.initialize().catch(error => this.warnDebug(error));
         this.weatherForecastHistoryInitialization = this.weatherForecastHistory.initialize().catch(error => this.warnDebug(error));
         this.roomTemperatureHistoryInitialization = this.roomTemperatureHistory.initialize().catch(error => this.warnDebug(error));
+        this.thermalShadowInitialization = this.thermalShadow.initialize().catch(error => this.warnDebug(error));
         await this.persistBatteryCadenceMigration();
         await this.persistGridTargetMigration();
     }
@@ -1345,6 +1348,7 @@ class EmsOptimizer extends utils.Adapter {
         this.sourcePowerHistory?.stop();
         this.weatherForecastHistory?.stop();
         this.roomTemperatureHistory?.stop();
+        this.thermalShadow?.stop();
         // Passive checkpoint starts independently of actuator stop queues.
         this.dailySummaryStop = this.dailySummary?.stop().catch(error => this.warnDebug(error));
         this.wallboxOutput.stopping = true;
