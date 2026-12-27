@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.19",
+    "version": "0.17.0-beta.20",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.20": {
+        "en": "Central room mapping across heating circuits; separate measured and nominal heat shares; passive isolated response learning.",
+        "de": "Zentrale Raumzuordnung über mehrere Heizkreise; getrennte gemessene und nominale Wärmeanteile; passives Lernen isolierter Heizreaktionen.",
+        "es": "Asignación central de habitaciones a circuitos; cuotas térmicas medidas y nominales separadas; aprendizaje pasivo.",
+        "fr": "Affectation centrale des pièces aux circuits ; parts thermiques mesurées et nominales distinctes ; apprentissage passif.",
+        "it": "Mappatura centrale delle stanze sui circuiti; quote termiche misurate e nominali distinte; apprendimento passivo.",
+        "nl": "Centrale kamertoewijzing aan verwarmingskringen; gemeten en nominale warmteverdeling apart; passief leren.",
+        "pl": "Centralne przypisanie pomieszczeń do obiegów; oddzielne zmierzone i nominalne udziały ciepła; uczenie pasywne.",
+        "pt": "Mapeamento central de divisões para circuitos; quotas térmicas medidas e nominais separadas; aprendizagem passiva.",
+        "ru": "Общая привязка комнат к контурам; раздельные измеренные и номинальные доли тепла; пассивное обучение.",
+        "uk": "Центральне зіставлення кімнат і контурів; окремі виміряні та номінальні частки тепла; пасивне навчання.",
+        "zh-cn": "集中配置房间与供暖回路，区分实测和标称热量份额，进行被动学习。"
+      },
       "0.17.0-beta.19": {
         "en": "Thermal preview (read-only) – Learning progress (calibrated rooms and COP bins).",
         "de": "Thermische Vorschau (nur lesend) – Lernfortschritt (kalibrierte Räume und COP-Bereiche).",
@@ -81,19 +94,6 @@
         "ru": "Дополнительное охлаждение от солнечной энергии по контурам пола с проверкой точки росы в каждом помещении. По умолчанию выключено.",
         "uk": "Додаткове охолодження від сонячної енергії за контурами підлоги з перевіркою точки роси в кожній кімнаті. Типово вимкнено.",
         "zh-cn": "可选的分回路光伏地板制冷，逐室检查露点。默认关闭。"
-      },
-      "0.17.0-beta.13": {
-        "de": "Bis zu fünf WPM-Heizkreise mit eigenen Temperaturverschiebungen und Vorheizzeiten. Neue Kreise bleiben ausgeschaltet.",
-        "en": "Support up to five WPM heating circuits with individual temperature shifts and lead times. New circuits default to off.",
-        "es": "Hasta cinco circuitos WPM con ajustes de temperatura y tiempos de precalentamiento individuales. Los nuevos circuitos están desactivados de forma predeterminada.",
-        "fr": "Jusqu’à cinq circuits WPM avec décalages de température et durées de préchauffage individuels. Les nouveaux circuits sont désactivés par défaut.",
-        "it": "Fino a cinque circuiti WPM con variazioni di temperatura e tempi di preriscaldamento individuali. I nuovi circuiti sono disattivati per impostazione predefinita.",
-        "nl": "Tot vijf WPM-verwarmingscircuits met eigen temperatuurverschuivingen en voorverwarmingstijden. Nieuwe circuits staan standaard uit.",
-        "pl": "Do pięciu obiegów WPM z osobnymi korektami temperatury i czasami podgrzewania. Nowe obiegi są domyślnie wyłączone.",
-        "pt": "Até cinco circuitos WPM com ajustes de temperatura e tempos de pré-aquecimento individuais. Os novos circuitos estão desativados por predefinição.",
-        "ru": "До пяти контуров WPM с индивидуальными поправками температуры и временем прогрева. Новые контуры по умолчанию отключены.",
-        "uk": "До п’яти контурів WPM з окремими змінами температури й часом попереднього нагрівання. Нові контури типово вимкнені.",
-        "zh-cn": "支持最多五个 WPM 供暖回路，可单独设置温度偏移和预热时间。新回路默认关闭。"
       }
     },
     "titleLang": {
@@ -897,7 +897,12 @@
     "thermalShadowPeakPenaltyCtPerKW": 1,
     "thermalShadowModulationPenaltyCt": 0.5,
     "thermalShadowBufferVolumeL": 0,
-    "thermalShadowBufferUsableDeltaK": 0
+    "thermalShadowBufferUsableDeltaK": 0,
+    "heatPumpCentralRoomsEnabled": false,
+    "heatPumpCentralRoomsUseForWpm": false,
+    "heatPumpCentralRooms": [],
+    "heatPumpRoomAssignments": [],
+    "thermalShadowCircuitMeters": []
   },
   "objects": [],
   "instanceObjects": [

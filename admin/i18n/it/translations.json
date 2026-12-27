@@ -806,5 +806,22 @@
   "Usable buffer temperature difference": "Differenza di temperatura utile del puffer",
   "Thermal preview status": "Stato dell’anteprima termica",
   "Learning progress (calibrated rooms and COP bins)": "Progresso di apprendimento (stanze calibrate e intervalli COP)",
-  "Existing object configuration (read-only)": "Configurazione esistente dell’oggetto (sola lettura)"
+  "Existing object configuration (read-only)": "Configurazione esistente dell’oggetto (sola lettura)",
+  "Also use central rooms for WPM control": "Usa anche le stanze centrali per il controllo WPM",
+  "Central room and circuit mapping": "Mappatura centrale di stanze e circuiti",
+  "Enable central room mapping": "Attiva la mappatura centrale delle stanze",
+  "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.": "Inserire ogni stanza una volta. Definire i valori di comfort. Includere tutte le stanze raffrescate e i sensori di umidità. Controllare l’anteprima WPM prima del cambio.",
+  "Heating circuit": "Circuito di riscaldamento",
+  "Nominal circuit share (%)": "Quota nominale del circuito (%)",
+  "Optional heating circuit heat meters": "Contatori termici opzionali dei circuiti",
+  "Physical rooms": "Stanze fisiche",
+  "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.": "Ripetere il nome della stanza per ogni circuito. Le quote per circuito sommano al massimo 100 %. Usare 0 se ignoto. Il feedback della valvola e i contatori termici sono opzionali; la posizione non misura il calore.",
+  "Response time (min)": "Tempo di risposta (min)",
+  "Room and circuit learning details": "Dettagli di apprendimento per stanza e circuito",
+  "Room and circuit learning status": "Stato di apprendimento di stanze e circuiti",
+  "Room assignments to heating circuits": "Assegnazione delle stanze ai circuiti di riscaldamento",
+  "Room heat output ID": "ID potenza termica stanza",
+  "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.": "Usare 0 per il tempo predefinito: 15 min per radiatori, 60 min per riscaldamento a pavimento. Il contatore misura la potenza termica, non elettrica.",
+  "Unit": "Unità",
+  "Valve feedback ID (%)": "ID feedback valvola (%)"
 }

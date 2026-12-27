@@ -29,7 +29,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ### What can be used today, and what is still being evaluated?
 
@@ -38,7 +38,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | Meter-based PV surplus control, battery, up to three vehicles, heating elements | Implemented control paths with separate permissions and device feedback; commission individually. |
 | Price-aware scheduling, morning minimum SoC, departure targets, off-peak load smoothing and appliance programmes | Implemented for the configured sources and enabled devices; a forecast is not a guarantee of available energy or a completed charge. |
 | Heat pump WPM/ISG comfort shifts | Optional preview and explicitly enabled setpoint control; local heat-pump protection remains responsible. |
-| Learned building response, COP and modulation scenarios | Read-only thermal shadow since Beta 18, configured in Admin since Beta 19; off by default. Model calibration and joint heat-pump/battery optimisation are still open. [Details](docs/release-0.17.0-beta.18.md) |
+| Learned building response, COP and modulation scenarios | Read-only thermal shadow since Beta 18, configured in Admin since Beta 19, with multi-circuit room mapping since Beta 20; off by default. Model calibration and joint heat-pump/battery optimisation are still open. [Details](docs/release-0.17.0-beta.18.md) |
 | Generic hardware support and catalogue admission | Compatibility depends on actual object mappings, hardware and firmware. See [integrations](#integrations) and the [open roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36). |
 
 ## Requirements
@@ -47,7 +47,7 @@ Use Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23
 
 ## Installation and setup
 
-In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. For example, on 27 December 2026 the npm tags `latest`, `beta` and `alpha` all point to 0.17.0-beta.17, while main contains Beta 18. Check the live npm version list before installing; no stable release is implied by the latest tag. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
+In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. The current development version on main is 0.17.0-beta.20. Check the live npm version list before installing; no stable release is implied by the latest tag. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
 
 Create an instance on first installation. After an install or update, check `ems-optimizer.0.System.Version` in **Objects**. In the rest of this guide, state names are relative to `ems-optimizer.0` unless a full ID is shown. Replace `0` with your instance number. [German setup guide](README.de.md#installation-und-aktualisierung)
 
@@ -74,6 +74,8 @@ Create an instance on first installation. After an install or update, check `ems
 ### Thermal preview (optional)
 
 Open **Heat pump** to map total electrical power and room sensors, then **Thermal strategy → Thermal preview (read-only)**. Select Admin settings, choose measured thermal output, actual compressor/space-heating status, outdoor and flow temperatures, and enter model parameters including feed-in compensation. Enable the preview explicitly, save and restart. Existing Beta 18 JSON settings remain effective unless Admin settings are selected; the old configuration is shown read-only before switching. The status and learning progress indicate missing sources or incomplete calibration. The preview never writes device commands and never credits the same battery discharge twice. [Setup and limitations](docs/release-0.17.0-beta.19.md).
+
+**Rooms with radiators and floor heating (Beta 20):** In **Heat pump → Central room and circuit mapping**, enable the optional central table, enter each physical room once, and assign it to every relevant circuit. Nominal shares refer to the total of each circuit (maximum 100%, 0 = unknown), not valve opening or the sum per room. Optional actual valve feedback and thermal power readings are read-only; add circuit meters and response times under **Thermal strategy**. Measured and nominal response statistics remain separate; simultaneous heating cannot establish independent responses. The central table only replaces WPM room selection after separate opt-in; first check the preview and all cooling/dew-point sensors. [Configuration and limitations](docs/release-0.17.0-beta.20.md).
 
 ## Energy dashboard and vehicle charging
 
@@ -153,6 +155,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md) · [Resource and write-load audit](docs/resource-audit-2026-12-27.md)
 
 ## Changelog
+
+### 0.17.0-beta.20 (2026-12-27)
+
+- Optional central physical rooms with multiple circuit assignments, nominal design shares and optional independent valve and heat-meter feedback. Radiator and floor heating have distinct model response times; passive measured and nominal isolated response learning stays separate. Existing WPM room selection and control permissions remain unchanged unless explicitly selected. [Configuration and limitations](docs/release-0.17.0-beta.20.md).
 
 ### 0.17.0-beta.19 (2026-12-27)
 

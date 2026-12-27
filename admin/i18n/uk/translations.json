@@ -806,5 +806,22 @@
   "Usable buffer temperature difference": "Корисна різниця температур буфера",
   "Thermal preview status": "Стан теплового прогнозу",
   "Learning progress (calibrated rooms and COP bins)": "Прогрес навчання (калібровані кімнати та діапазони COP)",
-  "Existing object configuration (read-only)": "Попередня конфігурація об’єкта (лише читання)"
+  "Existing object configuration (read-only)": "Попередня конфігурація об’єкта (лише читання)",
+  "Also use central rooms for WPM control": "Використовувати спільні кімнати також для керування WPM",
+  "Central room and circuit mapping": "Спільне зіставлення кімнат і контурів",
+  "Enable central room mapping": "Увімкнути спільне зіставлення кімнат",
+  "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.": "Вкажіть кожну кімнату один раз. Задайте значення комфорту. Включіть усі охолоджувані кімнати й датчики вологості. Перевірте попередній режим WPM перед перемиканням.",
+  "Heating circuit": "Опалювальний контур",
+  "Nominal circuit share (%)": "Номінальна частка контуру (%)",
+  "Optional heating circuit heat meters": "Необов’язкові теплолічильники контурів",
+  "Physical rooms": "Фізичні кімнати",
+  "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.": "Повторіть назву кімнати для кожного контуру. Сума часток контуру не перевищує 100 %. Вкажіть 0, якщо невідомо. Зворотний зв’язок клапана й теплолічильники необов’язкові; положення клапана не є тепловою потужністю.",
+  "Response time (min)": "Час реакції (хв)",
+  "Room and circuit learning details": "Дані навчання кімнат і контурів",
+  "Room and circuit learning status": "Стан навчання кімнат і контурів",
+  "Room assignments to heating circuits": "Прив’язка кімнат до опалювальних контурів",
+  "Room heat output ID": "ID теплової потужності кімнати",
+  "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.": "Вкажіть 0 для типового часу реакції: 15 хв для радіаторів, 60 хв для теплої підлоги. Теплолічильник вимірює теплову, а не електричну потужність.",
+  "Unit": "Одиниця",
+  "Valve feedback ID (%)": "ID зворотного зв’язку клапана (%)"
 }
