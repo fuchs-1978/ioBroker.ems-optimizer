@@ -834,8 +834,6 @@
   "Circuit B": "Obieg B",
   "Share A (%)": "Udział A (%)",
   "Share B (%)": "Udział B (%)",
-  "Heat request A ID (%)": "ID żądania grzania A (%)",
-  "Heat request B ID (%)": "ID żądania grzania B (%)",
   "Learn from existing heating (read-only)": "Uczenie z istniejącego ogrzewania (tylko odczyt)",
   "Outdoor temperature for existing heating (optional)": "Temperatura zewnętrzna dla istniejącego ogrzewania (opcjonalna)",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "Jeśli puste, użyj skonfigurowanego czujnika zewnętrznego. Pompa ciepła ani ciepłomierz nie są wymagane.",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "Nazwa obiegu grzewczego 3",
   "Name of heating circuit 4": "Nazwa obiegu grzewczego 4",
   "Name of heating circuit 5": "Nazwa obiegu grzewczego 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Jeden wiersz na pomieszczenie. Wybierz jeden lub dwa obiegi; 0 % oznacza nieznany udział. Żądania grzania to opcjonalne polecenia tylko do odczytu, nie zmierzone położenia zaworów. Dla więcej niż dwóch obiegów lub dodatkowych liczników użyj trybu zaawansowanego."
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Jeden wiersz na pomieszczenie. Wybierz jeden lub dwa obiegi; 0 % oznacza nieznany udział. Żądania grzania to opcjonalne polecenia tylko do odczytu, nie zmierzone położenia zaworów. Dla więcej niż dwóch obiegów lub dodatkowych liczników użyj trybu zaawansowanego.",
+  "Heat request A ID": "ID żądania grzania A",
+  "Heat request B ID": "ID żądania grzania B",
+  "Heating request scale": "Skala żądania grzania",
+  "0–100 % (percentage)": "0–100 % (wartość procentowa)",
+  "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · wartość surowa",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Wybierz rzeczywiste kodowanie wszystkich ID żądania grzania. Zmiana skali resetuje niezgodne statystyki uczenia. Polecenia wyjściowe pozostają bez zmian."
 }

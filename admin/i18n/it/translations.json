@@ -834,8 +834,6 @@
   "Circuit B": "Circuito B",
   "Share A (%)": "Quota A (%)",
   "Share B (%)": "Quota B (%)",
-  "Heat request A ID (%)": "ID richiesta A (%)",
-  "Heat request B ID (%)": "ID richiesta B (%)",
   "Learn from existing heating (read-only)": "Apprendere dal riscaldamento esistente (sola lettura)",
   "Outdoor temperature for existing heating (optional)": "Temperatura esterna per riscaldamento esistente (facoltativa)",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "Se vuoto, usare il sensore esterno configurato. Non servono pompa di calore o contatore termico.",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "Nome del circuito di riscaldamento 3",
   "Name of heating circuit 4": "Nome del circuito di riscaldamento 4",
   "Name of heating circuit 5": "Nome del circuito di riscaldamento 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Una riga per stanza. Scegliere uno o due circuiti; 0 % significa sconosciuto. Le richieste sono comandi facoltativi in sola lettura, non posizioni misurate delle valvole. Usare l’assegnazione avanzata per più di due circuiti o contatori aggiuntivi."
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "Una riga per stanza. Scegliere uno o due circuiti; 0 % significa sconosciuto. Le richieste sono comandi facoltativi in sola lettura, non posizioni misurate delle valvole. Usare l’assegnazione avanzata per più di due circuiti o contatori aggiuntivi.",
+  "Heat request A ID": "ID richiesta A",
+  "Heat request B ID": "ID richiesta B",
+  "Heating request scale": "Scala della richiesta di riscaldamento",
+  "0–100 % (percentage)": "0–100 % (percentuale)",
+  "0–255 (255 = 100 %)": "0–255 (255 = 100 %) · valore grezzo",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Selezionare la codifica reale di tutti gli ID di richiesta. La modifica della scala azzera le statistiche di apprendimento incompatibili. I comandi di uscita restano invariati."
 }

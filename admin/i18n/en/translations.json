@@ -834,8 +834,6 @@
   "Circuit B": "Circuit B",
   "Share A (%)": "Share A (%)",
   "Share B (%)": "Share B (%)",
-  "Heat request A ID (%)": "Heat request A ID (%)",
-  "Heat request B ID (%)": "Heat request B ID (%)",
   "Learn from existing heating (read-only)": "Learn from existing heating (read-only)",
   "Outdoor temperature for existing heating (optional)": "Outdoor temperature for existing heating (optional)",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "Name of heating circuit 3",
   "Name of heating circuit 4": "Name of heating circuit 4",
   "Name of heating circuit 5": "Name of heating circuit 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry."
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.",
+  "Heat request A ID": "Heat request A ID",
+  "Heat request B ID": "Heat request B ID",
+  "Heating request scale": "Heating request scale",
+  "0–100 % (percentage)": "0–100 % (percentage)",
+  "0–255 (255 = 100 %)": "0–255 (255 = 100 %)",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed."
 }

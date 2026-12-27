@@ -834,8 +834,6 @@
   "Circuit B": "回路 B",
   "Share A (%)": "份额 A (%)",
   "Share B (%)": "份额 B (%)",
-  "Heat request A ID (%)": "供暖请求 A ID (%)",
-  "Heat request B ID (%)": "供暖请求 B ID (%)",
   "Learn from existing heating (read-only)": "利用现有供暖学习（只读）",
   "Outdoor temperature for existing heating (optional)": "现有供暖的室外温度（可选）",
   "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.": "留空时使用已配置的室外温度传感器。无需热泵或热量表。",
@@ -845,5 +843,11 @@
   "Name of heating circuit 3": "供暖回路名称 3",
   "Name of heating circuit 4": "供暖回路名称 4",
   "Name of heating circuit 5": "供暖回路名称 5",
-  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "每个房间一行。选择一个或两个供暖回路；0 % 表示未知。供暖请求为可选的只读命令，并非实测阀门位置。超过两个回路或附加热量表请使用高级录入。"
+  "One row per room. Choose one or two heating circuits; 0 % means unknown. Heat request IDs are optional read-only commands, not measured valve positions. For more than two circuits or additional meters, use advanced entry.": "每个房间一行。选择一个或两个供暖回路；0 % 表示未知。供暖请求为可选的只读命令，并非实测阀门位置。超过两个回路或附加热量表请使用高级录入。",
+  "Heat request A ID": "供暖请求 A ID",
+  "Heat request B ID": "供暖请求 B ID",
+  "Heating request scale": "供暖请求量程",
+  "0–100 % (percentage)": "0–100 %（百分比）",
+  "0–255 (255 = 100 %)": "0–255（255 = 100 %）· 原始值",
+  "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.": "选择所有供暖请求 ID 的实际输入编码。改变量程会重置不兼容的学习统计。不会更改输出命令。"
 }

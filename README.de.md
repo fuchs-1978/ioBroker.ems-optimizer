@@ -37,7 +37,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](docs/release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta 22 – KNX-Heizanforderung skalieren](docs/release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](docs/release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Was das EMS kann – und was noch in Entwicklung ist
 
@@ -59,7 +59,7 @@ Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-**Versionsstand auf GitHub:** 0.17.0-beta.21. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
+**Versionsstand auf GitHub:** 0.17.0-beta.22. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
@@ -469,11 +469,11 @@ Dieser Abschnitt ist optional und nur sinnvoll, wenn eine Wärmepumpe mit passen
 
 Die geplante Batterieentladung im Hochtarif wird nur einmal berücksichtigt. Eine gemeinsame, reale WP-/Batterieoptimierung bleibt ein späterer Arbeitsschritt. [Alle Modellgrenzen und Feldreferenz](docs/release-0.17.0-beta.19.md) · [Fachliche Grundlagen Beta 18](docs/release-0.17.0-beta.18.md).
 
-### Zentrale Raum- und Heizkreiszuordnung (Beta 21)
+### Zentrale Raum- und Heizkreiszuordnung (Beta 22)
 
 Unter **Wärmepumpe → Zentrale Raum- und Heizkreiszuordnung** die zentrale Raumzuordnung aktivieren. Bei **Raumeingabe → Eine Zeile je Raum** je Raum Temperatur, optional Feuchte, Komfortwerte und bis zu zwei Heizkreise (A/B) mit Rolle und Nennanteil angeben. 0 % bedeutet unbekannt, die Summe je Kreis darf höchstens 100 % sein. Für zusätzliche Kreise oder echte Ventil-/Wärmemessungen gibt es die erweiterte Zuordnung. Kompatible bisherige Zuordnungen werden automatisch übernommen; komplexe bleiben unverändert.
 
-**Aus bestehender Heizung lernen (nur lesend)** kann ohne Wärmepumpe, Modbus oder Wärmezähler eingeschaltet werden. Dazu die optionalen KNX-Raum-Sollwerte und Heizanforderungen in Prozent zuordnen und den vorhandenen Außentemperaturfühler verwenden. Das EMS beobachtet getrennt nach Heizanforderung, Außentemperatur und Raum Temperaturänderungen. Die Anforderung ist keine gemessene Leistung oder Ventilposition; das Lernmodell gibt keine Stellbefehle und beeinflusst den produktiven Plan nicht.
+**Aus bestehender Heizung lernen (nur lesend)** kann ohne Wärmepumpe, Modbus oder Wärmezähler eingeschaltet werden. Dazu die optionalen KNX-Raum-Sollwerte und Heizanforderungen in Prozent zuordnen und den vorhandenen Außentemperaturfühler verwenden. Unter **Skalierung der Heizanforderung** den tatsächlichen Wertebereich aller zugeordneten Anforderungen wählen: 0–100 % (Standard) oder 0–255 (255 = 100 %). Beim Wechsel werden inkompatible Lernstatistiken verworfen. Das EMS beobachtet getrennt nach Heizanforderung, Außentemperatur und Raum Temperaturänderungen. Die Anforderung ist keine gemessene Leistung oder Ventilposition; das Lernmodell gibt keine Stellbefehle und beeinflusst den produktiven Plan nicht.
 
 Die thermische WP-Vorschau mit gemessener Wärmeleistung bleibt ein separater Schritt. **Zentrale Räume auch für WPM-Regelung nutzen** erst nach bestätigter Heizkreiszuordnung, vollständiger Kühl-/Taupunktabdeckung und WPM-Vorschau einschalten. [Einrichtung, Lernstatus und Grenzen](docs/release-0.17.0-beta.21.md).
 
