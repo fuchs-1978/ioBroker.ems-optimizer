@@ -1161,3 +1161,10 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 - **Wärmepumpe**: heatPumpCentralRoomsEnabled (aus), heatPumpCentralRoomsUseForWpm (aus), heatPumpCentralRooms (Raumname, Temperatur-/Feuchte-ID, Heiz-, Heizobergrenze und Kühlziel), heatPumpRoomAssignments (Raumname, HK1–HK5, Rolle, Nennanteil am jeweiligen Kreis, Ventilrückmeldung, Raumwärmeleistung und Einheit). Objekt-IDs in Tabellen vollständig eingeben.
 - **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
+
+### Vereinfachte Raumzuordnung und Lernen der Bestandsheizung (Beta 21)
+
+- **Raumeingabe**: automatisch (bestehende Einstellungen), eine Zeile je Raum oder erweiterte Zuordnung.
+- **Räume und Heizkreise**: Temperatur-/Feuchte-ID, optional aktueller Raum-Sollwert, Komfortwerte, Heizkreis A/B, jeweilige Rolle und Anteil, optional Heizanforderung A/B ID (%).
+- **Aus bestehender Heizung lernen (nur lesend)**: unabhängig von der WP-Vorschau. Außentemperatur für Bestandsheizung optional; leer verwendet den vorhandenen Außentemperaturfühler.
+- **Lernstatus Bestandsheizung**: `Debug.ExistingHeating.Status`; Details und begrenzte Lernaggregate unter `Debug.ExistingHeating.Learning_JSON`. Keine Wärmeleistungs-/COP-Messung, keine Steuerung. [Details](release-0.17.0-beta.21.md).
