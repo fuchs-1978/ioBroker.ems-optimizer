@@ -24,6 +24,7 @@ function adapter(adapterCore = {}) {
     const instance = adapterModule.exports();
     instance.setStateAsync = async () => {};
     instance.setObjectNotExistsAsync = async () => {};
+    instance.getObjectListAsync = async () => ({rows: []});
     instance.getStateAsync = async () => null;
     return instance;
 }
@@ -1292,6 +1293,28 @@ for(const failed of [true,false])test('SQL shutdown drain failure or unknown com
     a.decisionRecordJournal={close:async()=>{closed=true;}};
     await a.prepareUnload({allowHandoff:false});assert.equal(closed,true);
     assert.ok(warnings.some(message=>/drain failure|verification fence retained/.test(message)));
+});
+
+for (const fail of [false, true]) test('early shutdown creates checkpoint metadata before writing SQL diagnostics: ' + fail, async () => {
+    const a = adapter(), objects = new Map(), writes = [];
+    const checkpoint = 'Debug.Shadow.RecordSQLFailures_JSON';
+    a.wallboxOutput.waitForIdle = async () => {};
+    a.wallboxOutput.stopAll = async () => {};
+    a.getForeignObjectAsync = async () => null;
+    a.setObjectNotExistsAsync = async (id, object) => {
+        if (fail && id === checkpoint) throw new Error('object DB unavailable');
+        objects.set(id, object);
+    };
+    a.setStateAsync = async (id, state) => {
+        if (id === checkpoint) {
+            assert.equal(objects.get(id)?.type, 'state');
+            assert.equal(objects.get('Debug.Shadow')?.type, 'folder');
+            writes.push(state.val);
+        }
+    };
+    a.decisionRecordDelivery = {stop() {}, queryFailures: {report: () => ({failures: []})}};
+    await a.prepareUnload({allowHandoff: false});
+    assert.deepEqual(writes, fail ? [] : ['{"failures":[]}']);
 });
 
 async function queuedGroupBattery() {
