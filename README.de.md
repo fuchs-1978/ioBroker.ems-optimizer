@@ -8,6 +8,23 @@
 
 **Beta für Testinstallationen.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
 
+## Einstieg ohne Vorkenntnisse
+
+Ein EMS (Energiemanagementsystem) verbindet die vorhandenen Geräte in ioBroker und entscheidet, wann es sinnvoll ist, Strom zu verbrauchen, zu speichern oder einzuspeisen. Du musst nicht alle Funktionen benutzen. Der Adapter ersetzt weder die Geräteadapter noch die Schutzfunktionen deiner Anlage.
+
+**Für den Anfang reichen:** eine funktionierende ioBroker-Installation, ein Stromzähler am Hausanschluss mit Bezug und Einspeisung sowie die aktuelle PV-Leistung in Watt (W). Du brauchst zunächst weder Batterie noch Elektroauto, Wärmepumpe, dynamischen Tarif oder SQL-Historie.
+
+| Reihenfolge | Was du tun musst | Woran du erkennst, dass es funktioniert |
+| --- | --- | --- |
+| 1. Installieren | Über den benutzerdefinierten Installationsdialog das npm-Paket wählen. | Instanz läuft; `System.Version` zeigt die gestartete Version. |
+| 2. Nur messen | Netzbezug, Einspeisung und PV zuordnen. Alle Stellfreigaben bleiben aus. | Die Werte stimmen mit Zähler und Wechselrichter überein. |
+| 3. Ein Gerät hinzufügen | Nur bei einem vorhandenen Gerät Messwerte, Status und echte elektrische Grenzen hinterlegen. | Die Istwerte stimmen; es werden noch keine EMS-Befehle ausgelöst. |
+| 4. Fahrplan ergänzen | Historie, Wetter/PV-Prognose und zunächst einen Festpreis oder deinen tatsächlichen Tarif einrichten. | `Plan.Valid` und die Plananzeige geben den nachvollziehbaren Status an. |
+| 5. Kontrolliert freigeben | Nur einen Ausgang freigeben, bestehende konkurrierende Regler für diesen Ausgang beenden und anschließend Auftrag, Bestätigung, Istleistung sowie Stopp prüfen. | Der reale Verbraucher reagiert erwartungsgemäß; erst dann weitere Geräte ergänzen. |
+
+[Zur ausführlichen Schritt-für-Schritt-Anleitung mit Beispielwerten](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Begriffe und Einheiten](#so-liest-man-die-admin-anleitung)
+
+
 Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei Fahrzeugen, Wärme und Haushaltsgeräten auf die nächsten 48 Stunden. Jede Viertelstunde hat eine PV-Prognose, eine erwartete Hauslast und bei eingerichteten Tarifen einen Preis. Die **Echtzeitregelung** prüft am Netzanschluss, welche Leistung jetzt verfügbar ist. Zieht eine Wolke vor die PV-Anlage, kann ein geplanter Ladevorgang deshalb mit weniger Strom weiterlaufen.
 
 ### Was möchtest du tun?
@@ -15,20 +32,34 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Aufgabe | Hier geht es weiter |
 | --- | --- |
 | Zum ersten Mal einrichten | [Installieren](#installation-und-aktualisierung) · [Erste Messwerte und Freigaben](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Alle 19 Admin-Reiter](#die-admin-reiter-in-bildschirmreihenfolge) |
-| Strombezug und Preise verstehen | [Historie und Prognose](#admin-historie-und-prognose) · [Tarifzeiten und Modul 3](#admin-preise--tarife) · [Energiefluss-Dashboard](#energiefluss-dashboard) |
+| Strombezug und Preise verstehen | [Historie und Prognose](#admin-historie-und-prognose) · [Tarifzeiten und Modul 3](#admin-preise-und-tarife) · [Energiefluss-Dashboard](#energiefluss-dashboard) |
 | Auto und Batteriespeicher abstimmen | [Ladeziele](#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Warum wartet mein Auto?](#start-stopp-übergabe-und-phasenwechsel) · [Speicherreserve](#entladegrenzen-und-fahrzeugvorrang) |
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
 **Neu auf GitHub** · [Beta-Version](docs/release-0.17.0-beta.18.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
+## Was das EMS kann – und was noch in Entwicklung ist
+
+| Bereich | Derzeitiger Funktionsstand |
+| --- | --- |
+| PV, Speicher, bis zu drei Fahrzeuge und Heizstäbe | Messwertbasierte Leistungszuteilung mit separaten Freigaben, Rückmeldungen und Anlagen-/Phasengrenzen. |
+| Zeitvariable Strompreise und Netzentgelte | 48-Stunden-Fahrplan, Mindest- und Abfahrts-SoC, Verteilung der notwendigen Nachtladung im NT (Niedertarif) unter Berücksichtigung anderer geplanter Lasten. Ein nicht erreichbares Ziel bleibt ein Engpass, kein Versprechen. |
+| Haushaltsgeräte | Beobachten und Lernen von Programmlasten, optionaler zeitgesteuerter Start geeigneter Geräte und Berücksichtigung ihrer Last im Plan. |
+| Wärmepumpe WPM/ISG | Vorschau und separat freigegebene Komfort-/Sollwertverschiebung für Heizkreise und Warmwasser; die Wärmepumpe behält ihre eigene Regelung und Schutzfunktionen. |
+| Thermisches Lernen und gemeinsame WP-/Batterieoptimierung | Beta 18 liefert die erste rein passive Modellvorschau. Kalibrierung anhand echter Messdaten und eine gemeinsame produktive Optimierung sind noch offen. |
+
+Nicht jedes Gerät ist automatisch kompatibel. Die vorhandenen unterstützten Steuerpfade benötigen passende Datenpunkte, bestätigte Rückmeldungen und eine Inbetriebnahme vor Ort. [Geräte und Schnittstellen](README.md#integrations) · [Offene Arbeiten](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
+
 ## Thermische Vorschau (Beta 18)
 
-Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md) lernt aus echten WP- und Raummesswerten. Sie bewertet Wärmekosten, Modulation und mögliche Zusatzlast im bestehenden Fahrzeug-, Speicher- und Haushaltsplan. Sie verändert keine Sollwerte.
+Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md) lernt aus echten WP- und Raummesswerten. Sie bewertet Wärmekosten, Modulation und mögliche Zusatzlast im bestehenden Fahrzeug-, Speicher- und Haushaltsplan. Sie verändert keine Sollwerte. Die geplante Batterieentladung im Hochtarif wird aus dem bestehenden Netzplan übernommen und nicht ein zweites Mal für die WP gutgeschrieben. Die Vorschau ist standardmäßig aus und erfordert gültige gekoppelte Strom-, Wärme-, Temperatur- und Betriebsdaten. [Messquellen und Freigabe](docs/release-0.17.0-beta.18.md#messung-und-lernen) · [Fachlicher Hintergrund](docs/thermal-flexibility-podcast-2026-12-27.md).
 
 ## Installation und Aktualisierung
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
+
+**Versionsstand vom 27.12.2026:** Auf npm zeigen `latest`, `beta` und `alpha` auf **0.17.0-beta.17**. Auf GitHub ist **0.17.0-beta.18** auf main. Der npm-Kanal `latest` ist hier noch eine Vorabversion, keine Stable-Freigabe. Prüfe bei einer späteren Installation die aktuelle Paketliste.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
@@ -187,7 +218,7 @@ Die **Master-Freigabe für konfigurierte reale Ausgänge** erlaubt grundsätzlic
 1. Prüfe die Messung des betroffenen Geräts bei ausgeschaltetem Master. Der Schattenbetrieb modelliert eine Wallboxreaktion für die Diagnose.
 2. Kläre, wer den Strom-, Leistungs- oder Startdatenpunkt schreibt. Beende konkurrierende Stellskripte des betreffenden Ausgangs. Getrennte Mess-, Schutz- und gegebenenfalls Phasen- oder Pumpenfunktionen bleiben entsprechend ihrer Zuordnung in Betrieb.
 3. Setze die nötigen Freigaben für **einen** Ausgang und beobachte bei niedriger Inbetriebnahmegrenze Auftrag, Bestätigung und gemessene Wirkung. Prüfe auch den Stopp und die elektrische Ruhe.
-4. Soll ein anderer Regler übernehmen, nimm die EMS-Freigabe zurück und deaktiviere gegebenenfalls den EMS-Phasenfolger gemäß seiner Anleitung. Gib den Folgeregler erst nach bestätigtem Stopp frei. `OutputOwned` beschreibt die Zuständigkeit im EMS. Für die Abschaltung brauchst du die Geräterückmeldung und die elektrische Messung. [Freigaben](docs/admin-reference.de.md#admin-allgemein) · [Phasenfolger](docs/phase-follower-v2.md)
+4. Soll ein anderer Regler übernehmen, nimm die EMS-Freigabe zurück und deaktiviere gegebenenfalls den EMS-Phasenfolger gemäß seiner Anleitung. Gib den Folgeregler erst nach bestätigtem Stopp frei. `OutputOwned` beschreibt die Zuständigkeit im EMS. Für die Abschaltung brauchst du die Geräterückmeldung und die elektrische Messung. [Freigaben](docs/admin-reference.de.md#admin-allgemein) · [Phasenfolger](docs/phase-follower-v3.md)
 
 ## Admin: Netzanschluss / §14a / EEBUS
 
@@ -334,7 +365,7 @@ Lädt im Parallelbetrieb ein Auto allein bis zum Mindest-SoC und schwankt der ve
 
 Bei einer Lücke in den Leistungsmeldungen der go-e-Wallboxen kann ein bereits ladendes Fahrzeug mit seinem bestätigten Strom weiterladen. Das EMS reserviert die Leistung und prüft Netzbezug, Einspeisung, jede Hausanschlussphase und die Netzbetreibergrenzen. Sind diese Prüfungen erfolgreich, hält die Wallbox den Strom bis zur nächsten gültigen Zuteilung. [Beispiel mit dem EQV bei 6 A](docs/release-0.17.0-alpha.333.md)
 
-Aktiviere nach dem Zuordnen **Regelfreigabe Wallbox N** und **Wallboxausgang freigeben** mit passender **Stromgrenze für die produktive Inbetriebnahme**. Prüfe unter `Devices.WallboxN` den Auftrag und die Bestätigung und am Messwert den tatsächlichen Ladestrom. Wartet das nächste Fahrzeug, muss die bisherige Leistung zuerst physisch reduziert oder beendet und das Budget freigegeben sein. [Wallbox-Felder und Abnahmeschritte](docs/admin-reference.de.md#admin-wallbox-0-1-und-2) · [Phasenfolger](docs/phase-follower-v2.md)
+Aktiviere nach dem Zuordnen **Regelfreigabe Wallbox N** und **Wallboxausgang freigeben** mit passender **Stromgrenze für die produktive Inbetriebnahme**. Prüfe unter `Devices.WallboxN` den Auftrag und die Bestätigung und am Messwert den tatsächlichen Ladestrom. Wartet das nächste Fahrzeug, muss die bisherige Leistung zuerst physisch reduziert oder beendet und das Budget freigegeben sein. [Wallbox-Felder und Abnahmeschritte](docs/admin-reference.de.md#admin-wallbox-0-1-und-2) · [Phasenfolger](docs/phase-follower-v3.md)
 
 ## Admin: Wallbox 1 – EQV
 
@@ -514,7 +545,7 @@ Bei einem Störungsbericht helfen laufende Version, Uhrzeit mit Zeitzone, Gerät
 | `cpu` und `eventLoopLag` | CPU-Auslastung und Verzögerung bei der Verarbeitung von Ereignissen. Vergleiche mehrere Messpunkte bei gleicher Geräteaktivität. |
 | `uptime` (s), `compactMode` | Laufzeit seit dem letzten Start und Information darüber, ob der Adapter in einem gemeinsamen Prozess läuft. |
 
-Für einen Versionsvergleich erfasse mehrere Messungen unter ähnlichen Bedingungen, etwa nach abgeschlossenem Historienaufbau bei vergleichbarer Wallboxaktivität. Ein Neustart unterbricht die Messreihe. Für einen Rückblick brauchst du bereits aufgezeichnete Prozesswerte. Die Byte-Angaben in `ems-optimizer.0.Debug.Shadow.RecordJournalStatus` beschreiben die Journaldateien auf dem Datenträger. [Historienaufbau und Recorder-Diagnose](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) · [Speichervergleich für Alpha 358](docs/release-0.17.0-alpha.358.md)
+Für einen Versionsvergleich erfasse mehrere Messungen unter ähnlichen Bedingungen, etwa nach abgeschlossenem Historienaufbau bei vergleichbarer Wallboxaktivität. Ein Neustart unterbricht die Messreihe. Für einen Rückblick brauchst du bereits aufgezeichnete Prozesswerte. Die Byte-Angaben in `ems-optimizer.0.Debug.Shadow.RecordJournalStatus` beschreiben die Journaldateien auf dem Datenträger. [Historienaufbau und Recorder-Diagnose](docs/admin-reference.de.md#diagnose-sql-und-datenqualität) · [Speichervergleich für Alpha 358](docs/release-0.17.0-alpha.358.md) · [Aktuelle Ressourcenprüfung und Optimierungsansätze](docs/resource-audit-2026-12-27.md)
 
 ### Aufzeichnung und SQL prüfen
 
@@ -537,6 +568,8 @@ Das EMS legt die Entscheidungen zuerst lokal ab. Danach veröffentlicht es Paket
 Die jüngsten Änderungen stehen mit Datum und Link zum jeweiligen Versionshinweis im englischen Changelog. Die Versionshinweise erläutern die Betriebsbedingungen und enthalten Rechen- oder Messbeispiele. [Aktuelles Changelog](README.md#changelog) · [Ältere Versionshinweise](CHANGELOG_OLD.md#deutsche-versionshistorie)
 
 ## Offene Arbeiten
+
+Die [Ressourcenprüfung vom 27.12.2026](docs/resource-audit-2026-12-27.md) dokumentiert Datenpunktgrößen, vorhandene Schreiboptimierungen und priorisierte nächste Verbesserungen. Sie ist keine neue Regelungsfreigabe.
 
 Die Roadmap ordnet offene Funktionen und Anlagenprüfungen den zuständigen Issues zu und verlinkt die abgeschlossenen Tagesberichte. Die Einrichtung im Browser und die Diagnoseanzeigen werden in der Admin-Abnahme verfolgt. [Roadmap #36](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36) · [Admin-Abnahme #26](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/26)
 

@@ -10,7 +10,16 @@
 
 EMS Optimizer coordinates home battery storage, up to three EVs, heating and appliances. It uses measured power, solar forecasts and electricity prices to decide when to charge, heat or wait.
 
-**Beta for test installations.** You can check the measurements and the proposed plan with all outputs disabled.
+**Beta for test installations.** The safest first step is to observe your system without allowing any device commands. You do not need a battery, an electric car, a heat pump, a dynamic tariff or an existing SQL history to begin.
+
+### New to EMS?
+
+- **EMS** means energy management system: the adapter runs inside ioBroker and coordinates devices that your existing adapters can already read or control. It does not replace the device drivers or electrical protection.
+- **Start with just the meter and PV.** A grid meter at the house connection tells the EMS whether electricity is being imported or exported; the inverter tells it how much PV is being generated. These are live power readings in watts (W), not energy counters in kWh.
+- **Observe first, control later.** Add only equipment you actually own. Leave the master and individual device write releases off until the readings and limits are verified. No sample object IDs, currents or temperatures are universal.
+- **Then add a plan.** History, solar forecasts and prices improve scheduling; a fixed electricity price is enough to get started. A new installation may need time to build its history.
+
+[Start the guided setup below](#from-the-grid-meter-to-the-first-device) · [Detailed German walkthrough including expected readings](README.de.md#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät)
 
 ## How it works
 
@@ -20,7 +29,17 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.18.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta 18 (thermal shadow)](docs/release-0.17.0-beta.18.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+
+### What can be used today, and what is still being evaluated?
+
+| Use case | Status |
+| --- | --- |
+| Meter-based PV surplus control, battery, up to three vehicles, heating elements | Implemented control paths with separate permissions and device feedback; commission individually. |
+| Price-aware scheduling, morning minimum SoC, departure targets, off-peak load smoothing and appliance programmes | Implemented for the configured sources and enabled devices; a forecast is not a guarantee of available energy or a completed charge. |
+| Heat pump WPM/ISG comfort shifts | Optional preview and explicitly enabled setpoint control; local heat-pump protection remains responsible. |
+| Learned building response, COP and modulation scenarios | Beta 18 thermal shadow, off by default and read-only with respect to devices. Model calibration and joint heat-pump/battery optimisation are still open. [Details](docs/release-0.17.0-beta.18.md) |
+| Generic hardware support and catalogue admission | Compatibility depends on actual object mappings, hardware and firmware. See [integrations](#integrations) and the [open roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36). |
 
 ## Requirements
 
@@ -28,7 +47,7 @@ Use Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23
 
 ## Installation and setup
 
-In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
+In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. For example, on 27 December 2026 the npm tags `latest`, `beta` and `alpha` all point to 0.17.0-beta.17, while main contains Beta 18. Check the live npm version list before installing; no stable release is implied by the latest tag. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
 
 Create an instance on first installation. After an install or update, check `ems-optimizer.0.System.Version` in **Objects**. In the rest of this guide, state names are relative to `ems-optimizer.0` unless a full ID is shown. Replace `0` with your instance number. [German setup guide](README.de.md#installation-und-aktualisierung)
 
@@ -45,7 +64,7 @@ Create an instance on first installation. After an install or update, check `ems
 | Device | Inputs and control |
 | --- | --- |
 | Grid and generation | Map grid import, export and phase measurements from a meter such as the SMA Energy Meter. Add measured PV inverter output, optional CHP and operator limits. Monthly PV correction factors apply separately to each forecast array. [Grid and operator limits](README.de.md#admin-netzanschluss--14a--eebus) · [PV correction](README.de.md#admin-pv-korrektur) |
-| Up to three go-e wallboxes | Configure connection state, current, power, SoC, charging limits and feedback for each car. Several cars can charge in parallel within the available power and phase limits. Dynamic phase switching uses a separately installed follower script. [Wallbox setup](README.de.md#admin-wallboxen-allgemein) · [Phase follower](docs/phase-follower-v2.md) |
+| Up to three go-e wallboxes | Configure connection state, current, power, SoC, charging limits and feedback for each car. Several cars can charge in parallel within the available power and phase limits. Dynamic phase switching uses a separately installed follower script. [Wallbox setup](README.de.md#admin-wallboxen-allgemein) · [Phase follower, revision 3](docs/phase-follower-v3.md) |
 | SunEnergy XT500 battery | Charge and discharge one to three heads. Each head reports a setpoint (`GS`) and measured AC power (`GP`). The EMS can reserve energy for a high-price window, charge during an authorized cheap window or share PV with a vehicle according to the current storage target. [Battery setup and limits](README.de.md#admin-batteriespeicher) |
 | my-PV heaters | Domestic hot water and the heating buffer each use a separate power command and feedback. Check tank temperatures, available power and releases before commissioning the heaters. [Hot water](README.de.md#admin-warmwasser-heizstab) · [Heating buffer](README.de.md#admin-heizpuffer) |
 | Heat pump | Preview optional Stiebel WPM/ISG comfort setpoints for up to five heating circuits and hot water. Separate write permission enables tariff and PV shifts. During confirmed cooling, individual floor circuits can lower their flow targets on PV surplus with independent local condensation protection. SG Ready stays advisory. [Heat-pump setup](README.de.md#admin-wärmepumpe) |
@@ -93,7 +112,7 @@ In the wallbox state paths below, replace `N` with `0`, `1` or `2`.
 | A device is planned but idle | Compare `Plan.Valid`, `Control.Valid`, `Control.Status` and the device's output status. For a battery setpoint conflict, check each head's fresh `GS` and `GP` and `Devices.Battery.OutputStatus`. [Battery feedback and restart](docs/admin-reference.de.md#live-regelung-des-speichers) |
 | The heat pump stays at its normal setting | Check preview mode, room temperature, tariff, PV and the actual WPM reading for the selected circuit. [WPM setup](docs/heatpump-preparation.md) |
 | The recorded day has a gap | Check the queue, the time of the last successful append and the SQL readback for that interval. [Recording and SQL](#recording-and-sql) |
-| RAM or CPU usage rises | Compare `memRss`, `memHeapUsed`, `cpu` and `uptime` under `system.adapter.ems-optimizer.0` with similar device activity and `History.Building`. [Benchmark and limitations](docs/release-0.17.0-alpha.371.md) |
+| RAM or CPU usage rises | Compare `memRss`, `memHeapUsed`, `cpu` and `uptime` under `system.adapter.ems-optimizer.0` with similar device activity and `History.Building`. [Benchmark and limitations](docs/release-0.17.0-alpha.371.md) · [Resource audit](docs/resource-audit-2026-12-27.md) |
 
 ### Recording and SQL
 
@@ -107,6 +126,10 @@ All IDs below are under `Debug.Shadow`. Check whether each count changes over ti
 | `RecordDropped` and `RecordWriteErrors` | An increase calls for checking coverage. One failed admission can increment both counters. Keep the affected period marked as incomplete. |
 
 For a delay, compare the SQL callback time with the time spent finishing the local journal operation. A late callback can still confirm a stored original. Keep any unverified originals for recovery. [German troubleshooting guide](README.de.md#aufzeichnung-und-sql-prüfen) · [Admin field reference](docs/admin-reference.de.md) · [Open work](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
+
+### If the grid meter is unavailable
+
+Unknown or stale measurements are not zero watts. The controller checks source validity and age and refuses unsafe allocations; do not extend timeouts or bypass phase/connection limits to clear a warning. A missing *forecast* is different from a missing *live meter*: ordinary surplus control may continue with valid measurements, but price-dependent authorisation needs a valid plan. Check the operating status and actual device feedback, then restore the configured source.
 
 ## Development
 
@@ -122,7 +145,7 @@ npm run test:equivalence
 npm run test:integration
 ```
 
-Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
+Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md) · [Resource and write-load audit](docs/resource-audit-2026-12-27.md)
 
 ## Changelog
 
