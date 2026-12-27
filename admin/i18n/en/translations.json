@@ -806,5 +806,22 @@
   "Usable buffer temperature difference": "Usable buffer temperature difference",
   "Thermal preview status": "Thermal preview status",
   "Learning progress (calibrated rooms and COP bins)": "Learning progress (calibrated rooms and COP bins)",
-  "Existing object configuration (read-only)": "Existing object configuration (read-only)"
+  "Existing object configuration (read-only)": "Existing object configuration (read-only)",
+  "Also use central rooms for WPM control": "Also use central rooms for WPM control",
+  "Central room and circuit mapping": "Central room and circuit mapping",
+  "Enable central room mapping": "Enable central room mapping",
+  "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.": "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.",
+  "Heating circuit": "Heating circuit",
+  "Nominal circuit share (%)": "Nominal circuit share (%)",
+  "Optional heating circuit heat meters": "Optional heating circuit heat meters",
+  "Physical rooms": "Physical rooms",
+  "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.": "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.",
+  "Response time (min)": "Response time (min)",
+  "Room and circuit learning details": "Room and circuit learning details",
+  "Room and circuit learning status": "Room and circuit learning status",
+  "Room assignments to heating circuits": "Room assignments to heating circuits",
+  "Room heat output ID": "Room heat output ID",
+  "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.": "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.",
+  "Unit": "Unit",
+  "Valve feedback ID (%)": "Valve feedback ID (%)"
 }

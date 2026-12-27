@@ -806,5 +806,22 @@
   "Usable buffer temperature difference": "Użyteczna różnica temperatur bufora",
   "Thermal preview status": "Stan podglądu termicznego",
   "Learning progress (calibrated rooms and COP bins)": "Postęp uczenia (skalibrowane pokoje i zakresy COP)",
-  "Existing object configuration (read-only)": "Istniejąca konfiguracja obiektu (tylko odczyt)"
+  "Existing object configuration (read-only)": "Istniejąca konfiguracja obiektu (tylko odczyt)",
+  "Also use central rooms for WPM control": "Użyj także centralnych pomieszczeń do sterowania WPM",
+  "Central room and circuit mapping": "Centralne przypisanie pomieszczeń i obiegów",
+  "Enable central room mapping": "Włącz centralne przypisanie pomieszczeń",
+  "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.": "Wpisz każde pomieszczenie raz. Określ wartości komfortu. Uwzględnij wszystkie chłodzone pomieszczenia i ich czujniki wilgotności. Sprawdź podgląd WPM przed zmianą.",
+  "Heating circuit": "Obieg grzewczy",
+  "Nominal circuit share (%)": "Nominalny udział w obiegu (%)",
+  "Optional heating circuit heat meters": "Opcjonalne ciepłomierze obiegów",
+  "Physical rooms": "Fizyczne pomieszczenia",
+  "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.": "Powtórz nazwę pomieszczenia dla każdego obiegu. Udziały w danym obiegu sumują się do maksymalnie 100 %. Ustaw 0, jeśli nieznany. Pozycja zaworu i ciepłomierze są opcjonalne; pozycja zaworu nie jest mocą cieplną.",
+  "Response time (min)": "Czas reakcji (min)",
+  "Room and circuit learning details": "Szczegóły uczenia dla pomieszczeń i obiegów",
+  "Room and circuit learning status": "Stan uczenia pomieszczeń i obiegów",
+  "Room assignments to heating circuits": "Przypisanie pomieszczeń do obiegów grzewczych",
+  "Room heat output ID": "ID mocy cieplnej pomieszczenia",
+  "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.": "Ustaw 0 dla domyślnego czasu reakcji: 15 min dla grzejników, 60 min dla ogrzewania podłogowego. Ciepłomierz mierzy moc cieplną, a nie elektryczną.",
+  "Unit": "Jednostka",
+  "Valve feedback ID (%)": "ID pozycji zaworu (%)"
 }

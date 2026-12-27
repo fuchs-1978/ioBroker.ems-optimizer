@@ -153,3 +153,8 @@ Die getrennte Kühl-Empfehlung braucht bestätigten Kühlbetrieb, elektrische Le
 ## Passive thermische Flexibilität ab Beta 19
 
 Nach der Inbetriebnahme mit verifizierten Strom-, Wärme-, Vorlauf-, Außen- und Raummesswerten lässt sich im Reiter **Wärmestrategie** die rein lesende thermische Vorschau einrichten. Sie nutzt die Raumtabelle aus der WP-Konfiguration und betrachtet COP, Modulation und Wärmekosten zusätzlich zum unveränderten Fahrplan. Sie bleibt standardmäßig aus und erteilt keine WP-/Speicherbefehle. [Einrichtung und Grenzen](release-0.17.0-beta.19.md).
+
+
+## Zentrale Räume mit Heizkörper und FBH (Beta 20)
+
+In der zentralen Raumtabelle einen Raum einmal erfassen, in der Zuordnungstabelle aber jeden zugehörigen WPM-Heizkreis separat auswählen. Ein Raum mit Heizkörper und FBH hat somit eine gemeinsame Temperatur und gemeinsame Komfortgrenzen, aber zwei getrennte nominale Wärmeanteile und optionale Ventil-/Wärmemessungen. Bei der Auswahl aller zum Kühlen geeigneten Räume weiterhin Feuchtefühler und eine unabhängige lokale Kondensationssicherung vorsehen. Der Nennanteil ist je Heizkreis definiert; er ist keine Ventilstellung. Bestehende WPM-Raumtabellen bleiben erhalten; die Übernahme der zentralen Tabelle in die WPM-Regelung erfordert eine separate Auswahl und Prüfung im Vorschau-Modus. [Einrichtung, Beispiel und Lernmodell](release-0.17.0-beta.20.md).

@@ -806,5 +806,22 @@
   "Usable buffer temperature difference": "Bruikbaar temperatuurverschil buffer",
   "Thermal preview status": "Status thermisch voorbeeld",
   "Learning progress (calibrated rooms and COP bins)": "Leervoortgang (gekalibreerde ruimtes en COP-bereiken)",
-  "Existing object configuration (read-only)": "Bestaande objectconfiguratie (alleen lezen)"
+  "Existing object configuration (read-only)": "Bestaande objectconfiguratie (alleen lezen)",
+  "Also use central rooms for WPM control": "Centrale kamers ook voor WPM-regeling gebruiken",
+  "Central room and circuit mapping": "Centrale kamer- en kringtoewijzing",
+  "Enable central room mapping": "Centrale kamertoewijzing inschakelen",
+  "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.": "Voer elke kamer eenmaal in. Geef comfortwaarden op. Neem alle gekoelde kamers en hun vochtsensoren mee. Controleer het WPM-voorbeeld vóór omschakeling.",
+  "Heating circuit": "Verwarmingskring",
+  "Nominal circuit share (%)": "Nominaal aandeel in kring (%)",
+  "Optional heating circuit heat meters": "Optionele warmtemeters per kring",
+  "Physical rooms": "Fysieke kamers",
+  "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.": "Herhaal de kamernaam per kring. De aandelen per kring bedragen samen maximaal 100 %. Gebruik 0 indien onbekend. Klepterugmelding en warmtemeters zijn optioneel; klepstand is geen warmtevermogen.",
+  "Response time (min)": "Reactietijd (min)",
+  "Room and circuit learning details": "Leergegevens per kamer en kring",
+  "Room and circuit learning status": "Leerstatus kamers en kringen",
+  "Room assignments to heating circuits": "Kamertoewijzing aan verwarmingskringen",
+  "Room heat output ID": "ID warmtevermogen kamer",
+  "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.": "Gebruik 0 voor de standaardreactietijd: 15 min voor radiatoren, 60 min voor vloerverwarming. De warmtemeter meet thermisch vermogen, geen elektrisch vermogen.",
+  "Unit": "Eenheid",
+  "Valve feedback ID (%)": "ID klepterugmelding (%)"
 }

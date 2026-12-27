@@ -37,7 +37,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Was das EMS kann – und was noch in Entwicklung ist
 
@@ -47,7 +47,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Zeitvariable Strompreise und Netzentgelte | 48-Stunden-Fahrplan, Mindest- und Abfahrts-SoC, Verteilung der notwendigen Nachtladung im NT (Niedertarif) unter Berücksichtigung anderer geplanter Lasten. Ein nicht erreichbares Ziel bleibt ein Engpass, kein Versprechen. |
 | Haushaltsgeräte | Beobachten und Lernen von Programmlasten, optionaler zeitgesteuerter Start geeigneter Geräte und Berücksichtigung ihrer Last im Plan. |
 | Wärmepumpe WPM/ISG | Vorschau und separat freigegebene Komfort-/Sollwertverschiebung für Heizkreise und Warmwasser; die Wärmepumpe behält ihre eigene Regelung und Schutzfunktionen. |
-| Thermisches Lernen und gemeinsame WP-/Batterieoptimierung | Seit Beta 18 gibt es eine rein passive Modellvorschau; Beta 19 ergänzt die Einrichtung im Admin. Kalibrierung anhand echter Messdaten und eine gemeinsame produktive Optimierung sind noch offen. |
+| Thermisches Lernen und gemeinsame WP-/Batterieoptimierung | Seit Beta 18 gibt es eine rein passive Modellvorschau; Beta 19 ergänzt die Einrichtung im Admin, Beta 20 die Mehrfachzuordnung realer Räume zu Heizkreisen. Kalibrierung anhand echter Messdaten und eine gemeinsame produktive Optimierung sind noch offen. |
 
 Nicht jedes Gerät ist automatisch kompatibel. Die vorhandenen unterstützten Steuerpfade benötigen passende Datenpunkte, bestätigte Rückmeldungen und eine Inbetriebnahme vor Ort. [Geräte und Schnittstellen](README.md#integrations) · [Offene Arbeiten](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
@@ -59,7 +59,7 @@ Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-**Versionsstand auf GitHub:** 0.17.0-beta.19. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
+**Versionsstand auf GitHub:** 0.17.0-beta.20. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
@@ -468,6 +468,12 @@ Dieser Abschnitt ist optional und nur sinnvoll, wenn eine Wärmepumpe mit passen
 5. **Passive thermische Vorschau aktivieren**, speichern und neu starten. Die Status-/Lernanzeige zeigt, ob Daten fehlen und wie viele Räume bzw. COP-Temperaturbereiche bereits ausreichend gelernt sind. Erst nach gültigen Messungen und ausreichender Kalibrierung entsteht ein Modellfahrplan. Die Einspeisevergütung ist zunächst -1 (nicht gesetzt); 0 W Planungsleistung/Netzgrenze verhindert ebenfalls eine versehentliche Aktivierung.
 
 Die geplante Batterieentladung im Hochtarif wird nur einmal berücksichtigt. Eine gemeinsame, reale WP-/Batterieoptimierung bleibt ein späterer Arbeitsschritt. [Alle Modellgrenzen und Feldreferenz](docs/release-0.17.0-beta.19.md) · [Fachliche Grundlagen Beta 18](docs/release-0.17.0-beta.18.md).
+
+### Zentrale Raum- und Heizkreiszuordnung (Beta 20)
+
+Unter **Wärmepumpe → Zentrale Raum- und Heizkreiszuordnung** jeden physischen Raum nur einmal mit Temperatur, optionaler Feuchte und Komfortgrenzen hinterlegen. In der zweiten Tabelle wird derselbe Raum bei Bedarf mehreren Kreisen zugeordnet, z. B. Heizkörper und Fußbodenheizung. Der Nennanteil ist der geplante Anteil an der thermischen Leistung des jeweiligen Heizkreises (Summe je Kreis höchstens 100 %, 0 = unbekannt). Die echte Ventilrückmeldung in Prozent sowie Wärmeleistungsmessungen sind optional.
+
+Unter **Wärmestrategie** lassen sich je Kreis thermische Leistung und Modell-Reaktionszeit hinterlegen (Standard: Heizkörper 15 min, FBH 60 min). Die Vorschau unterscheidet gemessene von nominal geschätzten Wärmemengen und isoliert beobachtete Heizreaktionen. Ohne geeignete Messwerte bleibt die Kreisdiagnose unbekannt; das allgemeine Raummodell kann weiterhin aus der gesamten WP-Wärmeleistung lernen. Keine automatische Ansteuerung von Ventilen oder Änderung der Heizkurven. Die bisherigen WPM-Tabellen werden erst durch die separate Option **Zentrale Räume auch für WPM-Regelung nutzen** ersetzt. Vorher WPM-Vorschau und vollständige Taupunktüberwachung prüfen. [Beispiel, Messwerte und Grenzen](docs/release-0.17.0-beta.20.md).
 
 ## Admin: Echtzeitregelung
 

@@ -8357,6 +8357,222 @@
           "newLine": true,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
         },
+        "_centralRoomsHeader": {
+          "type": "header",
+          "text": "Central room and circuit mapping",
+          "size": 2,
+          "newLine": true
+        },
+        "heatPumpCentralRoomsEnabled": {
+          "type": "checkbox",
+          "label": "Enable central room mapping",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpCentralRoomsUseForWpm": {
+          "type": "checkbox",
+          "label": "Also use central rooms for WPM control",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled"
+        },
+        "heatPumpCentralRooms": {
+          "type": "table",
+          "label": "Physical rooms",
+          "default": [],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "25%"
+            },
+            {
+              "type": "text",
+              "attr": "humidityId",
+              "title": "Humidity ID",
+              "default": "",
+              "width": "25%"
+            },
+            {
+              "type": "number",
+              "attr": "heatC",
+              "title": "Heat °C",
+              "default": 21,
+              "width": "11%",
+              "min": 16,
+              "max": 26,
+              "step": 0.1
+            },
+            {
+              "type": "number",
+              "attr": "ceilingC",
+              "title": "Heat limit °C",
+              "default": 23,
+              "width": "12%",
+              "min": 16,
+              "max": 26,
+              "step": 0.1
+            },
+            {
+              "type": "number",
+              "attr": "coolC",
+              "title": "Cool °C",
+              "default": 24,
+              "width": "12%",
+              "min": 20,
+              "max": 30,
+              "step": 0.1
+            }
+          ],
+          "help": "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching."
+        },
+        "heatPumpRoomAssignments": {
+          "type": "table",
+          "label": "Room assignments to heating circuits",
+          "default": [],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled",
+          "items": [
+            {
+              "type": "text",
+              "attr": "room",
+              "title": "Room name",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "13%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "select",
+              "attr": "role",
+              "title": "Mode",
+              "default": "heat",
+              "width": "17%",
+              "options": [
+                {
+                  "value": "heat",
+                  "label": "Heating only"
+                },
+                {
+                  "value": "cool",
+                  "label": "Cooling only"
+                },
+                {
+                  "value": "both",
+                  "label": "Heating and cooling"
+                },
+                {
+                  "value": "dew",
+                  "label": "Dew point only"
+                },
+                {
+                  "value": "heatDew",
+                  "label": "Heating and dew point"
+                }
+              ]
+            },
+            {
+              "type": "number",
+              "attr": "sharePct",
+              "title": "Nominal circuit share (%)",
+              "default": 0,
+              "width": "10%",
+              "min": 0,
+              "max": 100,
+              "step": 0.1
+            },
+            {
+              "type": "text",
+              "attr": "valveId",
+              "title": "Valve feedback ID (%)",
+              "default": "",
+              "width": "18%"
+            },
+            {
+              "type": "text",
+              "attr": "roomHeatId",
+              "title": "Room heat output ID",
+              "default": "",
+              "width": "19%"
+            },
+            {
+              "type": "select",
+              "attr": "roomHeatUnit",
+              "title": "Unit",
+              "default": "W",
+              "width": "8%",
+              "options": [
+                {
+                  "value": "W",
+                  "label": "W"
+                },
+                {
+                  "value": "kW",
+                  "label": "kW"
+                }
+              ]
+            }
+          ],
+          "help": "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output."
+        },
         "heatPumpHk1Type": {
           "type": "select",
           "label": "Heating circuit 1",
@@ -8381,7 +8597,7 @@
           "lg": 3,
           "xl": 3,
           "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
         },
         "heatPumpHk1RoomId": {
           "type": "objectId",
@@ -8395,7 +8611,7 @@
           "md": 5,
           "lg": 5,
           "xl": 5,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)"
         },
         "heatPumpHk1BaseC": {
           "type": "number",
@@ -8410,7 +8626,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk1Type === 'off'"
         },
         "heatPumpHk1FloorC": {
           "type": "number",
@@ -8425,7 +8641,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk1Type === 'off'"
         },
         "heatPumpHk1CoolingRooms": {
           "type": "table",
@@ -8437,7 +8653,7 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'",
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)",
           "items": [
             {
               "type": "text",
@@ -8811,7 +9027,7 @@
           "lg": 3,
           "xl": 3,
           "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
         },
         "heatPumpHk2RoomId": {
           "type": "objectId",
@@ -8825,7 +9041,7 @@
           "md": 5,
           "lg": 5,
           "xl": 5,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)"
         },
         "heatPumpHk2BaseC": {
           "type": "number",
@@ -8840,7 +9056,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk2Type === 'off'"
         },
         "heatPumpHk2FloorC": {
           "type": "number",
@@ -8855,7 +9071,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk2Type === 'off'"
         },
         "heatPumpHk2CoolingRooms": {
           "type": "table",
@@ -8867,7 +9083,7 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'",
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)",
           "items": [
             {
               "type": "text",
@@ -9241,7 +9457,7 @@
           "lg": 3,
           "xl": 3,
           "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
         },
         "heatPumpHk3RoomId": {
           "type": "objectId",
@@ -9255,7 +9471,7 @@
           "md": 5,
           "lg": 5,
           "xl": 5,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)"
         },
         "heatPumpHk3BaseC": {
           "type": "number",
@@ -9270,7 +9486,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk3Type === 'off'"
         },
         "heatPumpHk3FloorC": {
           "type": "number",
@@ -9285,7 +9501,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk3Type === 'off'"
         },
         "heatPumpHk3CoolingRooms": {
           "type": "table",
@@ -9297,7 +9513,7 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'",
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)",
           "items": [
             {
               "type": "text",
@@ -9671,7 +9887,7 @@
           "lg": 3,
           "xl": 3,
           "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
         },
         "heatPumpHk4RoomId": {
           "type": "objectId",
@@ -9685,7 +9901,7 @@
           "md": 5,
           "lg": 5,
           "xl": 5,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)"
         },
         "heatPumpHk4BaseC": {
           "type": "number",
@@ -9700,7 +9916,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk4Type === 'off'"
         },
         "heatPumpHk4FloorC": {
           "type": "number",
@@ -9715,7 +9931,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk4Type === 'off'"
         },
         "heatPumpHk4CoolingRooms": {
           "type": "table",
@@ -9727,7 +9943,7 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'",
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)",
           "items": [
             {
               "type": "text",
@@ -10101,7 +10317,7 @@
           "lg": 3,
           "xl": 3,
           "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
         },
         "heatPumpHk5RoomId": {
           "type": "objectId",
@@ -10115,7 +10331,7 @@
           "md": 5,
           "lg": 5,
           "xl": 5,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)"
         },
         "heatPumpHk5BaseC": {
           "type": "number",
@@ -10130,7 +10346,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk5Type === 'off'"
         },
         "heatPumpHk5FloorC": {
           "type": "number",
@@ -10145,7 +10361,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
+          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk5Type === 'off'"
         },
         "heatPumpHk5CoolingRooms": {
           "type": "table",
@@ -10157,7 +10373,7 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'",
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off' || (data.heatPumpCentralRoomsEnabled && data.heatPumpCentralRoomsUseForWpm)",
           "items": [
             {
               "type": "text",
@@ -11609,6 +11825,114 @@
           "lg": 12,
           "xl": 12,
           "newLine": true
+        },
+        "thermalShadowCircuitMeters": {
+          "type": "table",
+          "label": "Optional heating circuit heat meters",
+          "default": [],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled",
+          "items": [
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "20%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "thermalPowerId",
+              "title": "Measured thermal power",
+              "default": "",
+              "width": "45%"
+            },
+            {
+              "type": "select",
+              "attr": "thermalPowerUnit",
+              "title": "Unit",
+              "default": "W",
+              "width": "15%",
+              "options": [
+                {
+                  "value": "W",
+                  "label": "W"
+                },
+                {
+                  "value": "kW",
+                  "label": "kW"
+                }
+              ]
+            },
+            {
+              "type": "number",
+              "attr": "responseMinutes",
+              "title": "Response time (min)",
+              "default": 0,
+              "width": "20%",
+              "min": 0,
+              "max": 240,
+              "step": 1
+            }
+          ],
+          "help": "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power."
+        },
+        "_roomCircuitStatus": {
+          "type": "state",
+          "label": "Room and circuit learning status",
+          "oid": "Debug.ThermalShadow.RoomCircuitStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled"
+        },
+        "_roomCircuitLearning": {
+          "type": "state",
+          "label": "Room and circuit learning details",
+          "oid": "Debug.ThermalShadow.RoomCircuitLearning_JSON",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled"
         }
       }
     },

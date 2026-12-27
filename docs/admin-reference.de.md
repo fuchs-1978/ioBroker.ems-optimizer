@@ -1154,3 +1154,10 @@ Bei ausgeschalteter Preisladung und ausgeschalteter Zusatzladung zum oberen Ziel
 
 Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restlichen Bedarf bis zum Mindest-SoC rechnet der Plan nutzbare PV vor der Abfahrt an und wählt günstige Gesamtpreise inklusive Netzentgelt. Falls nötig, darf der Mindestbedarf auch in teureren Intervallen oberhalb der Preisobergrenze für freiwillige Ladung eingeplant werden. Die optionale Ladung bis zum Ziel-SoC hält diese Preisobergrenze weiter ein. Ohne gültigen, ausreichenden Plan gilt die bisherige Sofortladung bis zum Mindest-SoC.
 
+
+
+## Zentrale Raum- und Heizkreiszuordnung (Beta 20)
+
+- **Wärmepumpe**: heatPumpCentralRoomsEnabled (aus), heatPumpCentralRoomsUseForWpm (aus), heatPumpCentralRooms (Raumname, Temperatur-/Feuchte-ID, Heiz-, Heizobergrenze und Kühlziel), heatPumpRoomAssignments (Raumname, HK1–HK5, Rolle, Nennanteil am jeweiligen Kreis, Ventilrückmeldung, Raumwärmeleistung und Einheit). Objekt-IDs in Tabellen vollständig eingeben.
+- **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
+- Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).

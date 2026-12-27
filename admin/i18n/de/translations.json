@@ -806,5 +806,22 @@
   "Usable buffer temperature difference": "Nutzbare Temperaturdifferenz im Puffer",
   "Thermal preview status": "Status thermische Vorschau",
   "Learning progress (calibrated rooms and COP bins)": "Lernfortschritt (kalibrierte Räume und COP-Bereiche)",
-  "Existing object configuration (read-only)": "Bisherige Objekt-Konfiguration (nur lesend)"
+  "Existing object configuration (read-only)": "Bisherige Objekt-Konfiguration (nur lesend)",
+  "Also use central rooms for WPM control": "Zentrale Räume auch für WPM-Regelung nutzen",
+  "Central room and circuit mapping": "Zentrale Raum- und Heizkreiszuordnung",
+  "Enable central room mapping": "Zentrale Raumzuordnung aktivieren",
+  "Enter each room once. Use explicit comfort values. Include all cooled rooms and their humidity sensors. Check WPM preview before switching.": "Jeden Raum einmal eintragen. Komfortwerte ausdrücklich festlegen. Alle gekühlten Räume mit Feuchtefühlern einbeziehen. Vor Umstellung WPM-Vorschau prüfen.",
+  "Heating circuit": "Heizkreis",
+  "Nominal circuit share (%)": "Nennanteil am Heizkreis (%)",
+  "Optional heating circuit heat meters": "Optionale Heizkreis-Wärmemessungen",
+  "Physical rooms": "Physische Räume",
+  "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output.": "Raumnamen je Heizkreis wiederholen. Anteile beziehen sich auf den jeweiligen Kreis und dürfen zusammen höchstens 100 % ergeben. Bei unbekanntem Anteil 0 setzen. Ventilrückmeldung und Wärmemessung sind optional; Ventilstellung ist keine Wärmeleistung.",
+  "Response time (min)": "Reaktionszeit (min)",
+  "Room and circuit learning details": "Lerndetails je Raum und Heizkreis",
+  "Room and circuit learning status": "Lernstatus Räume und Heizkreise",
+  "Room assignments to heating circuits": "Raumzuordnung zu Heizkreisen",
+  "Room heat output ID": "Raum-Wärmeleistung ID",
+  "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power.": "0 für Standard-Reaktionszeit: 15 min für Heizkörper, 60 min für Fußbodenheizung. Eine Wärmemessung erfasst thermische Leistung, nicht elektrische Leistung.",
+  "Unit": "Einheit",
+  "Valve feedback ID (%)": "Ventilrückmeldung ID (%)"
 }
