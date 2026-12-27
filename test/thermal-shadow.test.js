@@ -115,3 +115,25 @@ test('default runtime creates only own diagnostic states and does not read or wr
     assert.equal(JSON.parse(states.get(shadow.id('Plan_48h_JSON')).val).valid, false);
     assert.match(states.get(shadow.id('Status')).val, /Aus/);
 });
+
+test('empirical room responses are learned from separate heating and idle windows', () => {
+    const m = new ThermalLearning();
+    let t = 21, at = now;
+    const observe = on => m.observe({now: at, rooms: [{...rooms[0], temp: t}], compressor: on, spaceHeating: on,
+        outside: 0, flow: 35, electricW: on ? 1000 : 0, thermalW: on ? 3000 : 0});
+    observe(false);
+    for (let k = 0; k < 60; k++) { at += 60000; t -= 0.006 * t / 60; observe(false); }
+    assert.ok(m.rooms['HK1.0'].loss.count >= 3);
+    assert.ok(Math.abs(m.rooms['HK1.0'].loss.value - 0.006) < 0.0001);
+    at += 60000; observe(true);
+    for (let k = 0; k < 60; k++) { at += 60000; t += (0.08 * 3 - 0.006 * t) / 60; observe(true); }
+    assert.ok(m.rooms['HK1.0'].gain.count >= 3);
+    assert.ok(Math.abs(m.rooms['HK1.0'].gain.value - 0.08) < 0.001);
+    assert.equal(m.estimateCop(0, 35), 3);
+    const previous = m.thermalKWh;
+    at += 60000;
+    m.observe({now: at, rooms: [{...rooms[0], temp: t}], compressor: true, spaceHeating: true,
+        outside: 0, flow: 35, electricW: 1000, thermalW: 50000});
+    assert.equal(m.thermalKWh, previous);
+    assert.equal(m.rejectedPowerIntervals, 1);
+});
