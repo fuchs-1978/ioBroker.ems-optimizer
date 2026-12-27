@@ -20,6 +20,7 @@ function npm(args, cwd) {
 }
 try {
     const packed = JSON.parse(npm(['pack', '--json', '--pack-destination', directory], root))[0];
+    assert.ok(packed.files.some(file => file.path === 'lib/own-object-hierarchy.js'));
     assert.ok(packed.files.some(file => file.path === 'lib/heatpump-setpoints.js'));
     assert.ok(packed.files.some(file => file.path === 'lib/heatpump-output.js'));
     assert.ok(packed.files.some(file => file.path === 'lib/wallbox-allocation.js'));

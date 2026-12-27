@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.16",
+    "version": "0.17.0-beta.17",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.17": {
+        "en": "Repair missing object hierarchy and migrate appliance program status without changing announcement IDs.",
+        "de": "Fehlende Objektordner ergänzen und Gerätestatus migrieren; Ansage-Datenpunkte bleiben unverändert.",
+        "es": "Repara la jerarquía de objetos y migra el estado de los programas sin cambiar los ID de anuncios.",
+        "fr": "Répare la hiérarchie des objets et migre les états des programmes sans changer les identifiants des annonces.",
+        "it": "Ripristina la gerarchia degli oggetti e migra lo stato dei programmi senza cambiare gli ID degli annunci.",
+        "nl": "Herstelt de objecthiërarchie en migreert programmastatus zonder de aankondigings-ID’s te wijzigen.",
+        "pl": "Naprawia hierarchię obiektów i migruje status programów bez zmiany identyfikatorów komunikatów.",
+        "pt": "Repara a hierarquia de objetos e migra o estado dos programas sem alterar os IDs dos anúncios.",
+        "ru": "Восстанавливает иерархию объектов и переносит статусы программ без изменения ID объявлений.",
+        "uk": "Відновлює ієрархію об’єктів і переносить статуси програм без зміни ID оголошень.",
+        "zh-cn": "修复缺失的对象层级并迁移设备程序状态，保留语音播报数据点 ID。"
+      },
       "0.17.0-beta.16": {
         "en": "Distinguish queued nonzero commands cancelled during shutdown from actual output and stop failures.",
         "de": "Beim Beenden verworfene Nichtnull-Aufträge von echten Ausgabe- und Stoppfehlern unterscheiden.",
@@ -81,19 +94,6 @@
         "ru": "Добавлены совместное сравнение планов, изучение батареи, история решений и опциональный проверенный адаптивный прогноз.",
         "uk": "Додано спільне порівняння планів, навчання батареї, історію рішень та опційний перевірений адаптивний прогноз.",
         "zh-cn": "新增联合计划比较、电池响应与效率学习、决策历史及可选的经验证自适应负荷预测。"
-      },
-      "0.17.0-beta.10": {
-        "en": "Keep an active coordinated night charge through replanning and avoid a late phase switch for a small, recoverable minimum-SoC remainder.",
-        "de": "Laufende koordinierte NT-Ladung bei Neuplanung erhalten und späten Phasenwechsel bei kleinem, rechtzeitig einphasig nachholbarem Mindest-SoC-Rest vermeiden.",
-        "es": "Mantiene la carga nocturna activa al replanificar y evita un cambio de fase tardío para un pequeño déficit recuperable.",
-        "fr": "Maintient la charge nocturne active lors de la replanification et évite un changement de phase tardif pour un faible déficit récupérable.",
-        "it": "Mantiene la ricarica notturna attiva durante la ripianificazione ed evita un cambio di fase tardivo per un piccolo deficit recuperabile.",
-        "nl": "Behoudt lopende nachtlading bij herplanning en vermijdt een late fasewissel voor een klein inhaalbaar tekort.",
-        "pl": "Utrzymuje aktywne ładowanie nocne przy zmianie planu i unika późnej zmiany fazy przy małym, możliwym do uzupełnienia niedoborze.",
-        "pt": "Mantém o carregamento noturno ativo ao replanear e evita uma mudança tardia de fase para um pequeno défice recuperável.",
-        "ru": "Сохраняет активную ночную зарядку при перепланировании и избегает позднего переключения фаз при небольшом восполнимом дефиците.",
-        "uk": "Зберігає активне нічне заряджання при переплануванні та уникає пізнього перемикання фаз за малого відновлюваного дефіциту.",
-        "zh-cn": "重新规划时保持正在进行的夜间充电，并避免因少量可及时补足的最低SoC缺口而在末尾切换相位。"
       }
     },
     "titleLang": {
@@ -882,6 +882,12 @@
   },
   "objects": [],
   "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {"name": "Information"},
+      "native": {}
+    },
     {
       "_id": "info.connection",
       "type": "state",

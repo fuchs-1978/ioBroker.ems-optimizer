@@ -11,7 +11,7 @@ const SLOT = 900000;
 const BASE = new Date(2026, 10, 17, 12, 0).getTime();
 
 function simulation(t, devices) {
-    const own = new Map(), published = new Map(), foreign = new Map(), writes = [], warnings = [];
+    const own = new Map(), objects = new Map(), published = new Map(), foreign = new Map(), writes = [], warnings = [];
     const rows = devices.map((options, i) => ({
         name: 'Gerät ' + (i + 1), mode: 'observe', statusObject: 'status.' + i, readyValue: 'Ready',
         runningValue: 'Running', finishedValue: 'Finished', remoteObject: 'remote.' + i, remoteValue: 'true',
@@ -32,8 +32,15 @@ function simulation(t, devices) {
             timestamp: BASE + i * SLOT, value_ct_kWh, valid: true
         }))));
     }
-    const result = {own, rows, writes, warnings, state, forecast, afterPublish: null, history: [], historyReads: [],
-        status: i => JSON.parse(own.get('Devices.Programs.' + (i + 1))),
+    const result = {own, objects, rows, writes, warnings, state, forecast, afterPublish: null, history: [], historyReads: [],
+        status: i => JSON.parse(own.get('Devices.Programs.' + (i + 1) + '.Status_JSON')),
+        legacyStatus(i, value, ts = now) {
+            const id = 'Devices.Programs.' + (i + 1);
+            own.delete(id + '.Status_JSON'); objects.delete(id + '.Status_JSON');
+            own.set(id, JSON.stringify(value)); published.set(id, ts);
+            objects.set(id, {type: 'state', common: {name: 'Appliance program status', type: 'string',
+                role: 'json', read: true, write: false}, native: {}});
+        },
         at(value) { now = value; },
         restart() { timer = null; },
         profileId(i, program) {
@@ -58,10 +65,15 @@ function simulation(t, devices) {
     const adapter = {namespace, config: {devicePrograms: rows, globalWriteEnabled: true, controlEnabled: true},
         log: {warn: message => warnings.push(message)},
         setTimeout(callback, delay) { assert.equal(delay, 15000); timer = callback; complete(); },
-        async getStateAsync(id) { return {val: own.get(id), ts: published.get(id)}; },
+        async getStateAsync(id) { return own.has(id) ? {val: own.get(id), ts: published.get(id) ?? now, ack: true} : null; },
+        async getObjectViewAsync(_design, _search, params) {
+            return {rows: [...objects].filter(([id, object]) => object.type === 'state'
+                && namespace + '.' + id >= params.startkey && namespace + '.' + id <= params.endkey)
+                .map(([id, value]) => ({id: namespace + '.' + id, value}))};
+        },
         async getStatesAsync(pattern) {
             return Object.fromEntries([...own].filter(([id]) => id.startsWith(pattern.slice(0, -1)))
-                .map(([id, val]) => [namespace + '.' + id, {val, ts: now}]));
+                .map(([id, val]) => [namespace + '.' + id, {val, ts: published.get(id) ?? now, ack: true}]));
         },
         async runEngine(expression) { result.historyReads.push(expression); return result.history; },
         async getForeignStateAsync(id) { return foreign.get(id); },
@@ -69,8 +81,14 @@ function simulation(t, devices) {
             const row = rows.find(device => device.startObject === id);
             return {common: {type: row?.startFromSelection ? 'string' : 'boolean', write: true}};
         },
-        async setObjectNotExistsAsync() {},
-        async setStateAsync(id, val) { own.set(id, val); published.set(id, now); result.afterPublish?.(id, JSON.parse(val)); },
+        async setObjectNotExistsAsync(id, object) { if (!objects.has(id)) objects.set(id, object); },
+        async setObjectAsync(id, object) { objects.set(id, object); },
+        async delStateAsync(id) { own.delete(id); published.delete(id); },
+        async setStateAsync(id, val) {
+            if (typeof val === 'object') { published.set(id, val.ts); val = val.val; }
+            else published.set(id, now);
+            own.set(id, val); result.afterPublish?.(id, JSON.parse(val));
+        },
         async setForeignStateAsync(id, value, ack) {
             writes.push({id, value, ack});
             if (result.writeError) throw new Error(result.writeError);
@@ -88,6 +106,14 @@ test('all released list entries share their profiles in release order with a sta
     assert.deepEqual(h.rows.map((_, i) => h.status(i).plan.plannedStartAt),
         [BASE + SLOT, BASE + 2 * SLOT, BASE, BASE + 3 * SLOT]);
     assert.deepEqual(h.writes, []);
+    for (let i = 1; i <= 4; i++) {
+        const id = 'Devices.Programs.' + i;
+        assert.equal(h.objects.get(id).type, 'channel');
+        assert.equal(h.objects.get(id + '.Status_JSON').type, 'state');
+        assert.equal(h.own.has(id), false);
+    }
+    for (const [id, object] of h.objects) if (object.type === 'state')
+        assert.ok(![...h.objects.keys()].some(child => child.startsWith(id + '.')), id);
     h.state('remote.0', false);
     await h.tick();
     assert.equal(h.status(0).plan, null);
@@ -188,13 +214,19 @@ test('an issued alpha.297 plan still awaiting feedback reserves load after an up
     await h.tick();
     const old = h.status(0);
     for (const key of ['reservation', 'release', 'finishByAt']) delete old[key];
-    h.own.set('Devices.Programs.1', JSON.stringify(old));
+    const announcementObject = h.objects.get('Devices.Programs.1.Announcement');
+    h.legacyStatus(0, old);
     h.at(BASE + 15000);
     h.restart();
     await h.tick();
     assert.equal(h.status(0).reservation.kind, 'sent');
     assert.equal(h.status(1).plan.plannedStartAt, BASE + SLOT);
     assert.deepEqual(h.writes.map(w => w.id), ['start.0']);
+    assert.equal(h.objects.get('Devices.Programs.1').type, 'channel');
+    assert.equal(h.objects.get('Devices.Programs.1.Status_JSON').type, 'state');
+    assert.equal(h.objects.get('Devices.Programs.1.Announcement').type, 'state');
+    assert.equal(h.own.has('Devices.Programs.1'), false);
+    assert.equal(h.objects.get('Devices.Programs.1.Announcement'), announcementObject);
 });
 
 test('running program uses its active learned profile; missing and overrun profiles defer other starts', async t => {
@@ -398,7 +430,7 @@ test('a different appliance cannot supply the only estimate, and a changed selec
     h.profile(0, 'Eco', [900]);
     h.restart();
     h.afterPublish = (id, value) => {
-        if (id === 'Devices.Programs.1' && value?.reservation?.kind === 'sent') h.state('selected', 'Anderes');
+        if (id === 'Devices.Programs.1.Status_JSON' && value?.reservation?.kind === 'sent') h.state('selected', 'Anderes');
     };
     await h.tick();
     assert.equal(h.status(0).reservation, null);
@@ -414,7 +446,7 @@ for (const change of ['grid', 'price', 'generation', 'valid', 'peer', 'permissio
         h.state('remote.1', false);
         h.forecast(change === 'peer' ? [-1000, -1000, 0] : [-1000, 0, 0]);
         h.afterPublish = (id, value) => {
-            if (id !== 'Devices.Programs.1' || value?.reservation?.kind !== 'sent') return;
+            if (id !== 'Devices.Programs.1.Status_JSON' || value?.reservation?.kind !== 'sent') return;
             h.afterPublish = null;
             if (change === 'grid') h.forecast([0, -1000, 0]);
             if (change === 'price') h.forecast([-1000, 0, 0], [40, -5, 40]);
@@ -507,7 +539,7 @@ test('dispatch rechecks relative deadline after persisting the intent', async t 
     const h = simulation(t, [{mode: 'automatic', finishBy: '+4'}]);
     h.forecast([-1000, -1000]);
     h.afterPublish = (id, value) => {
-        if (id === 'Devices.Programs.1' && value?.reservation?.kind === 'sent') h.at(BASE + 4 * 3600000);
+        if (id === 'Devices.Programs.1.Status_JSON' && value?.reservation?.kind === 'sent') h.at(BASE + 4 * 3600000);
     };
     await h.tick();
     assert.deepEqual(h.writes, []);
@@ -816,7 +848,7 @@ test('a manual start during retry persistence prevents the duplicate command', a
     await h.tick();
     h.at(BASE + 15 * 60000);
     h.afterPublish = (id, status) => {
-        if (id === 'Devices.Programs.1' && status.startAttempt?.attempts === 2) h.state('status.0', 'Running');
+        if (id === 'Devices.Programs.1.Status_JSON' && status.startAttempt?.attempts === 2) h.state('status.0', 'Running');
     };
     await h.tick();
     assert.equal(h.writes.length, 1);

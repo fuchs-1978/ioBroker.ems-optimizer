@@ -31,7 +31,10 @@ test('history corrects simultaneous measured runs once, skips uncertain interval
     put(programHistoryId(dish), [{start: BASE, end: BASE + SLOT, gridWatts: [1200]},
         {start: BASE + 3 * SLOT, end: BASE + 4 * SLOT}]);
     put(programProfileId('other', 'Auto'), {program: 'Auto', runs: [{start: BASE, end: BASE + SLOT, watts: [9000]}]});
-    put('Devices.Programs.2', {identity: dish, run: {start: BASE + 8 * SLOT}});
+    put('Devices.Programs.2', {identity: dish, run: {start: BASE + 7 * SLOT}});
+    // A cached legacy value can coexist during conversion; the canonical
+    // status must win at equal observation times, not double-count a run.
+    put('Devices.Programs.2.Status_JSON', {identity: dish, run: {start: BASE + 8 * SLOT}});
     const cuts = () => historyCorrections(rows, states, 'ems.0', BASE + 11 * SLOT);
     assert.deepEqual(cuts(), new Map([[BASE, 1800], [BASE + SLOT, 200], [BASE + 3 * SLOT, null],
         [BASE + 4 * SLOT, null], [BASE + 8 * SLOT, null]]));

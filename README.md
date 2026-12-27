@@ -20,7 +20,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.16.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta release](docs/release-0.17.0-beta.17.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ## Requirements
 
@@ -72,9 +72,9 @@ During a morning charge, a brief fluctuation around a whole-amp threshold can cl
 
 Start in **Observe** with a metered program run. The EMS learns a quarter-hour profile from a complete run. A new program can use the average of known profiles for that appliance. In **Automatic**, the EMS reserves the load of running and dispatched programs before scheduling waiting devices. A manual start also reserves its remaining profile. When the reported time remaining extends past the learned profile, the forecast uses recent measured average power for the extra minutes, falling back to the profile average. [Remaining-time example](docs/release-0.17.0-alpha.357.md)
 
-Use `06:00` for **finish by 06:00** or `+4` for **start within four hours** of enabling remote start. Before dispatch, the EMS checks remote-start permission, readiness and program selection. The configured running status confirms the start. If the device stays ready and its window remains open, the EMS can retry after 15 and 30 minutes. Five minutes after an unconfirmed third attempt it records an error in the `startAttempt` field of `Devices.Programs.N`. [Start confirmation](docs/release-0.17.0-alpha.335.md)
+Use `06:00` for **finish by 06:00** or `+4` for **start within four hours** of enabling remote start. Before dispatch, the EMS checks remote-start permission, readiness and program selection. The configured running status confirms the start. If the device stays ready and its window remains open, the EMS can retry after 15 and 30 minutes. Five minutes after an unconfirmed third attempt it records an error in the `startAttempt` field of `Devices.Programs.N.Status_JSON`. [Start confirmation](docs/release-0.17.0-alpha.335.md)
 
-Check `Plan.Appliances_48h_JSON` for the shared plan and `Devices.Programs.N` for an individual scheduled start. In ECharts, select a JSON series such as `Chart.DeviceProgram1_48h_json_chart` for the first row and use watts with a factor of 1. [Program setup](README.de.md#programmplanung-für-haushaltsgeräte) · [ECharts settings](README.de.md#geräteprognosen-in-echarts)
+Check `Plan.Appliances_48h_JSON` for the shared plan and `Devices.Programs.N.Status_JSON` for an individual scheduled start. In ECharts, select a JSON series such as `Chart.DeviceProgram1_48h_json_chart` for the first row and use watts with a factor of 1. [Program setup](README.de.md#programmplanung-für-haushaltsgeräte) · [ECharts settings](README.de.md#geräteprognosen-in-echarts)
 
 ## Configuration
 
@@ -125,6 +125,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md)
 
 ## Changelog
+
+### 0.17.0-beta.17 (2026-12-27)
+
+- Create missing intermediate folders/channels for existing and newly created EMS objects. Migrate appliance program JSON to `Devices.Programs.N.Status_JSON` and preserve `Devices.Programs.N.Announcement`, logical device IDs and stored run information. No charging/control parameters change. [Release notes](docs/release-0.17.0-beta.17.md)
 
 ### 0.17.0-beta.16 (2026-12-25)
 

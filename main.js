@@ -1,6 +1,7 @@
 "use strict";
 
 const fs = require("node:fs");
+const {createOwnObject, repairExistingOwnObjectParents} = require("./lib/own-object-hierarchy");
 const {InputStateCache} = require("./lib/input-state-cache");
 const {GridMeasurement} = require("./lib/grid-measurement");
 const {migratedGridTarget} = require("./lib/grid-target-migration");
@@ -146,6 +147,9 @@ class EmsOptimizer extends utils.Adapter {
         await this.setStateAsync("info.connection", false, true);
         await this.preloadStates();
         if (this.unloading) return;
+        // Historical metadata repair is independent of productive startup.
+        this.objectHierarchyInitialization = repairExistingOwnObjectParents(this).catch(error =>
+            this.log.warn(`Own object hierarchy repair: ${error.message}`));
         await this.migrateBatteryCadence();
         this.migrateGridTarget();
         if (this.unloading) return;
@@ -723,7 +727,7 @@ class EmsOptimizer extends utils.Adapter {
         if (relative === null) return;
         const cachedBeforeCreate = this.stateCache.get(id);
         try {
-            await this.setObjectNotExistsAsync(relative, {
+            await createOwnObject(this, relative, {
                 type: "state",
                 common: {
                     name: common.name || relative,
@@ -1434,7 +1438,14 @@ class EmsOptimizer extends utils.Adapter {
         // draining; it never clears a fence or confirms an original record.
         if (this.decisionRecordDelivery?.queryFailures) {
             try {
-                await this.setCompatState(`${this.namespace}.Debug.Shadow.RecordSQLFailures_JSON`,
+                // A restart can interrupt the asynchronous shadow setup before
+                // this checkpoint has an object. Never create an orphan state.
+                const relative = 'Debug.Shadow.RecordSQLFailures_JSON';
+                await createOwnObject(this, relative, {
+                    type: 'state', common: {name: 'Neustartfester begrenzter SQL-Prueffehlerverlauf mit lokalen Phasen und spaeten Antworten; kein Speicher-/Recoverynachweis',
+                        type: 'string', role: 'json', read: true, write: false}, native: {}
+                });
+                await this.setCompatState(`${this.namespace}.${relative}`,
                     JSON.stringify(this.decisionRecordDelivery.queryFailures.report()), true);
             } catch (error) {this.warnDebug(error);}
         }
