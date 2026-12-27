@@ -100,15 +100,17 @@ test('learning uses consecutive observations, does not bridge outages or restore
 });
 test('default runtime creates only own diagnostic states and does not read or write foreign devices', async () => {
     const states = new Map(), writes = [];
+    let timers = 0;
     const a = {namespace: 'ems-optimizer.0', config: {},
         getCachedState: id => states.get(id),
         queueCompatState: async (id, value) => { states.set(id, {val: value}); },
         setCompatState: async (id, value) => { writes.push(id); states.set(id, {val: value}); },
         getForeignStateAsync: async () => { throw Error('disabled shadow should not read'); },
-        setTimeout: () => 1, clearTimeout: () => {}};
+        setTimeout: () => ++timers, clearTimeout: () => {}};
     const shadow = new ThermalShadow(a, {now: () => now});
     await shadow.initialize();
     shadow.stop();
+    assert.equal(timers, 0);
     assert.ok(writes.every(id => id.startsWith('ems-optimizer.0.Debug.ThermalShadow.')));
     assert.equal(JSON.parse(states.get(shadow.id('Plan_48h_JSON')).val).valid, false);
     assert.match(states.get(shadow.id('Status')).val, /Aus/);

@@ -464,6 +464,11 @@ async function worker(tree) {
         // startup. Its own persistence and live sampling have separate tests;
         // keep this comparison focused on the existing output lifecycle.
         if (a.appliancePhases) a.appliancePhases.initialize = async () => {};
+        // Beta 18 creates separate read-only thermal diagnostics after outputs
+        // are initialized. Dedicated thermal-shadow tests prove the disabled
+        // startup and no foreign-write path; retain every original actuator
+        // startup/shutdown event in the historical equality check.
+        if (a.thermalShadow) a.thermalShadow.initialize = async () => {};
         // alpha.132 adds passive summary state creation/checkpoints, not control
         // behavior. Its bounded persistence/coverage contract is tested in
         // daily-summary.test.js. Keep the original actuator trace exact.
