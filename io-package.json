@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.18",
+    "version": "0.17.0-beta.19",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.19": {
+        "en": "Thermal preview (read-only) – Learning progress (calibrated rooms and COP bins).",
+        "de": "Thermische Vorschau (nur lesend) – Lernfortschritt (kalibrierte Räume und COP-Bereiche).",
+        "es": "Vista térmica (solo lectura) – Progreso de aprendizaje (habitaciones calibradas e intervalos COP).",
+        "fr": "Aperçu thermique (lecture seule) – Progression de l’apprentissage (pièces calibrées et plages COP).",
+        "it": "Anteprima termica (sola lettura) – Progresso di apprendimento (stanze calibrate e intervalli COP).",
+        "nl": "Thermisch voorbeeld (alleen lezen) – Leervoortgang (gekalibreerde ruimtes en COP-bereiken).",
+        "pl": "Podgląd termiczny (tylko odczyt) – Postęp uczenia (skalibrowane pokoje i zakresy COP).",
+        "pt": "Pré-visualização térmica (só leitura) – Progresso de aprendizagem (divisões calibradas e intervalos COP).",
+        "ru": "Тепловой прогноз (только чтение) – Прогресс обучения (калиброванные комнаты и диапазоны COP).",
+        "uk": "Тепловий прогноз (лише читання) – Прогрес навчання (калібровані кімнати та діапазони COP).",
+        "zh-cn": "热力预览（只读） – 学习进度（已校准房间和 COP 区间）."
+      },
       "0.17.0-beta.18": {
         "en": "Read-only thermal shadow: measured COP, room response and coordinated modulation scenarios.",
         "de": "Passive thermische Vorschau: gemessener COP, Raumverhalten und koordinierte Modulationsszenarien.",
@@ -81,19 +94,6 @@
         "ru": "До пяти контуров WPM с индивидуальными поправками температуры и временем прогрева. Новые контуры по умолчанию отключены.",
         "uk": "До п’яти контурів WPM з окремими змінами температури й часом попереднього нагрівання. Нові контури типово вимкнені.",
         "zh-cn": "支持最多五个 WPM 供暖回路，可单独设置温度偏移和预热时间。新回路默认关闭。"
-      },
-      "0.17.0-beta.12": {
-        "en": "Pause an eligible battery/PV wallbox start countdown during brief soft power deficits without crediting the pause or weakening hard safety limits.",
-        "de": "Einschaltzähler bei kurzen weichen PV-/Speicher-Leistungseinbrüchen pausieren, ohne Pausenzeit anzurechnen oder harte Sicherheitsgrenzen zu lockern.",
-        "es": "Pausa la espera de arranque de carga FV/batería ante breves déficits sin contar la pausa ni relajar los límites de seguridad.",
-        "fr": "Met en pause le délai de démarrage PV/batterie lors de brefs déficits sans compter la pause ni assouplir les limites de sécurité.",
-        "it": "Sospende il conto alla rovescia FV/batteria per brevi cali senza conteggiare la pausa o allentare i limiti di sicurezza.",
-        "nl": "Pauzeert het PV/accu-starttijdvenster bij korte vermogenstekorten zonder pauzetijd mee te tellen of veiligheidsgrenzen te versoepelen.",
-        "pl": "Wstrzymuje odliczanie startu PV/akumulatora przy krótkich spadkach mocy bez zaliczania przerwy i łagodzenia limitów bezpieczeństwa.",
-        "pt": "Pausa a contagem inicial FV/bateria durante breves défices sem contabilizar a pausa ou suavizar os limites de segurança.",
-        "ru": "При кратком дефиците мощности ФЭ/батареи приостанавливает отсчёт старта без учёта паузы и ослабления ограничений безопасности.",
-        "uk": "Призупиняє відлік старту ФЕ/батареї при короткому дефіциті без зарахування паузи та послаблення меж безпеки.",
-        "zh-cn": "光伏/电池功率短暂不足时暂停充电启动计时，不计入暂停时间，也不放宽安全限制。"
       }
     },
     "titleLang": {
@@ -878,14 +878,35 @@
     "heatPumpHk5CoolingMarginK": 2,
     "heatPumpHk5CoolingFlowId": "",
     "heatPumpHk5CoolingPermitId": "",
-    "heatPumpHk5CoolingRooms": []
+    "heatPumpHk5CoolingRooms": [],
+    "thermalShadowUseAdmin": false,
+    "thermalShadowEnabled": false,
+    "thermalShadowThermalPowerId": "",
+    "thermalShadowThermalPowerUnit": "W",
+    "thermalShadowCompressorId": "",
+    "thermalShadowSpaceHeatingId": "",
+    "thermalShadowOutsideId": "",
+    "thermalShadowFlowId": "",
+    "thermalShadowPlanningElectricW": 0,
+    "thermalShadowMinimumModulation": 0.3,
+    "thermalShadowFlowSlope": 0.5,
+    "thermalShadowFeedInCt": -1,
+    "thermalShadowMaxSiteImportW": 0,
+    "thermalShadowMinRunMinutes": 45,
+    "thermalShadowMinPauseMinutes": 30,
+    "thermalShadowPeakPenaltyCtPerKW": 1,
+    "thermalShadowModulationPenaltyCt": 0.5,
+    "thermalShadowBufferVolumeL": 0,
+    "thermalShadowBufferUsableDeltaK": 0
   },
   "objects": [],
   "instanceObjects": [
     {
       "_id": "info",
       "type": "channel",
-      "common": {"name": "Information"},
+      "common": {
+        "name": "Information"
+      },
       "native": {}
     },
     {

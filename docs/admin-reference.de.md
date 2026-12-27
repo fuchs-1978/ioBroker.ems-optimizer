@@ -916,6 +916,26 @@ Gemeinsamer Kühlzustand und ausdrückliche Erlaubnis für budgetiertes Günstig
 
 Ein optionaler, weiterhin freigegebener EHZ darf während der normalen Startwartezeit das vorgemerkte Mindestbudget jedes wartenden Fahrzeugs vorübergehend nutzen; seit alpha.199 gilt das auch für weitere Fahrzeuge hinter einem bereits ladenden Auto. Dessen physische Reserven und die Mindestansprüche anderer Fahrzeuge bleiben geschützt. Nur eine tatsächlich verfügbare Eigenversorgung qualifiziert den Starttimer. Nach Ablauf zieht das EMS das geliehene Heizbudget zurück; ein Nullsoll allein gibt keine Leistung frei. Erst bestätigte elektrische Reduktion erlaubt den Fahrzeugstart. Bei echter Budgetunterschreitung beginnt die Wartezeit neu. Preisfreigaben werden nicht in Heizbudget umgewandelt. Feste Aufteilung, Wärmebedarf und eine entzogene EHZ-Freigabe behalten ihre Regeln. `Control.WallboxN.AllocationDiagnostics_JSON` zeigt `heaterCountdownUseW` und gegebenenfalls `start.reclaimableHeaterW`/`await-heater-reduction`. Die 3P-Stabilitätsprüfung und die gesicherte Stromabsenkung vor dem Phasenwechsel bleiben bestehen. Seit alpha.199 löst die Startreserve bei einem bereits laufenden 3P-Mindestladeauftrag keinen vorzeitigen 1P-Rückwechsel mehr aus. Für ein gestopptes Fahrzeug gilt die konfigurierte Reserve statt fest codierter 300 W. Reicht das Budget tatsächlich nicht einmal für die elektrische 3P-Mindestleistung, bleibt der bestehende Mindestlade-Rückfall auf 1P erhalten.
 
+
+### Thermische Vorschau (Beta 19)
+
+Die Vorschau ist lesend und unabhängig von produktiven Heizfreigaben. Die bisherigen Werte von `Debug.ThermalShadow.Config_JSON` gelten, solange `thermalShadowUseAdmin` aus ist. Beim Wechsel die alten Werte aus der lesenden Anzeige in die Admin-Felder übertragen, speichern und neu starten. Keine automatische Rückkehr zum alten JSON bei einer fehlerhaften Admin-Konfiguration.
+
+| Admin-Schlüssel (Präfix `thermalShadow`) | Standard | Bedeutung / zulässige Werte |
+| --- | --- | --- |
+| `UseAdmin`, `Enabled` | AUS, AUS | Admin-Quelle wählen; passive Vorschau separat aktivieren. |
+| `ThermalPowerId`, `ThermalPowerUnit` | leer, W | Gemessene Wärmeleistung in W oder kW. |
+| `CompressorId`, `SpaceHeatingId` | leer | Tatsächlicher Verdichter-/Raumheizbetrieb (bestätigt Boolean oder 0/1). |
+| `OutsideId`, `FlowId` | leer | Gemessene Außentemperatur und WP-Vorlauftemperatur in °C. |
+| `PlanningElectricW` | 0 W | Gültig 200–30000 W modellierte elektrische Volllast. |
+| `MinimumModulation`, `FlowSlope` | 0,3; 0,5 | Modulationsanteil 0,1–1; Vorlaufsteigung 0–2 K/K. |
+| `FeedInCt`, `MaxSiteImportW` | -1; 0 W | Zwingend gültige Einspeisevergütung 0–100 ct/kWh; modellierte Netzgrenze 500–100000 W. |
+| `MinRunMinutes`, `MinPauseMinutes` | 45; 30 min | Je 15–180 min, Vielfache von 15. |
+| `PeakPenaltyCtPerKW`, `ModulationPenaltyCt` | 1; 0,5 | Rechnerische Gewichtungen 0–100; keine realen Gebühren. |
+| `BufferVolumeL`, `BufferUsableDeltaK` | 0 l; 0 K | Optional, 0–10000 l bzw. 0–20 K. Separat berechnete Kapazität. |
+
+Die existierende WP-Konfiguration liefert Gesamtleistungsmessung und Raumgrenzen. `Debug.ThermalShadow.Status` und `LearningProgress` sind lesende Anzeigen; `Learning_JSON` und `Plan_48h_JSON` enthalten die weiterführenden Details. Ein kalibriertes Raummodell braucht mindestens drei gültige Heiz- und Abkühlintervalle; ein COP-Bereich mindestens fünf passende Messintervalle. Die Vorschau ist keine Stellfreigabe oder garantierte Einsparung. [Beta 18 Modellbeschreibung](release-0.17.0-beta.18.md).
+
 ## Admin: Echtzeitregelung
 
 Netzanschlusspunkt-Regelziel und allgemeiner Berechnungszyklus. Negative Netzleistung bedeutet Einspeisung. Normale Hauslast kann ohne aktiven Stellspielraum nicht auf den Sollwert gebracht werden; „Stellgrenzen erreicht“ ist daher nicht automatisch eine Störung.
@@ -1133,3 +1153,4 @@ Bei aktiver Abfahrt mit bekanntem SoC berechnet das EMS den nötigen Ladestrom a
 Bei ausgeschalteter Preisladung und ausgeschalteter Zusatzladung zum oberen Ziel kann das Auto oberhalb der Reserve auf PV warten. Das EMS reserviert dazu ein zusammenhängendes Zeitfenster, in dem die fehlende Energie auch ohne Sonne bei Mindeststrom verfügbar ist. Solange dieses Fenster gesichert ist, erhält ein Fahrzeug ohne Termin bis zu seinem Minimum Vorrang. Überschuss, den es nicht aufnehmen kann, steht auch dem Fahrzeug mit Termin zur Verfügung. Das EMS zeigt den Beginn der abgesicherten Nachladung im Fahrzeugstatus. Bei knappem Zeitfenster übernimmt die reguläre Abfahrtsladung. [Details und Beispiel](release-0.17.0-alpha.336.md)
 
 Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restlichen Bedarf bis zum Mindest-SoC rechnet der Plan nutzbare PV vor der Abfahrt an und wählt günstige Gesamtpreise inklusive Netzentgelt. Falls nötig, darf der Mindestbedarf auch in teureren Intervallen oberhalb der Preisobergrenze für freiwillige Ladung eingeplant werden. Die optionale Ladung bis zum Ziel-SoC hält diese Preisobergrenze weiter ein. Ohne gültigen, ausreichenden Plan gilt die bisherige Sofortladung bis zum Mindest-SoC.
+

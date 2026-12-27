@@ -50,3 +50,7 @@ Ein 227-KB-Wert würde bei 96 vollständigen Veröffentlichungen pro Tag bereits
 4. Über 24–72 Stunden vergleichbare Anlagenaktivität und Historienstatus beobachten. Ein einzelner geringer Heap nach Garbage Collection ist kein dauerhafter Gewinn.
 
 Weiterführung: [Qualitäts-/Ressourcen-Issue #26](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/26). Die Prüfung begründet noch keine neue Adapterversion und behauptet keine real erzielte Schreiblastreduktion.
+
+## Nachtrag Beta 19
+
+Die niedrig riskante P1-Diagrammoptimierung ist umgesetzt: bei 100 unveränderten 15-s-Ticks sinken Diagramm-Schreib- und Blattobjekt-Aufrufe von 100 auf 5, während der Gerätefahrplan 100-mal veröffentlicht wird. Bei Änderung der Nutzlast wird sofort geschrieben, unverändert spätestens nach fünf Minuten; Fehler/Neustart werden erneut verarbeitet. Die thermische Suche vermeidet verworfene Ergebniszeilen und wiederholte Sortierung. Im synthetischen 20-Raum-/48-h-Vergleich bleiben beide Trajektorien vollständig gleich. [Messverfahren, Zahlen und Grenzen](release-0.17.0-beta.19.md). Die übrigen P1–P3-Punkte bleiben offen und erfordern Messdaten; insbesondere weder Speicherleck noch reale tägliche Schreibleistung aus den Stichproben ableiten.
