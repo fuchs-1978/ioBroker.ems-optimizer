@@ -191,3 +191,109 @@ for (const fault of ['changed value', 'changed ACK', 'changed origin', 'changed 
         assert.equal(h.p.pendingRefresh(id, watts, command), null);
     });
 }
+
+for (const value of [null, 0]) {
+    test(`#624 only the observed ACK can be replayed or read from cache: ${value}`, () => {
+        const h = harness();
+        const token = h.p.begin(id, 0);
+        h.p.observe(id, h.command);
+        h.advance();
+        const ack = {...h.ack, val: value};
+        h.p.observe(id, ack);
+        h.p.observe(id, {...ack});
+        assert.equal(h.p.zeroStatus(id, ack).status, 'pending');
+        h.p.transportCompleted(id, token);
+        h.p.observe(id, {...ack});
+        assert.equal(h.p.zeroStatus(id, ack).status, 'ready');
+        const other = {...ack, val: value === null ? 0 : null};
+        assert.equal(h.p.zeroStatus(id, other).reason, 'current-reset-mismatch');
+        assert.equal(h.p.zeroProof(id, undefined), null);
+        h.p.observe(id, other);
+        assert.equal(h.p.zeroStatus(id, ack).reason, 'unexplained-reset');
+    });
+}
+
+for (const val of [3000, 0.1, '0', false, undefined, NaN]) {
+    test(`#624 a zero command rejects ${typeof val} ${String(val)} without coercion`, () => {
+        const h = harness();
+        const token = h.p.begin(id, 0);
+        h.p.observe(id, h.command);
+        h.p.transportCompleted(id, token);
+        h.advance();
+        h.p.observe(id, {...h.ack, val});
+        assert.equal(h.p.zeroStatus(id, h.ack).reason, 'unmatched-reset');
+        h.advance();
+        h.p.observe(id, {...h.ack, val: 0, ts: h.now()});
+        assert.equal(h.p.zeroProof(id, {...h.ack, val: 0, ts: h.now()}), null);
+    });
+}
+
+test('#624 a numeric positive receipt cannot be followed by a weaker null stop receipt', () => {
+    const h = harness();
+    h.ack.val = 3000;
+    const positive = complete(h, 3000);
+    assert.equal(h.p.zeroStatus(id, positive).reason, 'no-zero-command');
+    h.advance(5000);
+    h.ack.val = null;
+    const stop = complete(h);
+    assert.equal(h.p.zeroStatus(id, stop).reason, 'unmatched-reset');
+});
+
+test('#624 inconsistent duplicate before transport completion cannot change receipt type', () => {
+    const h = harness();
+    const token = h.p.begin(id, 0);
+    h.p.observe(id, h.command);
+    h.advance();
+    h.p.observe(id, h.ack);
+    const changed = {...h.ack, val: 0};
+    h.p.observe(id, changed);
+    h.p.transportCompleted(id, token);
+    assert.equal(h.p.zeroStatus(id, changed).reason, 'unmatched-reset');
+});
+
+for (const val of [0, 3000]) {
+    test(`#624 late numeric ACK ${val} cannot settle overlapping positive and zero writes`, () => {
+        const h = harness();
+        const positive = h.p.begin(id, 3000);
+        h.p.observe(id, {...h.command, val: 3000});
+        h.p.transportCompleted(id, positive);
+        h.advance(5000);
+        const zero = h.p.begin(id, 0);
+        h.p.observe(id, {...h.command, ts: h.now()});
+        h.p.transportCompleted(id, zero);
+        h.advance();
+        h.p.observe(id, {...h.ack, val, ts: h.now()});
+        h.advance();
+        const ack = {...h.ack, val: 0, ts: h.now()};
+        h.p.observe(id, ack);
+        assert.equal(h.p.zeroStatus(id, ack).reason, 'overlapping-write');
+        assert.equal(h.p.zeroProof(id, ack), null);
+    });
+}
+
+for (const [fault, override] of [
+    ['wrong adapter', {from: 'system.adapter.modbus.3'}],
+    ['same time as command', {ts: 1000}],
+    ['future time', {ts: 1002}],
+    ['bad quality', {q: 64}],
+]) {
+    test(`#624 exact numeric echo does not excuse ${fault}`, () => {
+        const h = harness();
+        const token = h.p.begin(id, 0);
+        h.p.observe(id, h.command);
+        h.p.transportCompleted(id, token);
+        h.advance();
+        const ack = {...h.ack, val: 0, ...override};
+        h.p.observe(id, ack);
+        assert.equal(h.p.zeroStatus(id, ack).status, 'blocked');
+    });
+}
+
+test('#624 a stale numeric zero is not a receipt for a positive command', () => {
+    const h = harness();
+    h.ack.val = 0;
+    const stale = complete(h, 3000);
+    assert.equal(h.p.zeroStatus(id, stale).reason, 'unmatched-reset');
+    h.advance(5000);
+    assert.equal(h.p.zeroProof(id, complete(h)), null);
+});
