@@ -866,5 +866,12 @@
   "Active heating curve level ID": "ID de niveau de courbe active",
   "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Utilisez des mesures réelles pour la courbe, pas des commandes de pompe ni des consignes simulées. Toutes les sources sont en lecture seule.",
   "Room regulator advice": "Conseils pour les régulateurs de pièce",
-  "Heating curve advice": "Conseils de courbe de chauffe"
+  "Heating curve advice": "Conseils de courbe de chauffe",
+  "Room (possible heat gains)": "Pièce (apports thermiques possibles)",
+  "Window contact ID (optional)": "ID du contact de fenêtre (facultatif)",
+  "Window open when false": "Fenêtre ouverte si false",
+  "Indirect heat source (heating circuit)": "Source de chaleur indirecte (circuit de chauffage)",
+  "All heating circuits": "Tous les circuits de chauffage",
+  "Room influence diagnostics": "Diagnostic des influences thermiques des pièces",
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Enregistrez d’abord le tableau des pièces. Sélectionnez une pièce pour observer les apports thermiques possibles des appareils à partir de leur mesure de puissance existante."
 }

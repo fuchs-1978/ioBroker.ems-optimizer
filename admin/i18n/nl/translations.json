@@ -866,5 +866,12 @@
   "Active heating curve level ID": "ID niveau actieve stooklijn",
   "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Gebruik echte metingen voor stooklijnadvies, geen pompcommando’s of gesimuleerde doelen. Alle bronnen zijn alleen-lezen.",
   "Room regulator advice": "Advies kamerregelaars",
-  "Heating curve advice": "Stooklijnadvies"
+  "Heating curve advice": "Stooklijnadvies",
+  "Room (possible heat gains)": "Ruimte (mogelijke warmtewinst)",
+  "Window contact ID (optional)": "Raamcontact-ID (optioneel)",
+  "Window open when false": "Raam open bij false",
+  "Indirect heat source (heating circuit)": "Indirecte warmtebron (verwarmingscircuit)",
+  "All heating circuits": "Alle verwarmingscircuits",
+  "Room influence diagnostics": "Diagnose van invloeden per ruimte",
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Sla eerst de ruimtetabel op. Selecteer een ruimte om mogelijke warmtewinst van apparaten te observeren met de bestaande vermogensmeting."
 }

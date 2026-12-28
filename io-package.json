@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.23",
+    "version": "0.17.0-beta.24",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.24": {
+        "en": "Optional appliance room assignment and passive thermal influence observations",
+        "de": "Optionale Geräteraumzuordnung und passive Beobachtung thermischer Einflüsse",
+        "es": "Asignación opcional de aparatos a habitaciones y observación pasiva de influencias térmicas",
+        "fr": "Affectation facultative des appareils aux pièces et observation passive des influences thermiques",
+        "it": "Assegnazione facoltativa degli apparecchi alle stanze e osservazione passiva degli influssi termici",
+        "nl": "Optionele ruimtetoewijzing van apparaten en passieve observatie van thermische invloeden",
+        "pl": "Opcjonalne przypisanie urządzeń do pomieszczeń i pasywna obserwacja wpływów cieplnych",
+        "pt": "Atribuição opcional de aparelhos às divisões e observação passiva de influências térmicas",
+        "ru": "Необязательная привязка приборов к помещениям и пассивное наблюдение тепловых влияний",
+        "uk": "Необов’язкове призначення приладів приміщенням і пасивне спостереження теплових впливів",
+        "zh-cn": "可选家电房间分配与被动热影响观察"
+      },
       "0.17.0-beta.23": {
         "en": "Learning analysis and optimization advice",
         "de": "Lernanalyse und Optimierungsempfehlungen",
@@ -81,19 +94,6 @@
         "ru": "Пассивная тепловая оценка: измеренный COP, реакция помещений и сценарии модуляции.",
         "uk": "Пасивна теплова оцінка: виміряний COP, реакція кімнат і сценарії модуляції.",
         "zh-cn": "被动热力预测：实测 COP、房间响应和调制方案。"
-      },
-      "0.17.0-beta.17": {
-        "en": "Repair missing object hierarchy and migrate appliance program status without changing announcement IDs.",
-        "de": "Fehlende Objektordner ergänzen und Gerätestatus migrieren; Ansage-Datenpunkte bleiben unverändert.",
-        "es": "Repara la jerarquía de objetos y migra el estado de los programas sin cambiar los ID de anuncios.",
-        "fr": "Répare la hiérarchie des objets et migre les états des programmes sans changer les identifiants des annonces.",
-        "it": "Ripristina la gerarchia degli oggetti e migra lo stato dei programmi senza cambiare gli ID degli annunci.",
-        "nl": "Herstelt de objecthiërarchie en migreert programmastatus zonder de aankondigings-ID’s te wijzigen.",
-        "pl": "Naprawia hierarchię obiektów i migruje status programów bez zmiany identyfikatorów komunikatów.",
-        "pt": "Repara a hierarquia de objetos e migra o estado dos programas sem alterar os IDs dos anúncios.",
-        "ru": "Восстанавливает иерархию объектов и переносит статусы программ без изменения ID объявлений.",
-        "uk": "Відновлює ієрархію об’єктів і переносить статуси програм без зміни ID оголошень.",
-        "zh-cn": "修复缺失的对象层级并迁移设备程序状态，保留语音播报数据点 ID。"
       }
     },
     "titleLang": {

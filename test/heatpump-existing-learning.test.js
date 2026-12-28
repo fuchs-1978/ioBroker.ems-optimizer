@@ -250,3 +250,119 @@ test('without pump feedback, repeated isolated observations with a pump command 
     assert.equal(circuit.windows, 0);
     assert.equal(circuit.indirectWindows, 12);
 });
+
+test('Beta 24 room assignments use stable temperature IDs and the existing power units', () => {
+    const {roomOptions} = require('../lib/heatpump-room-influences');
+    const native = config();
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.dryer', powerUnit: 'mW'},
+        {name: 'Dishwasher', thermalRoomId: 'knx.0.wohnen', powerObject: 'plug.0.dishwasher', powerUnit: 'kW'}];
+    assert.deepEqual(roomOptions(native).map(x => x.value), ['', 'knx.0.bad', 'knx.0.wohnen']);
+    const settings = existingSettings(native);
+    assert.equal(settings.signature, existingSettings(config()).signature, 'base learning remains compatible');
+    assert.equal(new Set(settings.ids).size, settings.ids.length);
+    assert.ok(settings.ids.includes('plug.0.dryer'));
+    native.heatPumpSimpleRooms[0].name = 'Renamed';
+    assert.equal(roomOptions(native)[1].label, 'Renamed');
+    assert.equal(roomOptions(native)[1].value, 'knx.0.bad');
+    const model = new ExistingRoomModel(settings);
+    const live = model.observe(read(start, {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 0,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0, 'plug.0.dryer': 420000, 'plug.0.dishwasher': 1.2}), start);
+    assert.equal(live.rooms[0].influence.devices[0].powerW, 420);
+    assert.equal(live.rooms[1].influence.devices[0].powerW, 1200);
+    assert.equal(live.rooms[0].influence.category, 'appliance');
+    assert.equal(live.rooms[1].influence.category, 'appliance');
+});
+
+test('room influences separate appliance, after-run, unknown and clean windows from recommendations', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.dryer', powerUnit: 'mW'}];
+    const model = new ExistingRoomModel(existingSettings(native));
+    const key = model.settings.rooms[0].key;
+    let now = start, live;
+    const feed = (power, n) => {
+        for (let i = 0; i < n; i++) {
+            now += 60000;
+            const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+                'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0};
+            if (power !== undefined) values['plug.0.dryer'] = power;
+            live = model.observe(read(now, values), now);
+        }
+    };
+    feed(400000, 62);
+    assert.equal(live.rooms[0].influence.category, 'appliance');
+    assert.equal(model.stats[key]['HK1:5'].temperatureChangeKPerHour.count, 2);
+    assert.equal(model.influences.stats[key]['appliance:HK1:5'].count, 2);
+    assert.equal(model.advice.stats[key], undefined);
+    feed(0, 31);
+    assert.equal(live.rooms[0].influence.category, 'after-run');
+    assert.equal(model.influences.stats[key]['after-run:HK1:5'].count, 1);
+    feed(0, 61);
+    assert.equal(live.rooms[0].influence.category, 'clear');
+    assert.equal(model.advice.stats[key], undefined, 'transition window cannot be treated as clean');
+    feed(0, 31);
+    assert.equal(model.advice.stats[key]['["HK1",5,21]'].count, 1);
+    feed(undefined, 31);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    assert.equal(model.advice.stats[key]['["HK1",5,21]'].count, 1);
+    assert.equal(model.influences.stats[key]['unknown:HK1:5'].count, 1);
+    feed(0, 1);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    const saved = model.influences.report(live, now);
+    const next = new ExistingRoomModel(existingSettings(native));
+    next.influences.restore(saved, now);
+    assert.deepEqual(next.influences.stats, model.influences.stats);
+});
+
+test('room window and indirect pump context are read-only and fail closed for recommendations', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpLearningCircuitSources = [{circuit: 'HK1', pumpRequestId: 'knx.0.pump'}];
+    Object.assign(native.heatPumpSimpleRooms[0], {thermalWindowId: 'knx.0.window', thermalWindowOpenWhenFalse: true, thermalIndirectCircuit: 'HK1'});
+    const model = new ExistingRoomModel(existingSettings(native));
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0, 'knx.0.pump': true, 'knx.0.window': true};
+    let live = model.observe(read(start, values), start);
+    assert.equal(live.rooms[0].influence.category, 'indirect');
+    assert.equal(live.rooms[0].influence.indirect[0].source, 'request');
+    live = model.observe(read(start + 60000, {...values, 'knx.0.window': false}), start + 60000);
+    assert.equal(live.rooms[0].influence.window.open, true);
+    assert.equal(live.rooms[0].influence.category, 'mixed');
+    delete values['knx.0.pump'];
+    live = model.observe(read(start + 120000, values), start + 120000);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    assert.equal(live.rooms[1].influence, undefined);
+});
+
+test('influence configuration does not silently count invalid or duplicate power readings as quiet', () => {
+    const native = config();
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.shared', powerUnit: 'W'},
+        {name: 'Dishwasher', thermalRoomId: 'knx.0.wohnen', powerObject: 'plug.0.shared', powerUnit: 'W'}];
+    const settings = existingSettings(native), model = new ExistingRoomModel(settings);
+    assert.equal(settings.ids.includes('plug.0.shared'), false);
+    assert.equal(settings.influences.issues.length, 2);
+    const live = model.observe(read(start, {'knx.0.outside': 5, 'knx.0.bad': 20, 'knx.0.wohnen': 20, 'plug.0.shared': 0}), start);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    assert.equal(live.rooms[1].influence.category, 'unknown');
+});
+
+test('Beta 23 learning survives upgrade; only affected recommendation history is invalidated', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpSimpleRooms[1].setpointId = 'knx.0.target2';
+    const before = new ExistingRoomModel(existingSettings(native));
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.target2': 21, 'knx.0.request3': 40};
+    let now = start;
+    for (let i = 0; i < 62; i++) {now += 60000; before.observe(read(now, values), now);}
+    const [a, b] = before.settings.rooms.map(r => r.key);
+    const savedAdvice = before.advice.save(now); delete savedAdvice.influenceKeys;
+    assert.ok(savedAdvice.stats[a]); assert.ok(savedAdvice.stats[b]);
+    const savedBase = {signature: before.settings.signature, savedAt: now, stats: before.stats};
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.dryer', powerUnit: 'W'}];
+    const next = new ExistingRoomModel(existingSettings(native));
+    next.restore(savedBase, now); next.advice.restore(savedAdvice, now);
+    assert.deepEqual(next.stats, before.stats);
+    assert.equal(next.advice.stats[a], undefined);
+    assert.deepEqual(next.advice.stats[b], savedAdvice.stats[b]);
+});

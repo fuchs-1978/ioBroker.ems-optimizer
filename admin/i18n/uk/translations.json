@@ -866,5 +866,12 @@
   "Active heating curve level ID": "ID рівня активної опалювальної кривої",
   "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Для кривої використовуйте фактичні вимірювання, а не команди насоса чи змодельовані уставки. Усі джерела лише для читання.",
   "Room regulator advice": "Рекомендації для кімнатних регуляторів",
-  "Heating curve advice": "Рекомендації щодо опалювальної кривої"
+  "Heating curve advice": "Рекомендації щодо опалювальної кривої",
+  "Room (possible heat gains)": "Приміщення (можливі теплонадходження)",
+  "Window contact ID (optional)": "ID контакту вікна (необов’язково)",
+  "Window open when false": "Вікно відкрите за false",
+  "Indirect heat source (heating circuit)": "Непряме джерело тепла (контур опалення)",
+  "All heating circuits": "Усі контури опалення",
+  "Room influence diagnostics": "Діагностика впливів у приміщеннях",
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Спочатку збережіть таблицю приміщень. Виберіть приміщення для спостереження за можливими теплонадходженнями від приладів на основі наявного вимірювання потужності."
 }
