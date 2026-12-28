@@ -8701,6 +8701,33 @@
           "xl": 12,
           "newLine": true
         },
+        "_simpleShareHelp": {
+          "type": "staticText",
+          "text": "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_simpleShareTotals": {
+          "type": "textSendTo",
+          "container": "div",
+          "command": "heatPumpShareSummary",
+          "jsonData": "{\"mode\":\"simple\",\"rows\":${JSON.stringify((Array.isArray(data.heatPumpSimpleRooms) ? data.heatPumpSimpleRooms : []).map(r => r ? [r.circuitA,r.roleA,r.shareA,r.circuitB,r.roleB,r.shareB] : null))},\"locale\":${JSON.stringify(_system?.common?.language || \"en\")}}",
+          "alsoDependsOn": [
+            "heatPumpSimpleRooms"
+          ],
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
         "heatPumpRoomLearningEnabled": {
           "type": "checkbox",
           "label": "Learn from existing heating (read-only)",
@@ -8950,6 +8977,33 @@
             }
           ],
           "help": "Repeat the room name for each circuit. Shares refer to each circuit and must total at most 100 %. Set 0 if unknown. Valve feedback and heat meters are optional; valve position is not heat output."
+        },
+        "_advancedShareHelp": {
+          "type": "staticText",
+          "text": "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || !(data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_advancedShareTotals": {
+          "type": "textSendTo",
+          "container": "div",
+          "command": "heatPumpShareSummary",
+          "jsonData": "{\"mode\":\"advanced\",\"rows\":${JSON.stringify((Array.isArray(data.heatPumpRoomAssignments) ? data.heatPumpRoomAssignments : []).map(r => r ? [r.circuit,r.role,r.sharePct] : null))},\"locale\":${JSON.stringify(_system?.common?.language || \"en\")}}",
+          "alsoDependsOn": [
+            "heatPumpRoomAssignments"
+          ],
+          "hidden": "!data.heatPumpCentralRoomsEnabled || !(data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
         },
         "heatPumpHk1Name": {
           "type": "text",

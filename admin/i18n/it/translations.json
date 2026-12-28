@@ -873,5 +873,6 @@
   "Indirect heat source (heating circuit)": "Fonte di calore indiretta (circuito di riscaldamento)",
   "All heating circuits": "Tutti i circuiti di riscaldamento",
   "Room influence diagnostics": "Diagnostica delle influenze nelle stanze",
-  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Salvare prima la tabella delle stanze. Selezionare una stanza per osservare i possibili apporti di calore degli apparecchi mediante la misura di potenza esistente."
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Salvare prima la tabella delle stanze. Selezionare una stanza per osservare i possibili apporti di calore degli apparecchi mediante la misura di potenza esistente.",
+  "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Totali per circuito di riscaldamento (A e B insieme). Sotto il 100 % una quota resta non assegnata; sopra il 100 % il valore non è valido. Le voci a 0 % indicano quote sconosciute. La vista si aggiorna dalla tabella modificata mentre l’adattatore è attivo."
 }

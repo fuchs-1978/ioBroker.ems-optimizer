@@ -873,5 +873,6 @@
   "Indirect heat source (heating circuit)": "Indirecte warmtebron (verwarmingscircuit)",
   "All heating circuits": "Alle verwarmingscircuits",
   "Room influence diagnostics": "Diagnose van invloeden per ruimte",
-  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Sla eerst de ruimtetabel op. Selecteer een ruimte om mogelijke warmtewinst van apparaten te observeren met de bestaande vermogensmeting."
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Sla eerst de ruimtetabel op. Selecteer een ruimte om mogelijke warmtewinst van apparaten te observeren met de bestaande vermogensmeting.",
+  "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Totalen per verwarmingscircuit (A en B samen). Onder 100 % blijft een aandeel niet toegewezen; boven 100 % is ongeldig. Invoer van 0 % betekent onbekende aandelen. De weergave volgt de bewerkte tabel zolang de adapter actief is."
 }

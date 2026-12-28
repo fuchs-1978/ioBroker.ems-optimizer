@@ -22,6 +22,7 @@ const {RoomTemperatureHistory} = require("./lib/room-temperature-history");
 const {ThermalShadow} = require("./lib/thermal-shadow");
 const {ExistingHeatingLearning} = require("./lib/heatpump-existing-learning");
 const {roomOptions} = require("./lib/heatpump-room-influences");
+const {shareSummaryText} = require("./lib/heatpump-share-summary");
 const {simpleMigration} = require("./lib/heatpump-room-entry");
 const {centralTopology} = require("./lib/heatpump-room-topology");
 const {AppliancePhases, appliancePowerSourceIds} = require("./lib/appliance-phases");
@@ -1214,6 +1215,10 @@ class EmsOptimizer extends utils.Adapter {
     }
 
     async onMessage(message) {
+        if (message?.callback && message.command === 'heatPumpShareSummary') {
+            this.sendTo(message.from, message.command, shareSummaryText(message.message), message.callback);
+            return;
+        }
         if (message?.callback && message.command === 'thermalRoomOptions') {
             this.sendTo(message.from, message.command, roomOptions(this.config), message.callback);
             return;
