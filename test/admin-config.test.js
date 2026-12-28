@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.23');
+    assert.equal(packageJson.version, '0.17.0-beta.24');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -387,4 +387,18 @@ test('thermal preview has all Admin settings, safe defaults and independent read
         assert.equal(field.controlled, false);
         assert.equal(field.doNotSave, true);
     }
+});
+
+test('device rows choose saved thermal room IDs; window and circuit inputs are optional', () => {
+    for (const key of ['devicePrograms', 'deviceSetpoints']) {
+        const field = tabs.devicesTab.items[key].items.find(column => column.attr === 'thermalRoomId');
+        assert.equal(field.type, 'selectSendTo');
+        assert.equal(field.command, 'thermalRoomOptions');
+        assert.equal(field.default, '');
+        assert.equal(field.manual, true);
+    }
+    for (const [attr, value] of [['thermalWindowId', ''], ['thermalWindowOpenWhenFalse', false], ['thermalIndirectCircuit', 'off']])
+        assert.equal(allFields.heatPumpSimpleRooms.items.find(column => column.attr === attr).default, value);
+    assert.equal(allFields._learningInfluenceRooms.oid, 'Debug.ExistingHeating.InfluenceSummary');
+    assert.equal(allFields._learningInfluenceRooms.controlled, false);
 });

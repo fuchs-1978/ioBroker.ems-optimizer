@@ -866,5 +866,12 @@
   "Active heating curve level ID": "Active heating curve level ID",
   "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.",
   "Room regulator advice": "Room regulator advice",
-  "Heating curve advice": "Heating curve advice"
+  "Heating curve advice": "Heating curve advice",
+  "Room (possible heat gains)": "Room (possible heat gains)",
+  "Window contact ID (optional)": "Window contact ID (optional)",
+  "Window open when false": "Window open when false",
+  "Indirect heat source (heating circuit)": "Indirect heat source (heating circuit)",
+  "All heating circuits": "All heating circuits",
+  "Room influence diagnostics": "Room influence diagnostics",
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading."
 }

@@ -8639,6 +8639,57 @@
               "title": "Observe only (no advice)",
               "default": false,
               "width": "12%"
+            },
+            {
+              "type": "text",
+              "attr": "thermalWindowId",
+              "title": "Window contact ID (optional)",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "checkbox",
+              "attr": "thermalWindowOpenWhenFalse",
+              "title": "Window open when false",
+              "default": false,
+              "width": "12%"
+            },
+            {
+              "type": "select",
+              "attr": "thermalIndirectCircuit",
+              "title": "Indirect heat source (heating circuit)",
+              "default": "off",
+              "width": "15%",
+              "options": [
+                {
+                  "value": "off",
+                  "label": "Off"
+                },
+                {
+                  "value": "any",
+                  "label": "All heating circuits"
+                },
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
             }
           ],
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
@@ -12488,6 +12539,21 @@
           "controlled": false,
           "doNotSave": true,
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "_learningInfluenceRooms": {
+          "type": "state",
+          "label": "Room influence diagnostics",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.InfluenceSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
         }
       }
     },
@@ -12692,6 +12758,15 @@
               "default": ""
             },
             {
+              "type": "selectSendTo",
+              "attr": "thermalRoomId",
+              "title": "Room (possible heat gains)",
+              "default": "",
+              "command": "thermalRoomOptions",
+              "manual": true,
+              "noTranslation": true
+            },
+            {
               "type": "text",
               "attr": "actualObject",
               "title": "Actual temperature",
@@ -12741,7 +12816,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "help": "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading."
         },
         "devicePrograms": {
           "type": "table",
@@ -12758,6 +12834,15 @@
               "attr": "name",
               "title": "Name",
               "default": ""
+            },
+            {
+              "type": "selectSendTo",
+              "attr": "thermalRoomId",
+              "title": "Room (possible heat gains)",
+              "default": "",
+              "command": "thermalRoomOptions",
+              "manual": true,
+              "noTranslation": true
             },
             {
               "type": "select",
@@ -12895,7 +12980,8 @@
               "title": "Start selected program",
               "default": false
             }
-          ]
+          ],
+          "help": "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading."
         }
       }
     }

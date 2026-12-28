@@ -866,5 +866,12 @@
   "Active heating curve level ID": "当前供暖曲线水平 ID",
   "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.": "曲线建议应使用实际测量值，而非泵命令或模拟目标。所有数据源均为只读。",
   "Room regulator advice": "房间调节器建议",
-  "Heating curve advice": "供暖曲线建议"
+  "Heating curve advice": "供暖曲线建议",
+  "Room (possible heat gains)": "房间（可能的热量增益）",
+  "Window contact ID (optional)": "窗户触点 ID（可选）",
+  "Window open when false": "false 时窗户打开",
+  "Indirect heat source (heating circuit)": "间接热源（供暖回路）",
+  "All heating circuits": "所有供暖回路",
+  "Room influence diagnostics": "房间影响诊断",
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "请先保存房间表。选择房间，利用已有功率测量观察家电可能产生的热量。"
 }
