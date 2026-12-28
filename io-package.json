@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.24",
+    "version": "0.17.0-beta.25",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.25": {
+        "en": "Live heating circuit percentage totals in the room configuration, with remaining and excess shares.",
+        "de": "Live-Summen der Heizkreisanteile in der Raumkonfiguration mit Rest- und Überschreitungsanzeige.",
+        "es": "Totales en directo de porcentajes por circuito de calefacción, con cuotas restantes y excesos.",
+        "fr": "Totaux en direct des pourcentages par circuit de chauffage, avec parts restantes et dépassements.",
+        "it": "Totali in tempo reale delle percentuali per circuito con quote rimanenti e superamenti.",
+        "nl": "Live totalen van percentages per verwarmingscircuit, inclusief resterende aandelen en overschrijdingen.",
+        "pl": "Sumy udziałów obiegów grzewczych na żywo z niewykorzystaną częścią i przekroczeniami.",
+        "pt": "Totais em tempo real das percentagens por circuito de aquecimento, com partes restantes e excessos.",
+        "ru": "Суммы долей отопительных контуров в реальном времени с остатками и превышениями.",
+        "uk": "Суми часток контурів опалення в реальному часі із залишками й перевищеннями.",
+        "zh-cn": "实时显示房间配置中各供暖回路的百分比合计、剩余份额和超额。"
+      },
       "0.17.0-beta.24": {
         "en": "Optional appliance room assignment and passive thermal influence observations",
         "de": "Optionale Geräteraumzuordnung und passive Beobachtung thermischer Einflüsse",
@@ -81,19 +94,6 @@
         "ru": "Тепловой прогноз (только чтение) – Прогресс обучения (калиброванные комнаты и диапазоны COP).",
         "uk": "Тепловий прогноз (лише читання) – Прогрес навчання (калібровані кімнати та діапазони COP).",
         "zh-cn": "热力预览（只读） – 学习进度（已校准房间和 COP 区间）."
-      },
-      "0.17.0-beta.18": {
-        "en": "Read-only thermal shadow: measured COP, room response and coordinated modulation scenarios.",
-        "de": "Passive thermische Vorschau: gemessener COP, Raumverhalten und koordinierte Modulationsszenarien.",
-        "es": "Vista térmica pasiva: COP medido, respuesta de las habitaciones y escenarios de modulación.",
-        "fr": "Aperçu thermique passif : COP mesuré, réponse des pièces et scénarios de modulation.",
-        "it": "Anteprima termica passiva: COP misurato, risposta degli ambienti e scenari di modulazione.",
-        "nl": "Passieve thermische prognose: gemeten COP, ruimterespons en modulatiescenario’s.",
-        "pl": "Pasywna prognoza termiczna: zmierzony COP, reakcja pomieszczeń i scenariusze modulacji.",
-        "pt": "Previsão térmica passiva: COP medido, resposta dos espaços e cenários de modulação.",
-        "ru": "Пассивная тепловая оценка: измеренный COP, реакция помещений и сценарии модуляции.",
-        "uk": "Пасивна теплова оцінка: виміряний COP, реакція кімнат і сценарії модуляції.",
-        "zh-cn": "被动热力预测：实测 COP、房间响应和调制方案。"
       }
     },
     "titleLang": {

@@ -873,5 +873,6 @@
   "Indirect heat source (heating circuit)": "Indirekte Wärmequelle (Heizkreis)",
   "All heating circuits": "Alle Heizkreise",
   "Room influence diagnostics": "Raumeinflüsse – Diagnose",
-  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Raumtabelle zuerst speichern. Raum auswählen, um mögliche Geräteabwärme anhand der vorhandenen Leistungsmessung zu beobachten."
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Raumtabelle zuerst speichern. Raum auswählen, um mögliche Geräteabwärme anhand der vorhandenen Leistungsmessung zu beobachten.",
+  "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Summen je Heizkreis (A und B gemeinsam). Unter 100 % bleibt ein Anteil unzugeordnet; über 100 % ist ungültig. Einträge mit 0 % bedeuten unbekannte Anteile. Die Anzeige folgt der bearbeiteten Tabelle bei laufendem Adapter."
 }

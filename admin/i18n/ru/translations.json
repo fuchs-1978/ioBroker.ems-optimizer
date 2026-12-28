@@ -873,5 +873,6 @@
   "Indirect heat source (heating circuit)": "Косвенный источник тепла (контур отопления)",
   "All heating circuits": "Все контуры отопления",
   "Room influence diagnostics": "Диагностика влияний по помещениям",
-  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Сначала сохраните таблицу помещений. Выберите помещение для наблюдения возможных теплопоступлений от приборов по существующему измерению мощности."
+  "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Сначала сохраните таблицу помещений. Выберите помещение для наблюдения возможных теплопоступлений от приборов по существующему измерению мощности.",
+  "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Суммы по отопительным контурам (A и B вместе). При значении меньше 100 % часть не распределена; больше 100 % недопустимо. Записи 0 % означают неизвестные доли. Отображение обновляется по редактируемой таблице при работающем адаптере."
 }
