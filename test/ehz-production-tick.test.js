@@ -84,9 +84,9 @@ async function fixture(holdS = 15, heating = false) {
         else for (let i = 0; i < 5; i++) await Promise.resolve();
         return inflight.length > 0;
     };
-    const complete = async ({reset = true, error = null, from = 'system.adapter.modbus.4'} = {}) => {
+    const complete = async ({reset = true, value = null, error = null, from = 'system.adapter.modbus.4'} = {}) => {
         const write = inflight.shift();assert.ok(write);
-        if (reset) {now++;put(id, null, {from});}
+        if (reset) {now++;put(id, value, {from});}
         if (error) write.reject(new Error(error));else write.resolve();
         await Promise.allSettled([...a.pendingForeignWrites]);
         await a.flushOwnWrites();
@@ -281,3 +281,82 @@ test('the shared heating-buffer output also holds an identical pending refresh w
     assert.deepEqual(h.writes, [1000, 1000], 'ordinary device refresh resumes after the real reset');
     assert.notEqual(h.a.heaterWriteProof.zeroStatus(h.id, h.a.getCachedState(h.id)).status, 'blocked');
 });
+
+async function numericStop(h, stopAck = 0) {
+    await h.tick();await h.complete({value: 3000});
+    h.own('Control.Targets.MyPV_DHW_W', 0);
+    h.advance();await h.tick();await h.complete({value: stopAck});
+    assert.deepEqual(h.writes, [3000, 0]);
+    assert.equal(h.reserve(), 3000);
+    return h.a.heaterWriteProof.zeroStatus(h.id, h.a.getCachedState(h.id));
+}
+
+test('#624 a rejected zero echoes 3000 and stays blocked despite fresh three-phase zeros', async () => {
+    const h = await fixture();
+    assert.equal((await numericStop(h, 3000)).reason, 'unmatched-reset');
+    for (let i = 0; i < 6; i++) {
+        h.advance();await h.tick();await h.complete({value: 0});
+        assert.equal(h.reserve(), 3000);
+    }
+    assert.equal(h.record().lastReleaseProof, undefined);
+});
+
+test('#624 delayed numeric ACK cannot release against pre-ACK samples or an open refresh', async () => {
+    const h = await fixture();
+    assert.equal((await numericStop(h)).status, 'ready');
+    for (let i = 0; i < 2; i++) {h.advance();await h.tick();await h.complete({value: 0});}
+    h.advance();await h.tick();await h.complete({reset: false});
+    for (let i = 0; i < 2; i++) {
+        h.advance();
+        assert.equal(await h.tick(false), false);
+        assert.equal(h.reserve(), 3000);
+    }
+    h.put(h.id, 0, {from: 'system.adapter.modbus.4'});h.refresh();
+    assert.equal(h.reserve(), 3000);
+    h.advance();h.refresh();
+    assert.equal(h.reserve(), 0);
+    const proof = h.record().lastReleaseProof;
+    assert.equal(proof.kind, 'write-only-zero-receipt-and-electrical-plateau');
+    assert.ok(proof.phaseTimes.every(ts => ts > proof.commandReceipt.ackTs));
+    assert.ok(proof.count >= 3 && proof.lastSampleAt - proof.firstSampleAt >= 15000);
+});
+
+for (const fault of ['positive L1', 'invalid L2', 'frozen L3', 'unconfirmed L3']) {
+    test(`#624 numeric zero receipts cannot replace electrical evidence: ${fault}`, async () => {
+        const h = await fixture();
+        assert.equal((await numericStop(h)).status, 'ready');
+        for (let i = 0; i < 6; i++) {
+            h.advance(5000, fault === 'frozen L3' ? ['o3'] : []);
+            if (fault === 'positive L1') h.put('o1', 100);
+            if (fault === 'invalid L2') h.put('o2', 0, {q: 64});
+            if (fault === 'unconfirmed L3') h.put('o3', 0, {ack: false});
+            h.refresh();
+            assert.equal(h.reserve(), 3000);
+        }
+        assert.equal(h.record().lastReleaseProof, undefined);
+    });
+}
+
+for (const legacy of [true, false]) {
+    test(`#624 five-second refreshes release only after a complete plateau (${legacy ? 'legacy' : 'numeric'})`, async () => {
+        const h = await fixture();
+        await h.tick();await h.complete({value: legacy ? null : 3000});
+        assert.equal(h.a.heaterWriteProof.zeroProof(h.id, h.a.getCachedState(h.id)), null);
+        h.own('Control.Targets.MyPV_DHW_W', 0);
+        h.advance(4999);
+        await h.tick();await h.complete({value: legacy ? null : 0});
+        for (let second = 1; second <= 17; second++) {
+            // complete() advances the fixture clock by 1 ms for each ACK.
+            h.advance(second % 5 === 1 ? 999 : 1000);
+            if (second % 5 === 0) {
+                await h.tick();await h.complete({value: legacy ? null : 0});
+            } else if (second >= 2) h.refresh();
+            assert.equal(h.reserve(), second < 17 ? 3000 : 0, `at ${second} s`);
+        }
+        assert.deepEqual(h.writes, [3000, 0, 0, 0, 0]);
+        const proof = h.record().lastReleaseProof;
+        assert.equal(proof.kind, 'write-only-zero-receipt-and-electrical-plateau');
+        assert.equal(proof.lastSampleAt - proof.firstSampleAt, 15000);
+        assert.ok(proof.phaseTimes.every(ts => ts > proof.commandReceipt.ackTs));
+    });
+}

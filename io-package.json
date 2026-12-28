@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.25",
+    "version": "0.17.0-beta.26",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.26": {
+        "en": "Accept matching Modbus heater acknowledgements while retaining three-phase checks. Thanks to @Schimi1983 (#624).",
+        "de": "Passende Modbus-Quittierungen am Heizstab werden bei unveränderter Dreiphasenprüfung erkannt. Danke an @Schimi1983 (#624).",
+        "es": "Se aceptan las confirmaciones Modbus coincidentes del calentador y se mantiene la comprobación de las tres fases. Gracias a @Schimi1983 (#624).",
+        "fr": "Les acquittements Modbus correspondants du chauffage sont acceptés avec contrôle des trois phases. Merci à @Schimi1983 (#624).",
+        "it": "Conferme Modbus del riscaldatore riconosciute se corrispondenti al comando, con verifica delle tre fasi invariata. Grazie a @Schimi1983 (#624).",
+        "nl": "Passende Modbus-bevestigingen van het verwarmingselement worden herkend met behoud van de driefasencontrole. Dank aan @Schimi1983 (#624).",
+        "pl": "Obsługa zgodnych potwierdzeń Modbus grzałki z zachowaniem kontroli trzech faz. Dziękujemy @Schimi1983 (#624).",
+        "pt": "Aceites as confirmações Modbus correspondentes do aquecedor, mantendo a verificação das três fases. Obrigado a @Schimi1983 (#624).",
+        "ru": "Поддерживаются совпадающие с командой подтверждения Modbus нагревателя с сохранением проверки трёх фаз. Спасибо @Schimi1983 (#624).",
+        "uk": "Підтримано підтвердження Modbus нагрівача, що відповідають команді, зі збереженням перевірки трьох фаз. Дякуємо @Schimi1983 (#624).",
+        "zh-cn": "支持与加热器指令匹配的 Modbus 确认，保留三相检查。感谢 @Schimi1983 (#624)。"
+      },
       "0.17.0-beta.25": {
         "en": "Live heating circuit percentage totals in the room configuration, with remaining and excess shares.",
         "de": "Live-Summen der Heizkreisanteile in der Raumkonfiguration mit Rest- und Überschreitungsanzeige.",
@@ -81,19 +94,6 @@
         "ru": "Общая привязка комнат к контурам; раздельные измеренные и номинальные доли тепла; пассивное обучение.",
         "uk": "Центральне зіставлення кімнат і контурів; окремі виміряні та номінальні частки тепла; пасивне навчання.",
         "zh-cn": "集中配置房间与供暖回路，区分实测和标称热量份额，进行被动学习。"
-      },
-      "0.17.0-beta.19": {
-        "en": "Thermal preview (read-only) – Learning progress (calibrated rooms and COP bins).",
-        "de": "Thermische Vorschau (nur lesend) – Lernfortschritt (kalibrierte Räume und COP-Bereiche).",
-        "es": "Vista térmica (solo lectura) – Progreso de aprendizaje (habitaciones calibradas e intervalos COP).",
-        "fr": "Aperçu thermique (lecture seule) – Progression de l’apprentissage (pièces calibrées et plages COP).",
-        "it": "Anteprima termica (sola lettura) – Progresso di apprendimento (stanze calibrate e intervalli COP).",
-        "nl": "Thermisch voorbeeld (alleen lezen) – Leervoortgang (gekalibreerde ruimtes en COP-bereiken).",
-        "pl": "Podgląd termiczny (tylko odczyt) – Postęp uczenia (skalibrowane pokoje i zakresy COP).",
-        "pt": "Pré-visualização térmica (só leitura) – Progresso de aprendizagem (divisões calibradas e intervalos COP).",
-        "ru": "Тепловой прогноз (только чтение) – Прогресс обучения (калиброванные комнаты и диапазоны COP).",
-        "uk": "Тепловий прогноз (лише читання) – Прогрес навчання (калібровані кімнати та діапазони COP).",
-        "zh-cn": "热力预览（只读） – 学习进度（已校准房间和 COP 区间）."
       }
     },
     "titleLang": {
