@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.26",
+    "version": "0.17.0-beta.27",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.27": {
+        "en": "Recognize room setpoint changes, observe settling separately and exclude transitions from optimization advice.",
+        "de": "Raumsollwertwechsel erkennen, Einschwingphasen getrennt beobachten und von Optimierungsempfehlungen ausschließen.",
+        "es": "Detecta cambios de consigna, observa por separado la estabilización y excluye las transiciones de las recomendaciones.",
+        "fr": "Détecte les changements de consigne, observe séparément la stabilisation et exclut les transitions des recommandations.",
+        "it": "Rileva i cambi di setpoint, osserva separatamente la fase transitoria e la esclude dai consigli di ottimizzazione.",
+        "nl": "Herkent veranderingen van kamersetpunten, observeert de overgangsfase afzonderlijk en sluit deze uit van optimalisatieadvies.",
+        "pl": "Wykrywa zmiany temperatury zadanej, obserwuje okres stabilizacji oddzielnie i wyklucza go z zaleceń.",
+        "pt": "Deteta alterações de temperatura de referência, observa a estabilização separadamente e exclui-a das recomendações.",
+        "ru": "Распознаёт изменения заданной температуры, отдельно наблюдает переходные процессы и исключает их из рекомендаций.",
+        "uk": "Розпізнає зміни заданої температури, окремо спостерігає перехідні процеси й виключає їх із рекомендацій.",
+        "zh-cn": "识别房间目标温度变化，单独观察过渡过程，不将其用于优化建议。"
+      },
       "0.17.0-beta.26": {
         "en": "Accept matching Modbus heater acknowledgements while retaining three-phase checks. Thanks to @Schimi1983 (#624).",
         "de": "Passende Modbus-Quittierungen am Heizstab werden bei unveränderter Dreiphasenprüfung erkannt. Danke an @Schimi1983 (#624).",
@@ -81,19 +94,6 @@
         "ru": "Одна строка на комнату с двумя контурами и пассивное обучение действующего отопления без теплового насоса.",
         "uk": "Один рядок на кімнату з двома контурами та пасивне навчання наявного опалення без теплового насоса.",
         "zh-cn": "每个房间一行，可配置两个回路，并在没有热泵时从现有供暖请求中被动学习。"
-      },
-      "0.17.0-beta.20": {
-        "en": "Central room mapping across heating circuits; separate measured and nominal heat shares; passive isolated response learning.",
-        "de": "Zentrale Raumzuordnung über mehrere Heizkreise; getrennte gemessene und nominale Wärmeanteile; passives Lernen isolierter Heizreaktionen.",
-        "es": "Asignación central de habitaciones a circuitos; cuotas térmicas medidas y nominales separadas; aprendizaje pasivo.",
-        "fr": "Affectation centrale des pièces aux circuits ; parts thermiques mesurées et nominales distinctes ; apprentissage passif.",
-        "it": "Mappatura centrale delle stanze sui circuiti; quote termiche misurate e nominali distinte; apprendimento passivo.",
-        "nl": "Centrale kamertoewijzing aan verwarmingskringen; gemeten en nominale warmteverdeling apart; passief leren.",
-        "pl": "Centralne przypisanie pomieszczeń do obiegów; oddzielne zmierzone i nominalne udziały ciepła; uczenie pasywne.",
-        "pt": "Mapeamento central de divisões para circuitos; quotas térmicas medidas e nominais separadas; aprendizagem passiva.",
-        "ru": "Общая привязка комнат к контурам; раздельные измеренные и номинальные доли тепла; пассивное обучение.",
-        "uk": "Центральне зіставлення кімнат і контурів; окремі виміряні та номінальні частки тепла; пасивне навчання.",
-        "zh-cn": "集中配置房间与供暖回路，区分实测和标称热量份额，进行被动学习。"
       }
     },
     "titleLang": {
