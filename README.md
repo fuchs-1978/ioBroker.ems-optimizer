@@ -29,7 +29,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta 26 (Modbus heater acknowledgements)](docs/release-0.17.0-beta.26.md) · [Beta 25 (circuit share totals)](docs/release-0.17.0-beta.25.md) · [Beta 24 (room influences)](docs/release-0.17.0-beta.24.md) · [Beta 23 (learning and optimization advice)](docs/release-0.17.0-beta.23.md) · [Beta 22 (heating request scale)](docs/release-0.17.0-beta.22.md) · [Beta 21 (one row per room, learning before heat-pump installation)](docs/release-0.17.0-beta.21.md) · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta 27 (setpoint transitions)](docs/release-0.17.0-beta.27.md) · [Beta 26 (Modbus heater acknowledgements)](docs/release-0.17.0-beta.26.md) · [Beta 25 (circuit share totals)](docs/release-0.17.0-beta.25.md) · [Beta 24 (room influences)](docs/release-0.17.0-beta.24.md) · [Beta 23 (learning and optimization advice)](docs/release-0.17.0-beta.23.md) · [Beta 22 (heating request scale)](docs/release-0.17.0-beta.22.md) · [Beta 21 (one row per room, learning before heat-pump installation)](docs/release-0.17.0-beta.21.md) · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ### What can be used today, and what is still being evaluated?
 
@@ -155,6 +155,10 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md) · [Resource and write-load audit](docs/resource-audit-2026-12-27.md)
 
 ## Changelog
+
+### 0.17.0-beta.27 (2026-12-29)
+
+- Recognize room setpoint changes and separate settling observations from steady-state room and circuit advice. Existing raw learning is preserved; older unqualified advice is kept as history only. [Release notes](docs/release-0.17.0-beta.27.md).
 
 ### 0.17.0-beta.26 (2026-12-28)
 
