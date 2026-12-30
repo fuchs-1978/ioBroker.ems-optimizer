@@ -259,6 +259,8 @@ Zeitumstellung: Für Kalender-Lags bleibt die eindeutige lokale Zeit nutzbar; do
 
 ### Wetterarchiv und vorhandene Raumhistorien
 
+Die Raumhistorie ist seit Beta 30 im Reiter **Heizkreise & Räume** konfigurierbar; das Wetterarchiv bleibt hier.
+
 | Admin-Einstellung | Vorgabe und Wirkung |
 | --- | --- |
 | `weatherArchiveEnabled` | An; wirksam nur mit aktiviertem Vergleich. Verfügbare Wetter-Prognosestände mit Erfassungs-, Ziel- und Quellzeiten im eigenen `Debug.WeatherArchive.Snapshot_JSON` für 90 Tage sammeln. |
@@ -861,6 +863,12 @@ Verwirft die Ausgabeprüfung einen GS-Auftrag vor der Übertragung, nimmt das EM
 | `sunenergyxt500.N.heads.H.grid.GP` | Gemessene AC-Leistung am Kopf im gleichen Vorzeichen wie `GS`. |
 | `Devices.Battery.OutputStatus` und `Debug.Shadow.DecisionRecord` | Grund und Zeitfolge der Entscheidung. Für einen Richtungswechsel die getrennten Zeitstempel von GS, GP und Netzmessung vergleichen. |
 
+## Admin: Heizkreise & Räume
+
+Seit Beta 30 befinden sich die gemeinsamen Heizkreistypen und Namen (HK1–HK5), zentrale Raumtabellen, A/B-Anteile, optionale Heizkreis-Wärmemessungen, Bestandsheizungslernen, manuelle TS2-/PI- und Heizkurvenwerte, Raumhistorie und die zugehörigen lesenden Diagnosen in diesem eigenständigen Reiter. Er benötigt keine Wärmepumpe. Alle technischen Feldnamen, Standardwerte, Datenpunkte und Lernstände bleiben beim Update erhalten. Die Freigabe zur Übernahme der zentralen Räume in die WPM-Regelung und die WPM-spezifischen Normalwerte, Komfortuntergrenzen, Legacy-Fühler und Kühl-/Tarifwerte bleiben unter **Wärmepumpe**.
+
+[Zentrale Raum- und Heizkreiszuordnung](#zentrale-raum--und-heizkreiszuordnung-beta-20) · [Admin-Aufteilung](release-0.17.0-beta.30.md).
+
 ## Admin: Wärmepumpe
 
 Oben stehen die aktuelle Entscheidung, elektrische Leistung und je aktivem Kreis Ziel, Begründung und Rücklesung. Der WPM verwaltet die Heizkurve. Im EMS stellst du die Verschiebung des Komfortwerts ein. [Inbetriebnahme, Register und Diagnose](heatpump-preparation.md)
@@ -1158,19 +1166,20 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 
 ## Zentrale Raum- und Heizkreiszuordnung (Beta 20)
 
-- **Wärmepumpe**: heatPumpCentralRoomsEnabled (aus), heatPumpCentralRoomsUseForWpm (aus), heatPumpCentralRooms (Raumname, Temperatur-/Feuchte-ID, Heiz-, Heizobergrenze und Kühlziel), heatPumpRoomAssignments (Raumname, HK1–HK5, Rolle, Nennanteil am jeweiligen Kreis, Ventilrückmeldung, Raumwärmeleistung und Einheit). Objekt-IDs in Tabellen vollständig eingeben.
-- **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
+- **Heizkreise & Räume**: heatPumpCentralRoomsEnabled (aus), heatPumpCentralRooms (Raumname, Temperatur-/Feuchte-ID, Heiz-, Heizobergrenze und Kühlziel), heatPumpRoomAssignments (Raumname, HK1–HK5, Rolle, Nennanteil am jeweiligen Kreis, Ventilrückmeldung, Raumwärmeleistung und Einheit). Objekt-IDs in Tabellen vollständig eingeben.
+- **Heizkreise & Räume**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
+- **Wärmepumpe**: heatPumpCentralRoomsUseForWpm (aus), nur für die WPM-Übernahme.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
 
 ### Dokumentierte Raumregler und Heizkurven (Beta 29)
 
-In **Wärmepumpe → Räume und Heizkreise** in der einfachen Raumtabelle können neben der Heizanforderung A/B jeweils Regelungsart, Proportionalbereich in K, Nachstellzeit in Minuten und gegebenenfalls PWM-Zyklus in Minuten eingetragen werden. Die Felder sind optional: leer = unbekannt, Nachstellzeit 0 = deaktivierter I-Anteil. Bei Gira TS2 Plus bedeutet ETS-Eingabewert 50 im zehntel-K-Feld einen Proportionalbereich von 5 K. Ordne die Angaben den tatsächlich verwendeten Heizkreisen A/B zu.
+In **Heizkreise & Räume → Räume und Heizkreise** in der einfachen Raumtabelle können neben der Heizanforderung A/B jeweils Regelungsart, Proportionalbereich in K, Nachstellzeit in Minuten und gegebenenfalls PWM-Zyklus in Minuten eingetragen werden. Die Felder sind optional: leer = unbekannt, Nachstellzeit 0 = deaktivierter I-Anteil. Bei Gira TS2 Plus bedeutet ETS-Eingabewert 50 im zehntel-K-Feld einen Proportionalbereich von 5 K. Ordne die Angaben den tatsächlich verwendeten Heizkreisen A/B zu.
 
-Unter **Wärmestrategie → Aktuelle Heizkurveneinstellungen (manuell)** je benutztem HK die Steigung, das Niveau als Parallelverschiebung in K, minimale/maximale Vorlauftemperatur und Außentemperatur-Heizgrenze dokumentieren. Unbekannte Werte leer lassen. Messwert-IDs sind weiterhin getrennt. **Erfasste Heizeinstellungen und Lernstatus** und `Debug.ExistingHeating.ParameterSettings_JSON` zeigen datierte Einstellstände, qualifizierte Beobachtungen und Plausibilitätsprobleme. Die Bestandslernstatistik bleibt unverändert. [Details](release-0.17.0-beta.29.md).
+Unter **Heizkreise & Räume → Aktuelle Heizkurveneinstellungen (manuell)** je benutztem HK die Steigung, das Niveau als Parallelverschiebung in K, minimale/maximale Vorlauftemperatur und Außentemperatur-Heizgrenze dokumentieren. Unbekannte Werte leer lassen. Messwert-IDs sind weiterhin getrennt. **Erfasste Heizeinstellungen und Lernstatus** und `Debug.ExistingHeating.ParameterSettings_JSON` zeigen datierte Einstellstände, qualifizierte Beobachtungen und Plausibilitätsprobleme. Die Bestandslernstatistik bleibt unverändert. [Details](release-0.17.0-beta.29.md).
 
 ### Raumtemperaturprognose (Beta 28)
 
-**Wärmestrategie → Raumtemperaturprognose (nur lesend)** zeigt je Raum die bedingte Temperaturentwicklung über 1, 2, 4 und 6 Stunden, getrennt nach Sollwertübergängen und Heizanforderung. Fehlende vergleichbare Daten werden nicht durch Schätzwerte ersetzt. **Genauigkeit der Raumtemperaturprognose** vergleicht zuvor veröffentlichte Prognosen mit späteren Istwerten und der einfachen Annahme einer konstanten Temperatur. Die vollständigen Daten stehen in `Debug.ExistingHeating.Forecast_JSON`, Kurztexte in `ForecastSummary` und `ForecastQuality`. Keine zusätzlichen Eingaben oder Schreibfreigaben. [Details und Grenzen](release-0.17.0-beta.28.md).
+**Heizkreise & Räume → Raumtemperaturprognose (nur lesend)** zeigt je Raum die bedingte Temperaturentwicklung über 1, 2, 4 und 6 Stunden, getrennt nach Sollwertübergängen und Heizanforderung. Fehlende vergleichbare Daten werden nicht durch Schätzwerte ersetzt. **Genauigkeit der Raumtemperaturprognose** vergleicht zuvor veröffentlichte Prognosen mit späteren Istwerten und der einfachen Annahme einer konstanten Temperatur. Die vollständigen Daten stehen in `Debug.ExistingHeating.Forecast_JSON`, Kurztexte in `ForecastSummary` und `ForecastQuality`. Keine zusätzlichen Eingaben oder Schreibfreigaben. [Details und Grenzen](release-0.17.0-beta.28.md).
 
 ### Sollwertwechsel und Einschwingphasen (Beta 27)
 
@@ -1178,7 +1187,7 @@ Der Lernstatus zeigt die Zahl der aktuellen Sollwertübergänge. In `AdviceSumma
 
 ### Lernanalyse und Optimierungsempfehlungen (Beta 23)
 
-**Wärmestrategie → Lernanalyse und Optimierungsempfehlungen** zeigt Raumregler- und Heizkurven-Prüfhinweise. Die Lernfunktion arbeitet ohne Pumpenrückmeldung; Pumpenbefehle sind nur Indizien. Für stärkere Heizkurvenhinweise echte unabhängige Rückmeldung, Ist-Vorlauf und aktive Kurvenparameter wählen. **Nur beobachten (keine Empfehlung)** in der einfachen Raumtabelle schließt Räume von Vorschlägen aus. **Vergleichskennung** nach manueller Änderung wechseln. Keine Anlagensteuerung. [Einrichtung und Kriterien](release-0.17.0-beta.23.md).
+**Heizkreise & Räume → Lernanalyse und Optimierungsempfehlungen** zeigt Raumregler- und Heizkurven-Prüfhinweise. Die Lernfunktion arbeitet ohne Pumpenrückmeldung; Pumpenbefehle sind nur Indizien. Für stärkere Heizkurvenhinweise echte unabhängige Rückmeldung, Ist-Vorlauf und aktive Kurvenparameter wählen. **Nur beobachten (keine Empfehlung)** in der einfachen Raumtabelle schließt Räume von Vorschlägen aus. **Vergleichskennung** nach manueller Änderung wechseln. Keine Anlagensteuerung. [Einrichtung und Kriterien](release-0.17.0-beta.23.md).
 
 ### Vereinfachte Raumzuordnung und Lernen der Bestandsheizung (Beta 22)
 

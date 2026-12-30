@@ -898,5 +898,9 @@
   "Outdoor heating cutoff (°C, manual)": "Outdoor heating cutoff (°C, manual)",
   "Documented heating settings and learning status": "Documented heating settings and learning status",
   "Optional regulator data: enter the actual proportional band in K, not the ETS tenths value. Leave unknown values empty; zero reset time means inactive. A and B refer to the assigned heating circuits.": "Optional regulator data: enter the actual proportional band in K, not the ETS tenths value. Leave unknown values empty; zero reset time means inactive. A and B refer to the assigned heating circuits.",
-  "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.": "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system."
+  "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.": "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.",
+  "Heating circuits & rooms": "Heating circuits & rooms",
+  "Heating circuits": "Heating circuits",
+  "Room history": "Room history",
+  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart."
 }

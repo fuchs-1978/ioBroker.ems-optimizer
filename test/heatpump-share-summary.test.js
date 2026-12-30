@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const fs = require('node:fs');
 const {summarizeShares, shareSummaryText} = require('../lib/heatpump-share-summary');
-const items = JSON.parse(fs.readFileSync('admin/jsonConfig.json', 'utf8')).items.heatPumpTab.items;
+const items = JSON.parse(fs.readFileSync('admin/jsonConfig.json', 'utf8')).items.heatingRoomsTab.items;
 const payload = (mode, rows) => ({mode, rows, locale: 'de'});
 
 test('A and B are slots: aggregate by circuit and preserve unassigned shares', () => {

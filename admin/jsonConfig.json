@@ -1692,93 +1692,14 @@
           "xl": 12,
           "newLine": true
         },
-        "roomHistoryEnabled": {
-          "type": "checkbox",
-          "label": "Preserve existing room temperature histories",
-          "default": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "roomHistoryRetentionDays": {
-          "type": "number",
-          "label": "Minimum room history retention (days)",
-          "default": 90,
-          "min": 14,
-          "max": 365,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "roomHistoryRooms": {
-          "type": "table",
-          "label": "Room temperature sources",
-          "default": [],
-          "clone": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "items": [
-            {
-              "type": "text",
-              "attr": "name",
-              "title": "Room name",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "select",
-              "attr": "heatingType",
-              "title": "Heating type",
-              "default": "unknown",
-              "width": "15%",
-              "options": [
-                {
-                  "value": "hydronic",
-                  "label": "Water-based heating"
-                },
-                {
-                  "value": "electric",
-                  "label": "Electric heating"
-                },
-                {
-                  "value": "unknown",
-                  "label": "Unknown heating type"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "attr": "actualId",
-              "title": "Actual room temperature source",
-              "default": "",
-              "width": "35%"
-            },
-            {
-              "type": "text",
-              "attr": "setpointId",
-              "title": "Effective room setpoint source",
-              "default": "",
-              "width": "35%"
-            }
-          ]
-        },
-        "_roomHistoryStatus": {
-          "type": "state",
-          "oid": "Debug.RoomHistory.Status",
-          "label": "Room history status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
+        "_historyLinkheatingRoomsTab": {
+          "type": "staticLink",
+          "label": "Heating circuits & rooms",
+          "href": "${window.location.hash.split('/').slice(0, 3).join('/')}/heatingRoomsTab",
+          "button": true,
+          "variant": "outlined",
+          "color": "primary",
+          "target": "_self",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -7942,24 +7863,30 @@
         }
       }
     },
-    "heatPumpTab": {
+    "heatingRoomsTab": {
       "type": "panel",
-      "label": "Heat pump",
+      "label": "Heating circuits & rooms",
       "items": {
-        "heatPumpPresent": {
-          "type": "checkbox",
-          "label": "Heat pump present",
-          "default": false,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
+        "_heatingCircuitsHeader": {
+          "type": "header",
+          "text": "Heating circuits",
+          "size": 2,
           "newLine": true
         },
-        "heatPumpSetpointMode": {
+        "heatPumpHk1Name": {
+          "type": "text",
+          "label": "Name of heating circuit 1",
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpHk1Type": {
           "type": "select",
-          "label": "WPM setpoint control",
+          "label": "Heating circuit 1",
           "default": "off",
           "options": [
             {
@@ -7967,346 +7894,24 @@
               "value": "off"
             },
             {
-              "label": "Preview only",
-              "value": "preview"
+              "label": "Radiators",
+              "value": "radiator"
             },
             {
-              "label": "Write enabled WPM setpoints",
-              "value": "active"
+              "label": "Underfloor heating",
+              "value": "floor"
             }
           ],
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "heatPumpControlEnabled": {
-          "type": "checkbox",
-          "label": "Allow EMS participation",
-          "default": false,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "_hpintro": {
-          "type": "staticText",
-          "text": "Start with the preview. Writing also requires EMS participation and the global output permission.",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "_hpStatus": {
-          "type": "state",
-          "label": "Current decision",
-          "oid": "Devices.HeatPump.Setpoints.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true
-        },
-        "_heatPumpPowerValue": {
-          "type": "state",
-          "label": "Validated electrical power (W; unknown remains empty)",
-          "oid": "Devices.HeatPump.Power_W",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4
-        },
-        "_hpHK1Status": {
-          "type": "state",
-          "label": "Heating circuit 1",
-          "oid": "Devices.HeatPump.Setpoints.HK1.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
-        },
-        "_hpHK1Readback": {
-          "type": "state",
-          "label": "WPM reading",
-          "oid": "Devices.HeatPump.Setpoints.HK1.Readback_C",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
-        },
-        "_hpHK2Status": {
-          "type": "state",
-          "label": "Heating circuit 2",
-          "oid": "Devices.HeatPump.Setpoints.HK2.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
-        },
-        "_hpHK2Readback": {
-          "type": "state",
-          "label": "WPM reading",
-          "oid": "Devices.HeatPump.Setpoints.HK2.Readback_C",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
-        },
-        "_hpHK3Status": {
-          "type": "state",
-          "label": "Heating circuit 3",
-          "oid": "Devices.HeatPump.Setpoints.HK3.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
-        },
-        "_hpHK3Readback": {
-          "type": "state",
-          "label": "WPM reading",
-          "oid": "Devices.HeatPump.Setpoints.HK3.Readback_C",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
-        },
-        "_hpHK4Status": {
-          "type": "state",
-          "label": "Heating circuit 4",
-          "oid": "Devices.HeatPump.Setpoints.HK4.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
-        },
-        "_hpHK4Readback": {
-          "type": "state",
-          "label": "WPM reading",
-          "oid": "Devices.HeatPump.Setpoints.HK4.Readback_C",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
-        },
-        "_hpHK5Status": {
-          "type": "state",
-          "label": "Heating circuit 5",
-          "oid": "Devices.HeatPump.Setpoints.HK5.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
-        },
-        "_hpHK5Readback": {
-          "type": "state",
-          "label": "WPM reading",
-          "oid": "Devices.HeatPump.Setpoints.HK5.Readback_C",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
-        },
-        "_hpDHWStatus": {
-          "type": "state",
-          "label": "Hot water target and reason",
-          "oid": "Devices.HeatPump.Setpoints.DHW.Status",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 8,
-          "lg": 8,
-          "xl": 8,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
-        },
-        "_hpDHWReadback": {
-          "type": "state",
-          "label": "WPM reading",
-          "oid": "Devices.HeatPump.Setpoints.DHW.Readback_C",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 4,
-          "xl": 4,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
-        },
-        "_hpdata": {
-          "type": "header",
-          "text": "Measurements and connection",
-          "size": 2,
-          "newLine": true
-        },
-        "heatPumpPowerId": {
-          "type": "objectId",
-          "label": "Measured electrical heat-pump power",
-          "types": [
-            "state"
-          ],
-          "default": "",
           "xs": 12,
           "sm": 6,
           "md": 6,
           "lg": 6,
           "xl": 6,
-          "newLine": true
+          "newLine": false
         },
-        "heatPumpPowerUnit": {
-          "type": "select",
-          "label": "Power unit",
-          "default": "W",
-          "options": [
-            {
-              "value": "W",
-              "label": "W"
-            },
-            {
-              "value": "kW",
-              "label": "kW"
-            }
-          ],
-          "xs": 12,
-          "sm": 6,
-          "md": 3,
-          "lg": 3,
-          "xl": 3
-        },
-        "heatPumpPowerScope": {
-          "type": "select",
-          "label": "Scope of the electrical power measurement",
-          "default": "total",
-          "options": [
-            {
-              "value": "total",
-              "label": "Total heat-pump electrical power"
-            },
-            {
-              "value": "inverter",
-              "label": "Inverter only (not complete §14a telemetry)"
-            }
-          ],
-          "xs": 12,
-          "sm": 6,
-          "md": 3,
-          "lg": 3,
-          "xl": 3
-        },
-        "_heatPumpPowerStatus": {
-          "type": "state",
-          "label": "Measured power and source quality",
-          "oid": "Devices.HeatPump.PowerStatus",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpIsgInstance": {
+        "heatPumpHk2Name": {
           "type": "text",
-          "label": "ISG instance (for example modbus.6)",
-          "default": "",
-          "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
-        },
-        "heatPumpConnectionId": {
-          "type": "objectId",
-          "label": "Online signal (optional)",
-          "types": [
-            "state"
-          ],
-          "default": "",
-          "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "heatPumpBufferTemperatureId": {
-          "type": "objectId",
-          "label": "Heating buffer sensor",
-          "types": [
-            "state"
-          ],
+          "label": "Name of heating circuit 2",
           "default": "",
           "xs": 12,
           "sm": 6,
@@ -8315,47 +7920,138 @@
           "xl": 6,
           "newLine": true
         },
-        "heatPumpDhwTemperatureId": {
-          "type": "objectId",
-          "label": "DHW sensor",
-          "types": [
-            "state"
+        "heatPumpHk2Type": {
+          "type": "select",
+          "label": "Heating circuit 2",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Radiators",
+              "value": "radiator"
+            },
+            {
+              "label": "Underfloor heating",
+              "value": "floor"
+            }
           ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": false
+        },
+        "heatPumpHk3Name": {
+          "type": "text",
+          "label": "Name of heating circuit 3",
           "default": "",
           "xs": 12,
           "sm": 6,
           "md": 6,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "newLine": true
         },
-        "_hpprofile": {
-          "type": "staticText",
-          "text": "Use WPM comfort mode. The ISG profile reads the buffer and hot water if their sensors are blank. Grid preheating needs total electrical power.",
+        "heatPumpHk3Type": {
+          "type": "select",
+          "label": "Heating circuit 3",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Radiators",
+              "value": "radiator"
+            },
+            {
+              "label": "Underfloor heating",
+              "value": "floor"
+            }
+          ],
           "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": false
         },
-        "_hpcircuits": {
-          "type": "header",
-          "text": "Heating circuits and hot water",
-          "size": 2,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
-        },
-        "_hpbasehelp": {
-          "type": "staticText",
-          "text": "Match each normal value to the WPM reading. A different value gives local settings priority. After a connection failure check the WPM.",
+        "heatPumpHk4Name": {
+          "type": "text",
+          "label": "Name of heating circuit 4",
+          "default": "",
           "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpHk4Type": {
+          "type": "select",
+          "label": "Heating circuit 4",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Radiators",
+              "value": "radiator"
+            },
+            {
+              "label": "Underfloor heating",
+              "value": "floor"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": false
+        },
+        "heatPumpHk5Name": {
+          "type": "text",
+          "label": "Name of heating circuit 5",
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpHk5Type": {
+          "type": "select",
+          "label": "Heating circuit 5",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Radiators",
+              "value": "radiator"
+            },
+            {
+              "label": "Underfloor heating",
+              "value": "floor"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": false
         },
         "_centralRoomsHeader": {
           "type": "header",
@@ -8373,18 +8069,6 @@
           "lg": 12,
           "xl": 12,
           "newLine": true
-        },
-        "heatPumpCentralRoomsUseForWpm": {
-          "type": "checkbox",
-          "label": "Also use central rooms for WPM control",
-          "default": false,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled"
         },
         "heatPumpRoomEntryMode": {
           "type": "select",
@@ -8839,69 +8523,6 @@
           "xl": 12,
           "newLine": true
         },
-        "heatPumpRoomLearningEnabled": {
-          "type": "checkbox",
-          "label": "Learn from existing heating (read-only)",
-          "default": false,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpRoomLearningDemandScale": {
-          "type": "select",
-          "label": "Heating request scale",
-          "default": "percent",
-          "options": [
-            {
-              "value": "percent",
-              "label": "0–100 % (percentage)"
-            },
-            {
-              "value": "byte",
-              "label": "0–255 (255 = 100 %)"
-            }
-          ],
-          "help": "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.",
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpRoomLearningOutsideId": {
-          "type": "objectId",
-          "label": "Outdoor temperature for existing heating (optional)",
-          "default": "",
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
-          "help": "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "_heatPumpExistingLearningStatus": {
-          "type": "state",
-          "label": "Existing heating learning status",
-          "oid": "Debug.ExistingHeating.Status",
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true
-        },
         "heatPumpCentralRooms": {
           "type": "table",
           "label": "Physical rooms",
@@ -9116,11 +8737,119 @@
           "xl": 12,
           "newLine": true
         },
-        "heatPumpHk1Name": {
-          "type": "text",
-          "label": "Name of heating circuit 1",
-          "default": "",
+        "thermalShadowCircuitMeters": {
+          "type": "table",
+          "label": "Optional heating circuit heat meters",
+          "default": [],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
           "hidden": "!data.heatPumpCentralRoomsEnabled",
+          "items": [
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "20%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "thermalPowerId",
+              "title": "Measured thermal power",
+              "default": "",
+              "width": "45%"
+            },
+            {
+              "type": "select",
+              "attr": "thermalPowerUnit",
+              "title": "Unit",
+              "default": "W",
+              "width": "15%",
+              "options": [
+                {
+                  "value": "W",
+                  "label": "W"
+                },
+                {
+                  "value": "kW",
+                  "label": "kW"
+                }
+              ]
+            },
+            {
+              "type": "number",
+              "attr": "responseMinutes",
+              "title": "Response time (min)",
+              "default": 0,
+              "width": "20%",
+              "min": 0,
+              "max": 240,
+              "step": 1
+            }
+          ],
+          "help": "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power."
+        },
+        "_roomCircuitStatus": {
+          "type": "state",
+          "label": "Room and circuit learning status",
+          "oid": "Debug.ThermalShadow.RoomCircuitStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled"
+        },
+        "_roomCircuitLearning": {
+          "type": "state",
+          "label": "Room and circuit learning details",
+          "oid": "Debug.ThermalShadow.RoomCircuitLearning_JSON",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled"
+        },
+        "heatPumpRoomLearningEnabled": {
+          "type": "checkbox",
+          "label": "Learn from existing heating (read-only)",
+          "default": false,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -9128,9 +8857,484 @@
           "xl": 12,
           "newLine": true
         },
-        "heatPumpHk1Type": {
+        "heatPumpRoomLearningDemandScale": {
           "type": "select",
-          "label": "Heating circuit 1",
+          "label": "Heating request scale",
+          "default": "percent",
+          "options": [
+            {
+              "value": "percent",
+              "label": "0–100 % (percentage)"
+            },
+            {
+              "value": "byte",
+              "label": "0–255 (255 = 100 %)"
+            }
+          ],
+          "help": "Select the actual input encoding for all heating request IDs. Changing the scale resets incompatible learning statistics. No output commands are changed.",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpRoomLearningOutsideId": {
+          "type": "objectId",
+          "label": "Outdoor temperature for existing heating (optional)",
+          "default": "",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
+          "help": "If empty, use the configured outdoor temperature sensor. No heat pump or heat meter required.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_heatPumpExistingLearningStatus": {
+          "type": "state",
+          "label": "Existing heating learning status",
+          "oid": "Debug.ExistingHeating.Status",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true
+        },
+        "_learningAdviceHeader": {
+          "type": "header",
+          "text": "Learning analysis and optimization advice",
+          "size": 2,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "heatPumpLearningCurveSettings": {
+          "type": "table",
+          "label": "Current heating curve settings (manual)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": [],
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
+          "help": "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.",
+          "items": [
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "12%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "slope",
+              "title": "Curve slope (manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "levelK",
+              "title": "Curve level (K, manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "minFlowC",
+              "title": "Minimum flow temperature (°C, manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "maxFlowC",
+              "title": "Maximum flow temperature (°C, manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "heatingLimitC",
+              "title": "Outdoor heating cutoff (°C, manual)",
+              "default": "",
+              "width": "14%"
+            }
+          ]
+        },
+        "_learningParameterSettings": {
+          "type": "state",
+          "label": "Documented heating settings and learning status",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.ParameterSettingsSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "heatPumpLearningAdviceEnabled": {
+          "type": "checkbox",
+          "label": "Enable learning advice (read-only)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": false,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "heatPumpLearningAdvicePeriod": {
+          "type": "text",
+          "label": "Comparison label",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": "Basis",
+          "help": "Change the label when manually adjusting settings to retain a comparable baseline.",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "heatPumpLearningSummerId": {
+          "type": "objectId",
+          "label": "Summer operation ID (optional)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": "",
+          "types": "state",
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "heatPumpLearningCircuitSources": {
+          "type": "table",
+          "label": "Heating circuit learning sources (optional)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": [],
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled",
+          "help": "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.",
+          "items": [
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "12%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "pumpRequestId",
+              "title": "Pump request ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "pumpFeedbackId",
+              "title": "Actual pump feedback ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "flowId",
+              "title": "Actual circuit flow temperature ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "returnId",
+              "title": "Actual circuit return temperature ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "boostId",
+              "title": "Special heating request ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "slopeId",
+              "title": "Active heating curve slope ID",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "levelId",
+              "title": "Active heating curve level ID",
+              "default": "",
+              "width": "15%"
+            }
+          ]
+        },
+        "_learningAdviceRooms": {
+          "type": "state",
+          "label": "Room regulator advice",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.AdviceSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "_learningAdviceCircuits": {
+          "type": "state",
+          "label": "Heating curve advice",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.CircuitSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
+        },
+        "_learningInfluenceRooms": {
+          "type": "state",
+          "label": "Room influence diagnostics",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.InfluenceSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "_learningForecastRooms": {
+          "type": "state",
+          "label": "Room temperature forecast (read-only)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.ForecastSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "_learningForecastQuality": {
+          "type": "state",
+          "label": "Room temperature forecast accuracy",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.ForecastQuality",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "_roomHistoryHeader": {
+          "type": "header",
+          "text": "Room history",
+          "size": 2,
+          "newLine": true
+        },
+        "roomHistoryEnabled": {
+          "type": "checkbox",
+          "label": "Preserve existing room temperature histories",
+          "default": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "roomHistoryRetentionDays": {
+          "type": "number",
+          "label": "Minimum room history retention (days)",
+          "default": 90,
+          "min": 14,
+          "max": 365,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "roomHistoryRooms": {
+          "type": "table",
+          "label": "Room temperature sources",
+          "default": [],
+          "clone": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "select",
+              "attr": "heatingType",
+              "title": "Heating type",
+              "default": "unknown",
+              "width": "15%",
+              "options": [
+                {
+                  "value": "hydronic",
+                  "label": "Water-based heating"
+                },
+                {
+                  "value": "electric",
+                  "label": "Electric heating"
+                },
+                {
+                  "value": "unknown",
+                  "label": "Unknown heating type"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "actualId",
+              "title": "Actual room temperature source",
+              "default": "",
+              "width": "35%"
+            },
+            {
+              "type": "text",
+              "attr": "setpointId",
+              "title": "Effective room setpoint source",
+              "default": "",
+              "width": "35%"
+            }
+          ]
+        },
+        "_roomHistoryStatus": {
+          "type": "state",
+          "oid": "Debug.RoomHistory.Status",
+          "label": "Room history status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        }
+      }
+    },
+    "heatPumpTab": {
+      "type": "panel",
+      "label": "Heat pump",
+      "items": {
+        "heatPumpPresent": {
+          "type": "checkbox",
+          "label": "Heat pump present",
+          "default": false,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": true
+        },
+        "heatPumpSetpointMode": {
+          "type": "select",
+          "label": "WPM setpoint control",
           "default": "off",
           "options": [
             {
@@ -9138,21 +9342,429 @@
               "value": "off"
             },
             {
-              "label": "Radiators",
-              "value": "radiator"
+              "label": "Preview only",
+              "value": "preview"
             },
             {
-              "label": "Underfloor heating",
-              "value": "floor"
+              "label": "Write enabled WPM setpoints",
+              "value": "active"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "heatPumpControlEnabled": {
+          "type": "checkbox",
+          "label": "Allow EMS participation",
+          "default": false,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "_hpintro": {
+          "type": "staticText",
+          "text": "Start with the preview. Writing also requires EMS participation and the global output permission.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_hpLinkheatingRoomsTab": {
+          "type": "staticLink",
+          "label": "Heating circuits & rooms",
+          "href": "${window.location.hash.split('/').slice(0, 3).join('/')}/heatingRoomsTab",
+          "button": true,
+          "variant": "outlined",
+          "color": "primary",
+          "target": "_self",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpCentralRoomsUseForWpm": {
+          "type": "checkbox",
+          "label": "Also use central rooms for WPM control",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled"
+        },
+        "_hpStatus": {
+          "type": "state",
+          "label": "Current decision",
+          "oid": "Devices.HeatPump.Setpoints.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true
+        },
+        "_heatPumpPowerValue": {
+          "type": "state",
+          "label": "Validated electrical power (W; unknown remains empty)",
+          "oid": "Devices.HeatPump.Power_W",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "_hpHK1Status": {
+          "type": "state",
+          "label": "Heating circuit 1",
+          "oid": "Devices.HeatPump.Setpoints.HK1.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "_hpHK1Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK1.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
+        },
+        "_hpHK2Status": {
+          "type": "state",
+          "label": "Heating circuit 2",
+          "oid": "Devices.HeatPump.Setpoints.HK2.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "_hpHK2Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK2.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
+        },
+        "_hpHK3Status": {
+          "type": "state",
+          "label": "Heating circuit 3",
+          "oid": "Devices.HeatPump.Setpoints.HK3.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
+        },
+        "_hpHK3Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK3.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
+        },
+        "_hpHK4Status": {
+          "type": "state",
+          "label": "Heating circuit 4",
+          "oid": "Devices.HeatPump.Setpoints.HK4.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
+        },
+        "_hpHK4Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK4.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
+        },
+        "_hpHK5Status": {
+          "type": "state",
+          "label": "Heating circuit 5",
+          "oid": "Devices.HeatPump.Setpoints.HK5.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
+        },
+        "_hpHK5Readback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.HK5.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
+        },
+        "_hpDHWStatus": {
+          "type": "state",
+          "label": "Hot water target and reason",
+          "oid": "Devices.HeatPump.Setpoints.DHW.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 8,
+          "xl": 8,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
+        },
+        "_hpDHWReadback": {
+          "type": "state",
+          "label": "WPM reading",
+          "oid": "Devices.HeatPump.Setpoints.DHW.Readback_C",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || !data.heatPumpDhwShiftEnabled"
+        },
+        "_hpdata": {
+          "type": "header",
+          "text": "Measurements and connection",
+          "size": 2,
+          "newLine": true
+        },
+        "heatPumpPowerId": {
+          "type": "objectId",
+          "label": "Measured electrical heat-pump power",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpPowerUnit": {
+          "type": "select",
+          "label": "Power unit",
+          "default": "W",
+          "options": [
+            {
+              "value": "W",
+              "label": "W"
+            },
+            {
+              "value": "kW",
+              "label": "kW"
             }
           ],
           "xs": 12,
           "sm": 6,
           "md": 3,
           "lg": 3,
-          "xl": 3,
+          "xl": 3
+        },
+        "heatPumpPowerScope": {
+          "type": "select",
+          "label": "Scope of the electrical power measurement",
+          "default": "total",
+          "options": [
+            {
+              "value": "total",
+              "label": "Total heat-pump electrical power"
+            },
+            {
+              "value": "inverter",
+              "label": "Inverter only (not complete §14a telemetry)"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 3,
+          "lg": 3,
+          "xl": 3
+        },
+        "_heatPumpPowerStatus": {
+          "type": "state",
+          "label": "Measured power and source quality",
+          "oid": "Devices.HeatPump.PowerStatus",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpIsgInstance": {
+          "type": "text",
+          "label": "ISG instance (for example modbus.6)",
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
           "newLine": true,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "heatPumpConnectionId": {
+          "type": "objectId",
+          "label": "Online signal (optional)",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "heatPumpBufferTemperatureId": {
+          "type": "objectId",
+          "label": "Heating buffer sensor",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "newLine": true
+        },
+        "heatPumpDhwTemperatureId": {
+          "type": "objectId",
+          "label": "DHW sensor",
+          "types": [
+            "state"
+          ],
+          "default": "",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "_hpprofile": {
+          "type": "staticText",
+          "text": "Use WPM comfort mode. The ISG profile reads the buffer and hot water if their sensors are blank. Grid preheating needs total electrical power.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpcircuits": {
+          "type": "header",
+          "text": "Heating circuits and hot water",
+          "size": 2,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpbasehelp": {
+          "type": "staticText",
+          "text": "Match each normal value to the WPM reading. A different value gives local settings priority. After a connection failure check the WPM.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'"
+        },
+        "_hpHK1SettingsHeader": {
+          "type": "header",
+          "text": "Heating circuit 1",
+          "size": 2,
+          "newLine": true,
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
         },
         "heatPumpHk1RoomId": {
           "type": "objectId",
@@ -9181,7 +9793,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk1Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
         },
         "heatPumpHk1FloorC": {
           "type": "number",
@@ -9196,7 +9808,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk1Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type === 'off'"
         },
         "heatPumpHk1CoolingRooms": {
           "type": "table",
@@ -9558,43 +10170,12 @@
           "xl": 4,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk1Type !== 'floor' || !data.heatPumpHk1CoolingMode || data.heatPumpHk1CoolingMode === 'off'"
         },
-        "heatPumpHk2Name": {
-          "type": "text",
-          "label": "Name of heating circuit 2",
-          "default": "",
-          "hidden": "!data.heatPumpCentralRoomsEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpHk2Type": {
-          "type": "select",
-          "label": "Heating circuit 2",
-          "default": "off",
-          "options": [
-            {
-              "label": "Off",
-              "value": "off"
-            },
-            {
-              "label": "Radiators",
-              "value": "radiator"
-            },
-            {
-              "label": "Underfloor heating",
-              "value": "floor"
-            }
-          ],
-          "xs": 12,
-          "sm": 6,
-          "md": 3,
-          "lg": 3,
-          "xl": 3,
+        "_hpHK2SettingsHeader": {
+          "type": "header",
+          "text": "Heating circuit 2",
+          "size": 2,
           "newLine": true,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
         },
         "heatPumpHk2RoomId": {
           "type": "objectId",
@@ -9623,7 +10204,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk2Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
         },
         "heatPumpHk2FloorC": {
           "type": "number",
@@ -9638,7 +10219,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk2Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type === 'off'"
         },
         "heatPumpHk2CoolingRooms": {
           "type": "table",
@@ -10000,43 +10581,12 @@
           "xl": 4,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk2Type !== 'floor' || !data.heatPumpHk2CoolingMode || data.heatPumpHk2CoolingMode === 'off'"
         },
-        "heatPumpHk3Name": {
-          "type": "text",
-          "label": "Name of heating circuit 3",
-          "default": "",
-          "hidden": "!data.heatPumpCentralRoomsEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpHk3Type": {
-          "type": "select",
-          "label": "Heating circuit 3",
-          "default": "off",
-          "options": [
-            {
-              "label": "Off",
-              "value": "off"
-            },
-            {
-              "label": "Radiators",
-              "value": "radiator"
-            },
-            {
-              "label": "Underfloor heating",
-              "value": "floor"
-            }
-          ],
-          "xs": 12,
-          "sm": 6,
-          "md": 3,
-          "lg": 3,
-          "xl": 3,
+        "_hpHK3SettingsHeader": {
+          "type": "header",
+          "text": "Heating circuit 3",
+          "size": 2,
           "newLine": true,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
         },
         "heatPumpHk3RoomId": {
           "type": "objectId",
@@ -10065,7 +10615,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk3Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
         },
         "heatPumpHk3FloorC": {
           "type": "number",
@@ -10080,7 +10630,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk3Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type === 'off'"
         },
         "heatPumpHk3CoolingRooms": {
           "type": "table",
@@ -10442,43 +10992,12 @@
           "xl": 4,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk3Type !== 'floor' || !data.heatPumpHk3CoolingMode || data.heatPumpHk3CoolingMode === 'off'"
         },
-        "heatPumpHk4Name": {
-          "type": "text",
-          "label": "Name of heating circuit 4",
-          "default": "",
-          "hidden": "!data.heatPumpCentralRoomsEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpHk4Type": {
-          "type": "select",
-          "label": "Heating circuit 4",
-          "default": "off",
-          "options": [
-            {
-              "label": "Off",
-              "value": "off"
-            },
-            {
-              "label": "Radiators",
-              "value": "radiator"
-            },
-            {
-              "label": "Underfloor heating",
-              "value": "floor"
-            }
-          ],
-          "xs": 12,
-          "sm": 6,
-          "md": 3,
-          "lg": 3,
-          "xl": 3,
+        "_hpHK4SettingsHeader": {
+          "type": "header",
+          "text": "Heating circuit 4",
+          "size": 2,
           "newLine": true,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
         },
         "heatPumpHk4RoomId": {
           "type": "objectId",
@@ -10507,7 +11026,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk4Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
         },
         "heatPumpHk4FloorC": {
           "type": "number",
@@ -10522,7 +11041,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk4Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type === 'off'"
         },
         "heatPumpHk4CoolingRooms": {
           "type": "table",
@@ -10884,43 +11403,12 @@
           "xl": 4,
           "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk4Type !== 'floor' || !data.heatPumpHk4CoolingMode || data.heatPumpHk4CoolingMode === 'off'"
         },
-        "heatPumpHk5Name": {
-          "type": "text",
-          "label": "Name of heating circuit 5",
-          "default": "",
-          "hidden": "!data.heatPumpCentralRoomsEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true
-        },
-        "heatPumpHk5Type": {
-          "type": "select",
-          "label": "Heating circuit 5",
-          "default": "off",
-          "options": [
-            {
-              "label": "Off",
-              "value": "off"
-            },
-            {
-              "label": "Radiators",
-              "value": "radiator"
-            },
-            {
-              "label": "Underfloor heating",
-              "value": "floor"
-            }
-          ],
-          "xs": 12,
-          "sm": 6,
-          "md": 3,
-          "lg": 3,
-          "xl": 3,
+        "_hpHK5SettingsHeader": {
+          "type": "header",
+          "text": "Heating circuit 5",
+          "size": 2,
           "newLine": true,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off'))"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
         },
         "heatPumpHk5RoomId": {
           "type": "objectId",
@@ -10949,7 +11437,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk5Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
         },
         "heatPumpHk5FloorC": {
           "type": "number",
@@ -10964,7 +11452,7 @@
           "md": 2,
           "lg": 2,
           "xl": 2,
-          "hidden": "(!data.heatPumpCentralRoomsEnabled && (!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off')) || data.heatPumpHk5Type === 'off'"
+          "hidden": "!data.heatPumpSetpointMode || data.heatPumpSetpointMode === 'off' || data.heatPumpHk5Type === 'off'"
         },
         "heatPumpHk5CoolingRooms": {
           "type": "table",
@@ -12093,7 +12581,7 @@
         },
         "_thermalShadowHelp": {
           "type": "staticText",
-          "text": "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power and room sensors under Heat pump. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.",
+          "text": "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -12429,420 +12917,20 @@
           "xl": 12,
           "newLine": true
         },
-        "thermalShadowCircuitMeters": {
-          "type": "table",
-          "label": "Optional heating circuit heat meters",
-          "default": [],
+        "_thermalLinkheatingRoomsTab": {
+          "type": "staticLink",
+          "label": "Heating circuits & rooms",
+          "href": "${window.location.hash.split('/').slice(0, 3).join('/')}/heatingRoomsTab",
+          "button": true,
+          "variant": "outlined",
+          "color": "primary",
+          "target": "_self",
           "xs": 12,
           "sm": 12,
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "newLine": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled",
-          "items": [
-            {
-              "type": "select",
-              "attr": "circuit",
-              "title": "Heating circuit",
-              "default": "HK1",
-              "width": "20%",
-              "options": [
-                {
-                  "value": "HK1",
-                  "label": "Heating circuit 1"
-                },
-                {
-                  "value": "HK2",
-                  "label": "Heating circuit 2"
-                },
-                {
-                  "value": "HK3",
-                  "label": "Heating circuit 3"
-                },
-                {
-                  "value": "HK4",
-                  "label": "Heating circuit 4"
-                },
-                {
-                  "value": "HK5",
-                  "label": "Heating circuit 5"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "attr": "thermalPowerId",
-              "title": "Measured thermal power",
-              "default": "",
-              "width": "45%"
-            },
-            {
-              "type": "select",
-              "attr": "thermalPowerUnit",
-              "title": "Unit",
-              "default": "W",
-              "width": "15%",
-              "options": [
-                {
-                  "value": "W",
-                  "label": "W"
-                },
-                {
-                  "value": "kW",
-                  "label": "kW"
-                }
-              ]
-            },
-            {
-              "type": "number",
-              "attr": "responseMinutes",
-              "title": "Response time (min)",
-              "default": 0,
-              "width": "20%",
-              "min": 0,
-              "max": 240,
-              "step": 1
-            }
-          ],
-          "help": "Set 0 for default response time: 15 min for radiators, 60 min for floor heating. A heat meter measures thermal power, not electrical power."
-        },
-        "_roomCircuitStatus": {
-          "type": "state",
-          "label": "Room and circuit learning status",
-          "oid": "Debug.ThermalShadow.RoomCircuitStatus",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled"
-        },
-        "_roomCircuitLearning": {
-          "type": "state",
-          "label": "Room and circuit learning details",
-          "oid": "Debug.ThermalShadow.RoomCircuitLearning_JSON",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled"
-        },
-        "_learningAdviceHeader": {
-          "type": "header",
-          "text": "Learning analysis and optimization advice",
-          "size": 2,
-          "newLine": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
-        },
-        "heatPumpLearningCurveSettings": {
-          "type": "table",
-          "label": "Current heating curve settings (manual)",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "default": [],
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
-          "help": "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.",
-          "items": [
-            {
-              "type": "select",
-              "attr": "circuit",
-              "title": "Heating circuit",
-              "default": "HK1",
-              "width": "12%",
-              "options": [
-                {
-                  "value": "HK1",
-                  "label": "Heating circuit 1"
-                },
-                {
-                  "value": "HK2",
-                  "label": "Heating circuit 2"
-                },
-                {
-                  "value": "HK3",
-                  "label": "Heating circuit 3"
-                },
-                {
-                  "value": "HK4",
-                  "label": "Heating circuit 4"
-                },
-                {
-                  "value": "HK5",
-                  "label": "Heating circuit 5"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "attr": "slope",
-              "title": "Curve slope (manual)",
-              "default": "",
-              "width": "14%"
-            },
-            {
-              "type": "text",
-              "attr": "levelK",
-              "title": "Curve level (K, manual)",
-              "default": "",
-              "width": "14%"
-            },
-            {
-              "type": "text",
-              "attr": "minFlowC",
-              "title": "Minimum flow temperature (°C, manual)",
-              "default": "",
-              "width": "14%"
-            },
-            {
-              "type": "text",
-              "attr": "maxFlowC",
-              "title": "Maximum flow temperature (°C, manual)",
-              "default": "",
-              "width": "14%"
-            },
-            {
-              "type": "text",
-              "attr": "heatingLimitC",
-              "title": "Outdoor heating cutoff (°C, manual)",
-              "default": "",
-              "width": "14%"
-            }
-          ]
-        },
-        "_learningParameterSettings": {
-          "type": "state",
-          "label": "Documented heating settings and learning status",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "oid": "Debug.ExistingHeating.ParameterSettingsSummary",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
-        },
-        "heatPumpLearningAdviceEnabled": {
-          "type": "checkbox",
-          "label": "Enable learning advice (read-only)",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "default": false,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
-        },
-        "heatPumpLearningAdvicePeriod": {
-          "type": "text",
-          "label": "Comparison label",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "default": "Basis",
-          "help": "Change the label when manually adjusting settings to retain a comparable baseline.",
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
-        },
-        "heatPumpLearningSummerId": {
-          "type": "objectId",
-          "label": "Summer operation ID (optional)",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "default": "",
-          "types": "state",
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
-        },
-        "heatPumpLearningCircuitSources": {
-          "type": "table",
-          "label": "Heating circuit learning sources (optional)",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "default": [],
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled",
-          "help": "Use actual measurements for curve advice, not pump commands or simulated targets. All sources are read-only.",
-          "items": [
-            {
-              "type": "select",
-              "attr": "circuit",
-              "title": "Heating circuit",
-              "default": "HK1",
-              "width": "12%",
-              "options": [
-                {
-                  "value": "HK1",
-                  "label": "Heating circuit 1"
-                },
-                {
-                  "value": "HK2",
-                  "label": "Heating circuit 2"
-                },
-                {
-                  "value": "HK3",
-                  "label": "Heating circuit 3"
-                },
-                {
-                  "value": "HK4",
-                  "label": "Heating circuit 4"
-                },
-                {
-                  "value": "HK5",
-                  "label": "Heating circuit 5"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "attr": "pumpRequestId",
-              "title": "Pump request ID",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "text",
-              "attr": "pumpFeedbackId",
-              "title": "Actual pump feedback ID",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "text",
-              "attr": "flowId",
-              "title": "Actual circuit flow temperature ID",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "text",
-              "attr": "returnId",
-              "title": "Actual circuit return temperature ID",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "text",
-              "attr": "boostId",
-              "title": "Special heating request ID",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "text",
-              "attr": "slopeId",
-              "title": "Active heating curve slope ID",
-              "default": "",
-              "width": "15%"
-            },
-            {
-              "type": "text",
-              "attr": "levelId",
-              "title": "Active heating curve level ID",
-              "default": "",
-              "width": "15%"
-            }
-          ]
-        },
-        "_learningAdviceRooms": {
-          "type": "state",
-          "label": "Room regulator advice",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "oid": "Debug.ExistingHeating.AdviceSummary",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
-        },
-        "_learningAdviceCircuits": {
-          "type": "state",
-          "label": "Heating curve advice",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "oid": "Debug.ExistingHeating.CircuitSummary",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled || !data.heatPumpLearningAdviceEnabled"
-        },
-        "_learningInfluenceRooms": {
-          "type": "state",
-          "label": "Room influence diagnostics",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "oid": "Debug.ExistingHeating.InfluenceSummary",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
-        },
-        "_learningForecastRooms": {
-          "type": "state",
-          "label": "Room temperature forecast (read-only)",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "oid": "Debug.ExistingHeating.ForecastSummary",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
-        },
-        "_learningForecastQuality": {
-          "type": "state",
-          "label": "Room temperature forecast accuracy",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "newLine": true,
-          "oid": "Debug.ExistingHeating.ForecastQuality",
-          "control": "text",
-          "controlled": false,
-          "doNotSave": true,
-          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+          "newLine": true
         }
       }
     },
