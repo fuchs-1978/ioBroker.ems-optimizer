@@ -64,6 +64,8 @@
   "History & forecast": "History & forecast",
   "History sources": "History sources",
   "History/SQL adapter instance": "History/SQL adapter instance",
+  "Automatic SQL recorder recovery (restart after 30 minutes)": "Automatic SQL recorder recovery (restart after 30 minutes)",
+  "SQL recorder recovery restart help": "Off by default. For the configured enabled, dedicated MySQL/MariaDB SQL instance only: after an exact persistent recorder block lasts 30 minutes, request one restart (minimum six hours between attempts). Briefly interrupts all logging through that SQL instance. No restart of EMS, no deletion or confirmation of pending originals; normal independent SQL proof must resume.",
   "History look-back": "History look-back",
   "Historized DHW power": "Historized DHW power",
   "Forecast sources": "Forecast sources",

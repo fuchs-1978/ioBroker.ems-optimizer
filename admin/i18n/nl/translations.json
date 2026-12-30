@@ -64,6 +64,8 @@
   "History & forecast": "Historie en prognose",
   "History sources": "Geschiedenisbronnen",
   "History/SQL adapter instance": "Geschiedenis/SQL-adapter-instance",
+  "Automatic SQL recorder recovery (restart after 30 minutes)": "Automatisch herstel SQL-recorder (herstart na 30 minuten)",
+  "SQL recorder recovery restart help": "Standaard uit. Alleen voor de geconfigureerde, actieve, afzonderlijke MySQL/MariaDB SQL-instantie: één herstart na 30 minuten aanhoudende blokkade (zes uur tussen pogingen). Onderbreekt kort alle logging via die instantie. Geen EMS-herstart, verwijdering of bevestiging van open originelen.",
   "History look-back": "Geschiedenis terugkijken",
   "Historized DHW power": "Gehistoriseerd DHW-vermogen",
   "Forecast sources": "Voorspellingsbronnen",

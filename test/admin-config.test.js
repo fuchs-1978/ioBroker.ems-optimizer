@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.32');
+    assert.equal(packageJson.version, '0.17.0-beta.33');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -499,4 +499,11 @@ test('electric room learning has independent opt-in, no hydraulic circuit mappin
         assert.equal(items[field].controlled, false);
         assert.equal(items[field].doNotSave, true);
     }
+});
+
+test('automatic SQL recorder restart is an explicit opt-in with a safe default', () => {
+    const field = tabs.forecastTab.items.recorderSqlAutoRestartEnabled;
+    assert.equal(field.type, 'checkbox');
+    assert.equal(field.default, false);
+    assert.equal(ioPackage.native.recorderSqlAutoRestartEnabled, false);
 });

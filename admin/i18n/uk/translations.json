@@ -64,6 +64,8 @@
   "History & forecast": "Історія та прогноз",
   "History sources": "Историчні джерела",
   "History/SQL adapter instance": "Інстанція адаптера SQL / History",
+  "Automatic SQL recorder recovery (restart after 30 minutes)": "Автовідновлення SQL-реєстратора (перезапуск через 30 хвилин)",
+  "SQL recorder recovery restart help": "Типово вимкнено. Лише для налаштованого, активного та окремого екземпляра SQL MySQL/MariaDB: один перезапуск після 30 хвилин тривалого блокування (шість годин між спробами). Коротко перериває запис цього екземпляра. Без перезапуску EMS, видалення чи підтвердження очікуваних оригіналів.",
   "History look-back": "Погляд назад у історію",
   "Historized DHW power": "Історізована енергія DHW",
   "Forecast sources": "Кліни прогнозів",
