@@ -873,6 +873,8 @@
   "Indirect heat source (heating circuit)": "Непряме джерело тепла (контур опалення)",
   "All heating circuits": "Усі контури опалення",
   "Room influence diagnostics": "Діагностика впливів у приміщеннях",
+  "Room temperature forecast (read-only)": "Прогноз температури приміщення (лише читання)",
+  "Room temperature forecast accuracy": "Точність прогнозу температури приміщення",
   "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Спочатку збережіть таблицю приміщень. Виберіть приміщення для спостереження за можливими теплонадходженнями від приладів на основі наявного вимірювання потужності.",
   "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Суми за контурами опалення (A та B разом). Менше ніж 100 % означає нерозподілену частку; понад 100 % є неприпустимим. Записи 0 % означають невідомі частки. Відображення оновлюється з редагованої таблиці під час роботи адаптера."
 }

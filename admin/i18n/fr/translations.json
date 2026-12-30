@@ -873,6 +873,8 @@
   "Indirect heat source (heating circuit)": "Source de chaleur indirecte (circuit de chauffage)",
   "All heating circuits": "Tous les circuits de chauffage",
   "Room influence diagnostics": "Diagnostic des influences thermiques des pièces",
+  "Room temperature forecast (read-only)": "Prévision de température ambiante (lecture seule)",
+  "Room temperature forecast accuracy": "Précision de la prévision de température ambiante",
   "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Enregistrez d’abord le tableau des pièces. Sélectionnez une pièce pour observer les apports thermiques possibles des appareils à partir de leur mesure de puissance existante.",
   "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Totaux par circuit de chauffage (A et B réunis). En dessous de 100 %, une part reste non attribuée ; au-dessus de 100 %, la valeur est invalide. Les entrées à 0 % indiquent des parts inconnues. L’affichage suit le tableau modifié lorsque l’adaptateur fonctionne."
 }

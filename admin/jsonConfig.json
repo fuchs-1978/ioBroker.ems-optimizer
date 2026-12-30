@@ -12608,6 +12608,36 @@
           "controlled": false,
           "doNotSave": true,
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "_learningForecastRooms": {
+          "type": "state",
+          "label": "Room temperature forecast (read-only)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.ForecastSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "_learningForecastQuality": {
+          "type": "state",
+          "label": "Room temperature forecast accuracy",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.ForecastQuality",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
         }
       }
     },

@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.27",
+    "version": "0.17.0-beta.28",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.28": {
+        "en": "Passive room temperature forecasts and measured forecast accuracy, separated by setpoint transitions.",
+        "de": "Passive Raumtemperaturprognosen mit gemessener Prognosegüte, getrennt nach Sollwertübergängen.",
+        "es": "Pronósticos pasivos de temperatura ambiente y precisión medida, separados por cambios de consigna.",
+        "fr": "Prévisions passives de température ambiante et mesure de leur précision, séparées par transitions de consigne.",
+        "it": "Previsioni passive della temperatura ambiente e misura della precisione, separate per transizioni di setpoint.",
+        "nl": "Passieve kamertemperatuurvoorspellingen en gemeten nauwkeurigheid, gescheiden per setpointovergang.",
+        "pl": "Pasywne prognozy temperatury pomieszczeń i pomiar ich dokładności, oddzielnie dla zmian temperatury zadanej.",
+        "pt": "Previsões passivas de temperatura ambiente e medição da sua precisão, separadas por mudanças da temperatura de referência.",
+        "ru": "Пассивный прогноз температуры помещений и оценка точности отдельно для переходов заданной температуры.",
+        "uk": "Пасивні прогнози температури приміщень і вимірювання точності окремо для переходів заданої температури.",
+        "zh-cn": "被动室温预测及实测准确度，按目标温度过渡阶段区分。"
+      },
       "0.17.0-beta.27": {
         "en": "Recognize room setpoint changes, observe settling separately and exclude transitions from optimization advice.",
         "de": "Raumsollwertwechsel erkennen, Einschwingphasen getrennt beobachten und von Optimierungsempfehlungen ausschließen.",
@@ -81,19 +94,6 @@
         "ru": "Выбор шкалы запроса тепла 0–100 процентов или 0–255 в исходных единицах; несовместимая статистика сбрасывается.",
         "uk": "Вибір шкали запиту тепла 0–100 відсотків або 0–255 у необроблених одиницях; несумісна статистика скидається.",
         "zh-cn": "可选供暖请求量程 0–100 百分比或 0–255 原始值；重置不兼容的学习统计。"
-      },
-      "0.17.0-beta.21": {
-        "en": "Single-row room setup with two circuits and passive learning from existing heating requests without a heat pump.",
-        "de": "Eine Zeile je Raum mit zwei Heizkreisen und passives Lernen aus vorhandenen Heizanforderungen ohne Wärmepumpe.",
-        "es": "Una fila por habitación con dos circuitos y aprendizaje pasivo de la calefacción existente sin bomba de calor.",
-        "fr": "Une ligne par pièce avec deux circuits et apprentissage passif du chauffage existant sans pompe à chaleur.",
-        "it": "Una riga per stanza con due circuiti e apprendimento passivo dal riscaldamento esistente senza pompa di calore.",
-        "nl": "Eén rij per kamer met twee kringen en passief leren van bestaande verwarming zonder warmtepomp.",
-        "pl": "Jeden wiersz na pomieszczenie z dwoma obiegami i pasywne uczenie istniejącego ogrzewania bez pompy ciepła.",
-        "pt": "Uma linha por divisão com dois circuitos e aprendizagem passiva do aquecimento existente sem bomba de calor.",
-        "ru": "Одна строка на комнату с двумя контурами и пассивное обучение действующего отопления без теплового насоса.",
-        "uk": "Один рядок на кімнату з двома контурами та пасивне навчання наявного опалення без теплового насоса.",
-        "zh-cn": "每个房间一行，可配置两个回路，并在没有热泵时从现有供暖请求中被动学习。"
       }
     },
     "titleLang": {
