@@ -1444,3 +1444,12 @@ test('a tight encoded batch budget publishes the fitting prefix and resumes with
     assert.deepEqual(h.publications.flatMap(unpackOriginals), h.entries.map(entry => entry.payload));
     assert.equal(h.stored.size, 8);
 });
+
+test('SQL verification fence and transport carry the same configured instance identity', async () => {
+    const h = fixture(1, {verificationInstance: 'sql.0'});
+    let original;
+    h.journal.beginVerification = async query => {original = query;};
+    await h.delivery.tick();
+    assert.equal(original.instance, 'sql.0');
+    assert.equal(h.queries[0].expectedInstance, 'sql.0');
+});

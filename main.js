@@ -48,7 +48,8 @@ const DecisionRecordJournal = require("./lib/decision-record-journal");
 const DecisionRecordDelivery = require("./lib/decision-record-delivery");
 const {readDecisionRecordDatabase} = require("./lib/decision-record-sql");
 const SqlQueryFailures = require("./lib/sql-query-failures");
-const {SqlVerificationRecovery} = require("./lib/sql-verification-recovery");
+const {SqlVerificationRecovery, requestAutomaticSqlRestart} = require("./lib/sql-verification-recovery");
+const {dedicatedMySql} = require("./lib/sql-restart-policy");
 const SqlDiagnosticBackoff = require("./lib/sql-diagnostic-backoff");
 const {buildDiagnosticSourceContract} = require("./lib/diagnostic-source-contract");
 const {HeaterWriteProof} = require("./lib/heater-write-proof");
@@ -342,7 +343,9 @@ class EmsOptimizer extends utils.Adapter {
             } catch {
                 queryFailures = new SqlQueryFailures(); queryFailures.checkpointStatus = 'unavailable';
             }
+            const instance = String(this.config.historyInstance || '').trim();
             this.decisionRecordDelivery = new DecisionRecordDelivery({journal, publishIntervalMs: 5000,
+                verificationInstance: instance,
                 queryFailures,
                 backoff: this.sqlDiagnosticBackoff, writeBackoff: this.sqlWriteBackoff,
                 maxPublishPerTick: 16, maxWritesPerTick: 4,
@@ -357,17 +360,21 @@ class EmsOptimizer extends utils.Adapter {
                     return cached?.val === payload && Number.isSafeInteger(cached.ts) && cached.ts >= 0
                         ? {publishedAt: cached.ts} : {};
                 }, readHistory: options => this.readDecisionRecordHistory(options)});
-            const instance = String(this.config.historyInstance || '').trim();
-            this.sqlVerificationRecovery = new SqlVerificationRecovery({journal,
+            this.sqlVerificationRecovery = new SqlVerificationRecovery({journal, instance,
                 delivery: this.decisionRecordDelivery,
+                autoRestartEnabled: () => !this.unloading && this.config.recorderSqlAutoRestartEnabled === true,
+                restart: reservation => requestAutomaticSqlRestart(this, journal, this.decisionRecordDelivery, reservation),
+                warn: message => this.log.warn(message),
                 query: sql => new Promise((resolve, reject) => {
-                    if (this.unloading) return resolve({backendRequestIssued: false,
-                        localNotIssuedEvidence: 'EMS unload gate before invoking SQL metadata transport'});
+                    if (this.unloading || String(this.config.historyInstance || '').trim() !== instance)
+                        return resolve({backendRequestIssued: false,
+                            localNotIssuedEvidence: 'EMS unload/configuration gate before invoking SQL metadata transport'});
                     try {this.sendTo(instance, 'query', sql, response => resolve({...response, backendCompletionObserved: true}));}
                     catch (error) {reject(error);}
                 }),
                 states: async () => {
-                    if (this.unloading) throw new Error('EMS unloading; recovery inspection stopped');
+                    if (this.unloading || String(this.config.historyInstance || '').trim() !== instance)
+                        throw new Error('EMS unloading or SQL configuration changed; recovery inspection stopped');
                     const object = await this.getForeignObjectAsync(`system.adapter.${instance}`);
                     if (!/^sql\.\d+$/.test(instance) || object?.native?.dbtype !== 'mysql')
                         throw new Error('Read-only recovery is supported for a configured MySQL/MariaDB SQL adapter only');
@@ -376,7 +383,7 @@ class EmsOptimizer extends utils.Adapter {
                         this.getForeignStateAsync(`system.adapter.${instance}.sigKill`),
                         this.getForeignStateAsync(`${instance}.info.connection`),
                         this.getForeignStateAsync(`system.adapter.${instance}.uptime`)]);
-                    return {alive, kill, connection, uptime};
+                    return {alive, kill, connection, uptime, restartEligible: dedicatedMySql(object)};
                 }});
             const recordingHealth = journal.health();
             if (recordingHealth.sqlVerificationPending) {

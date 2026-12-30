@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.32",
+    "version": "0.17.0-beta.33",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.33": {
+        "en": "Optional bounded SQL recorder watchdog: one controlled restart after 30 minutes, preserving the original fence and pending records.",
+        "de": "Optionaler begrenzter SQL-Recorder-Watchdog: ein kontrollierter Neustart nach 30 Minuten, Original-Fence und offene Records bleiben erhalten.",
+        "es": "Watchdog SQL opcional: un reinicio controlado tras 30 minutos, conservando el bloqueo y los registros pendientes.",
+        "fr": "Surveillance SQL facultative : un redémarrage contrôlé après 30 minutes, conservation du verrou et des enregistrements en attente.",
+        "it": "Watchdog SQL opzionale: un riavvio controllato dopo 30 minuti, mantenendo il blocco e i record in sospeso.",
+        "nl": "Optionele SQL-watchdog: één gecontroleerde herstart na 30 minuten, met behoud van de blokkade en open records.",
+        "pl": "Opcjonalny nadzór SQL: jeden kontrolowany restart po 30 minutach, z zachowaniem blokady i oczekujących rekordów.",
+        "pt": "Watchdog SQL opcional: um reinício controlado após 30 minutos, mantendo a barreira e os registos pendentes.",
+        "ru": "Необязательный SQL-сторож: один контролируемый перезапуск через 30 минут с сохранением блокировки и ожидающих записей.",
+        "uk": "Необов’язковий SQL-сторож: один контрольований перезапуск через 30 хвилин зі збереженням блокування та очікуваних записів.",
+        "zh-cn": "可选 SQL 记录看门狗：阻塞 30 分钟后受控重启一次，保留原始围栏和待确认记录。"
+      },
       "0.17.0-beta.32": {
         "en": "Independent passive electric room heating learning and temperature forecasts, separate from hydronic heating and heat-pump control.",
         "de": "Eigenständiges passives Lernen und Raumtemperaturprognosen für Elektroheizungen, getrennt von Wasserheizkreisen und Wärmepumpensteuerung.",
@@ -81,19 +94,6 @@
         "ru": "Распознаёт изменения заданной температуры, отдельно наблюдает переходные процессы и исключает их из рекомендаций.",
         "uk": "Розпізнає зміни заданої температури, окремо спостерігає перехідні процеси й виключає їх із рекомендацій.",
         "zh-cn": "识别房间目标温度变化，单独观察过渡过程，不将其用于优化建议。"
-      },
-      "0.17.0-beta.26": {
-        "en": "Accept matching Modbus heater acknowledgements while retaining three-phase checks. Thanks to @Schimi1983 (#624).",
-        "de": "Passende Modbus-Quittierungen am Heizstab werden bei unveränderter Dreiphasenprüfung erkannt. Danke an @Schimi1983 (#624).",
-        "es": "Se aceptan las confirmaciones Modbus coincidentes del calentador y se mantiene la comprobación de las tres fases. Gracias a @Schimi1983 (#624).",
-        "fr": "Les acquittements Modbus correspondants du chauffage sont acceptés avec contrôle des trois phases. Merci à @Schimi1983 (#624).",
-        "it": "Conferme Modbus del riscaldatore riconosciute se corrispondenti al comando, con verifica delle tre fasi invariata. Grazie a @Schimi1983 (#624).",
-        "nl": "Passende Modbus-bevestigingen van het verwarmingselement worden herkend met behoud van de driefasencontrole. Dank aan @Schimi1983 (#624).",
-        "pl": "Obsługa zgodnych potwierdzeń Modbus grzałki z zachowaniem kontroli trzech faz. Dziękujemy @Schimi1983 (#624).",
-        "pt": "Aceites as confirmações Modbus correspondentes do aquecedor, mantendo a verificação das três fases. Obrigado a @Schimi1983 (#624).",
-        "ru": "Поддерживаются совпадающие с командой подтверждения Modbus нагревателя с сохранением проверки трёх фаз. Спасибо @Schimi1983 (#624).",
-        "uk": "Підтримано підтвердження Modbus нагрівача, що відповідають команді, зі збереженням перевірки трьох фаз. Дякуємо @Schimi1983 (#624).",
-        "zh-cn": "支持与加热器指令匹配的 Modbus 确认，保留三相检查。感谢 @Schimi1983 (#624)。"
       }
     },
     "titleLang": {
@@ -173,6 +173,7 @@
     "wallboxParallelChargingEnabled": true,
     "wallboxMinimumSchedule": "morning",
     "historyInstance": "",
+    "recorderSqlAutoRestartEnabled": false,
     "recorderJournalRoot": "",
     "historyDays": 84,
     "diagnosticPumpSourcesJson": "[]",

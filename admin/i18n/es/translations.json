@@ -64,6 +64,8 @@
   "History & forecast": "Historial y previsión",
   "History sources": "Fuentes de historia",
   "History/SQL adapter instance": "Instancia de historial/adapter SQL",
+  "Automatic SQL recorder recovery (restart after 30 minutes)": "Recuperación automática del registro SQL (reinicio tras 30 minutos)",
+  "SQL recorder recovery restart help": "Desactivada por defecto. Solo para la instancia SQL MySQL/MariaDB configurada, habilitada y dedicada: un reinicio tras 30 minutos de bloqueo persistente (seis horas entre intentos). Interrumpe brevemente todo el registro de esa instancia. No reinicia EMS ni borra o confirma registros pendientes.",
   "History look-back": "Una mirada hacia atrás en la historia",
   "Historized DHW power": "Energía histórica de DHW",
   "Forecast sources": "Fuentes de pronóstico",
