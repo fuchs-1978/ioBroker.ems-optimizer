@@ -1171,6 +1171,10 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 - **Wärmepumpe**: heatPumpCentralRoomsUseForWpm (aus), nur für die WPM-Übernahme.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
 
+### Elektrische Raumheizung (Beta 32)
+
+Unter **Heizkreise & Räume → Elektrische Raumheizung (separate Beobachtung)** kann eine eigene, standardmäßig inaktive Beobachtung für elektrisch beheizte Räume aktiviert werden. Pro Raum die Temperatur-ID, den aktuellen Sollwert (für Prognosen), die Anforderung des Elektro-Heizkörpers und/oder der Elektro-Fußbodenheizung, die optionalen PWM-Zykluszeiten und den Fensterkontakt angeben. Die Skalierung der Anforderung muss zum tatsächlichen Datenpunkt passen. Eine Stellgröße ist keine Leistungsmessung; die Diagnose errechnet weder kWh noch COP. Ergebnisse unter `Debug.ElectricHeating.*`: Lernfenster, Sollwertübergänge, Raumtemperaturprognosen, Prognosegüte, dokumentierte Parameter und Fenster-/Geräteeinflüsse. Sie stehen nicht in der hydraulischen Heizkurvenbewertung und bewirken keine Stellbefehle. [Details](release-0.17.0-beta.32.md).
+
 ### Dokumentierte Raumregler und Heizkurven (Beta 29)
 
 Seit Beta 31 steht unter **Heizkreise & Räume → Heizkreise** neben jedem aktiven Heizkreistyp ein optionales Feld **Heizungsaktor-PWM (min, manuell)**. Das ist die Zykluszeit des Aktorausgangs, auch wenn der Raumregler eine stetige PI-Stellgröße liefert. Unbekannte oder je Ausgang unterschiedliche Werte leer lassen; keine automatische Vorgabe. Die Werte werden nur dokumentiert und ändern weder KNX noch die bestehende Regelung. Bei Änderungen beginnt ein neuer datierter Parametervergleich, die Bestandslernstatistik bleibt erhalten.

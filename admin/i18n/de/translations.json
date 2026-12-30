@@ -904,5 +904,14 @@
   "Room history": "Raumhistorie",
   "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Wähle die Admin-Einstellungen, um die bisherige JSON-Konfiguration zu ersetzen. Übertrage zuvor die vorhandenen Werte. Die Vorschau steuert keine Geräte. Die elektrische Gesamtleistung unter Wärmepumpe und die Raumfühler unter Heizkreise & Räume konfigurieren. Gemessene Wärmeleistung und tatsächliche Betriebszustände verwenden. Einspeisevergütung ausdrücklich eingeben. Speichern und neu starten.",
   "Actuator PWM cycle (min, manual)": "Heizungsaktor-PWM (min, manuell)",
-  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Tatsächliche PWM-Zykluszeit am Aktorausgang dieses Heizkreises, nicht die Zykluszeit des Raumreglers. Bei unbekannten oder unterschiedlichen Kanalwerten leer lassen. Nur Dokumentation."
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Tatsächliche PWM-Zykluszeit am Aktorausgang dieses Heizkreises, nicht die Zykluszeit des Raumreglers. Bei unbekannten oder unterschiedlichen Kanalwerten leer lassen. Nur Dokumentation.",
+  "Electric room heating (separate observation)": "Elektrische Raumheizung (separate Beobachtung)",
+  "Enable electric heating learning (read-only)": "Lernen für Elektroheizung aktivieren (nur lesend)",
+  "Electric heating rooms": "Räume mit Elektroheizung",
+  "Electric radiator request ID": "ID Anforderung Elektro-Heizkörper",
+  "Electric radiator PWM (min)": "Elektro-Heizkörper PWM (min)",
+  "Electric floor heating request ID": "ID Anforderung Elektro-Fußbodenheizung",
+  "Electric floor heating PWM (min)": "Elektro-Fußbodenheizung PWM (min)",
+  "Electric heating learning status": "Lernstatus Elektroheizung",
+  "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.": "Anforderung ist keine gemessene Leistung. Elektroheizungen gehören nicht zu wassergeführten Heizkreisen."
 }

@@ -904,5 +904,14 @@
   "Room history": "Kamergeschiedenis",
   "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Selecteer de Admin-instellingen om de oude JSON-configuratie te vervangen. Kopieer eerst de bestaande waarden. Het voorbeeld stuurt nooit apparatuur aan. Configureer het totale elektrische vermogen onder Warmtepomp en de kamersensoren onder Verwarmingscircuits en kamers. Gebruik gemeten warmtevermogen en werkelijke bedrijfsstatussen. Voer de terugleververgoeding expliciet in. Sla op en herstart.",
   "Actuator PWM cycle (min, manual)": "PWM-cyclus actuator (min, handmatig)",
-  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Werkelijke uitgangscyclus van de actuator van dit circuit, niet van de kamer-PI-regelaar. Leeg bij onbekende of afwijkende kanaalwaarden. Alleen documentatie."
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Werkelijke uitgangscyclus van de actuator van dit circuit, niet van de kamer-PI-regelaar. Leeg bij onbekende of afwijkende kanaalwaarden. Alleen documentatie.",
+  "Electric room heating (separate observation)": "Elektrische ruimteverwarming (afzonderlijke observatie)",
+  "Enable electric heating learning (read-only)": "Leren voor elektrische verwarming inschakelen (alleen lezen)",
+  "Electric heating rooms": "Kamers met elektrische verwarming",
+  "Electric radiator request ID": "ID vraag elektrische radiator",
+  "Electric radiator PWM (min)": "PWM elektrische radiator (min)",
+  "Electric floor heating request ID": "ID vraag elektrische vloerverwarming",
+  "Electric floor heating PWM (min)": "PWM elektrische vloerverwarming (min)",
+  "Electric heating learning status": "Leerstatus elektrische verwarming",
+  "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.": "Vraag is geen gemeten vermogen. Elektrische verwarming hoort niet bij hydraulische circuits."
 }

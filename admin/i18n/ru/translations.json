@@ -904,5 +904,14 @@
   "Room history": "История помещений",
   "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Выберите настройки Admin, чтобы заменить прежнюю конфигурацию JSON. Сначала скопируйте существующие значения. Предварительный расчёт не управляет оборудованием. Общую электрическую мощность настройте в разделе Тепловой насос, а датчики помещений — в разделе Контуры отопления и помещения. Используйте измеренную тепловую мощность и фактические состояния работы. Явно укажите тариф отдачи в сеть. Сохраните настройки и перезапустите.",
   "Actuator PWM cycle (min, manual)": "Цикл ШИМ исполнительного устройства (мин, вручную)",
-  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Фактический цикл выхода исполнительного устройства контура, не комнатного ПИ-регулятора. Оставить пустым, если неизвестен или различается по каналам. Только документация."
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Фактический цикл выхода исполнительного устройства контура, не комнатного ПИ-регулятора. Оставить пустым, если неизвестен или различается по каналам. Только документация.",
+  "Electric room heating (separate observation)": "Электрическое отопление помещений (отдельное наблюдение)",
+  "Enable electric heating learning (read-only)": "Включить обучение электроотопления (только чтение)",
+  "Electric heating rooms": "Комнаты с электроотоплением",
+  "Electric radiator request ID": "ID запроса электрического радиатора",
+  "Electric radiator PWM (min)": "ШИМ электрического радиатора (мин)",
+  "Electric floor heating request ID": "ID запроса электрического тёплого пола",
+  "Electric floor heating PWM (min)": "ШИМ электрического тёплого пола (мин)",
+  "Electric heating learning status": "Статус обучения электроотопления",
+  "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.": "Запрос не является измеренной мощностью. Электрообогреватели не относятся к гидравлическим контурам."
 }

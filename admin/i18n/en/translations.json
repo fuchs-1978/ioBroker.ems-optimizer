@@ -904,5 +904,14 @@
   "Room history": "Room history",
   "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.",
   "Actuator PWM cycle (min, manual)": "Actuator PWM cycle (min, manual)",
-  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only."
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.",
+  "Electric room heating (separate observation)": "Electric room heating (separate observation)",
+  "Enable electric heating learning (read-only)": "Enable electric heating learning (read-only)",
+  "Electric heating rooms": "Electric heating rooms",
+  "Electric radiator request ID": "Electric radiator request ID",
+  "Electric radiator PWM (min)": "Electric radiator PWM (min)",
+  "Electric floor heating request ID": "Electric floor heating request ID",
+  "Electric floor heating PWM (min)": "Electric floor heating PWM (min)",
+  "Electric heating learning status": "Electric heating learning status",
+  "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.": "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits."
 }

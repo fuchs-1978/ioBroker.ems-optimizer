@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.31');
+    assert.equal(packageJson.version, '0.17.0-beta.32');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -482,5 +482,21 @@ test('heating circuits and rooms have a single independent Admin tab; no native 
         const base = '#tab-instances/config/system.adapter.ems-optimizer.2';
         assert.equal(new Function('window', 'return ' + '`' + link.href + '`')({location: {hash: base + '/' + source}}),
             base + '/heatingRoomsTab');
+    }
+});
+
+test('electric room learning has independent opt-in, no hydraulic circuit mapping and read-only outputs', () => {
+    const items = tabs.heatingRoomsTab.items;
+    assert.equal(items.electricHeatingLearningEnabled.default, false);
+    assert.deepEqual(ioPackage.native.electricHeatingRooms, []);
+    assert.deepEqual(items.electricHeatingRooms.default, []);
+    assert.equal(ioPackage.native.electricHeatingDemandScale, 'percent');
+    assert.equal(items.electricHeatingRooms.hidden, '!data.electricHeatingLearningEnabled');
+    for (const attr of ['radiatorDemandId', 'floorDemandId', 'radiatorPwmMin', 'floorPwmMin', 'thermalWindowId'])
+        assert.equal(items.electricHeatingRooms.items.find(column => column.attr === attr).default, '');
+    for (const field of ['_electricStatus', '_electricForecast', '_electricForecastQuality', '_electricParameters', '_electricInfluences']) {
+        assert.match(items[field].oid, /^Debug\.ElectricHeating\./);
+        assert.equal(items[field].controlled, false);
+        assert.equal(items[field].doNotSave, true);
     }
 });

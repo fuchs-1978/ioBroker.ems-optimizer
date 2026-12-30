@@ -105,6 +105,7 @@ class EmsOptimizer extends utils.Adapter {
         this.roomTemperatureHistory = new RoomTemperatureHistory(this);
         this.thermalShadow = new ThermalShadow(this);
         this.existingHeatingLearning = new ExistingHeatingLearning(this);
+        this.electricHeatingLearning = new ExistingHeatingLearning(this, {electric: true});
         this.appliancePhases = new AppliancePhases(this);
         this.marketPrices = new MarketPrices(this, {onUpdate: () => {
             if (this.engineContext && !this.unloading)
@@ -203,6 +204,7 @@ class EmsOptimizer extends utils.Adapter {
         this.roomTemperatureHistoryInitialization = this.roomTemperatureHistory.initialize().catch(error => this.warnDebug(error));
         this.thermalShadowInitialization = this.thermalShadow.initialize().catch(error => this.warnDebug(error));
         this.existingHeatingInitialization = this.existingHeatingLearning.initialize().catch(error => this.warnDebug(error));
+        this.electricHeatingInitialization = this.electricHeatingLearning.initialize().catch(error => this.warnDebug(error));
         await this.persistSimpleRoomMigration();
         await this.persistBatteryCadenceMigration();
         await this.persistGridTargetMigration();
@@ -1381,6 +1383,7 @@ class EmsOptimizer extends utils.Adapter {
         this.roomTemperatureHistory?.stop();
         this.thermalShadow?.stop();
         this.existingHeatingLearning?.stop();
+        this.electricHeatingLearning?.stop();
         // Passive checkpoint starts independently of actuator stop queues.
         this.dailySummaryStop = this.dailySummary?.stop().catch(error => this.warnDebug(error));
         this.wallboxOutput.stopping = true;
