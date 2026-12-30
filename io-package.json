@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.28",
+    "version": "0.17.0-beta.29",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.29": {
+        "en": "Optional manual room PI and heating curve settings with dated comparison records; existing control and learning remain unchanged.",
+        "de": "Optionale manuelle Raum-PI- und Heizkurvenparameter mit datierten Vergleichsständen; bestehende Regelung und Lernstände bleiben unverändert.",
+        "es": "Parámetros PI y de curvas de calefacción opcionales con registros fechados; se conservan el control y el aprendizaje existentes.",
+        "fr": "Paramètres PI et courbes de chauffe manuels facultatifs avec historiques datés ; régulation et apprentissage existants inchangés.",
+        "it": "Parametri PI ambiente e curve di riscaldamento manuali facoltativi con registri datati; controllo e apprendimento esistenti invariati.",
+        "nl": "Optionele handmatige PI- en stooklijninstellingen met gedateerde vergelijkingsgegevens; bestaande regeling en leren blijven ongewijzigd.",
+        "pl": "Opcjonalne ręczne nastawy PI i krzywych grzewczych z datowanymi zapisami porównawczymi; dotychczasowe sterowanie i uczenie bez zmian.",
+        "pt": "Parâmetros PI e curvas de aquecimento manuais opcionais com registos datados; controlo e aprendizagem existentes inalterados.",
+        "ru": "Необязательные ручные параметры ПИ и отопительных кривых с датированными записями; прежнее управление и обучение сохранены.",
+        "uk": "Необов’язкові ручні параметри ПІ та кривих опалення з датованими записами; попереднє керування й навчання збережені.",
+        "zh-cn": "可选手动房间 PI 和供暖曲线参数，记录带日期的比较数据；现有控制和学习保持不变。"
+      },
       "0.17.0-beta.28": {
         "en": "Passive room temperature forecasts and measured forecast accuracy, separated by setpoint transitions.",
         "de": "Passive Raumtemperaturprognosen mit gemessener Prognosegüte, getrennt nach Sollwertübergängen.",
@@ -81,19 +94,6 @@
         "ru": "Анализ обучения и рекомендации по оптимизации",
         "uk": "Аналіз навчання та рекомендації з оптимізації",
         "zh-cn": "学习分析与优化建议"
-      },
-      "0.17.0-beta.22": {
-        "en": "Explicit 0–100 percent or 0–255 raw heating-request scale for passive existing-heating learning; incompatible statistics reset.",
-        "de": "Wählbare Skalierung 0–100 Prozent oder 0–255 Rohwert für die passive Bestandsheizungs-Lernfunktion; inkompatible Lernstatistiken werden zurückgesetzt.",
-        "es": "Escala de demanda de calefacción seleccionable de 0–100 por ciento o 0–255 valor bruto; se reinician las estadísticas incompatibles.",
-        "fr": "Échelle de demande de chauffage configurable de 0–100 pour cent ou 0–255 valeur brute ; statistiques incompatibles réinitialisées.",
-        "it": "Scala richiesta di riscaldamento selezionabile 0–100 percento o 0–255 valore grezzo; statistiche incompatibili azzerate.",
-        "nl": "Instelbare warmtevraagschaal 0–100 procent of 0–255 ruwe waarde; incompatibele statistieken gereset.",
-        "pl": "Wybieralna skala żądania grzania 0–100 procent lub 0–255 wartość surowa; niezgodne statystyki resetowane.",
-        "pt": "Escala de pedido de aquecimento selecionável de 0–100 por cento ou 0–255 valor bruto; estatísticas incompatíveis repostas.",
-        "ru": "Выбор шкалы запроса тепла 0–100 процентов или 0–255 в исходных единицах; несовместимая статистика сбрасывается.",
-        "uk": "Вибір шкали запиту тепла 0–100 відсотків або 0–255 у необроблених одиницях; несумісна статистика скидається.",
-        "zh-cn": "可选供暖请求量程 0–100 百分比或 0–255 原始值；重置不兼容的学习统计。"
       }
     },
     "titleLang": {
@@ -916,7 +916,8 @@
     "heatPumpLearningAdviceEnabled": false,
     "heatPumpLearningAdvicePeriod": "Basis",
     "heatPumpLearningSummerId": "",
-    "heatPumpLearningCircuitSources": []
+    "heatPumpLearningCircuitSources": [],
+    "heatPumpLearningCurveSettings": []
   },
   "objects": [],
   "instanceObjects": [

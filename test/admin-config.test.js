@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.28');
+    assert.equal(packageJson.version, '0.17.0-beta.29');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -407,4 +407,30 @@ test('device rows choose saved thermal room IDs; window and circuit inputs are o
         assert.equal(allFields[key].controlled, false);
         assert.equal(allFields[key].doNotSave, true);
     }
+});
+
+
+test('manual regulator and curve inputs are optional, documentary and read-only status is separate', () => {
+    const rooms = allFields.heatPumpSimpleRooms.items;
+    for (const suffix of ['A', 'B']) {
+        const mode = rooms.find(c => c.attr === 'regulatorMode' + suffix);
+        assert.equal(mode.type, 'select');
+        assert.equal(mode.default, 'unknown');
+        assert.deepEqual(mode.options.map(o => o.value), ['unknown', 'piContinuous', 'piPwm', 'twoPoint', 'other']);
+        for (const attr of ['regulatorPbK', 'regulatorTiMin', 'regulatorPwmMin']) {
+            const field = rooms.find(c => c.attr === attr + suffix);
+            assert.equal(field.type, 'text');
+            assert.equal(field.default, '');
+        }
+    }
+    const curves = allFields.heatPumpLearningCurveSettings;
+    assert.deepEqual(curves.default, []);
+    assert.deepEqual(ioPackage.native.heatPumpLearningCurveSettings, []);
+    for (const attr of ['slope', 'levelK', 'minFlowC', 'maxFlowC', 'heatingLimitC'])
+        assert.equal(curves.items.find(c => c.attr === attr).default, '');
+    const status = allFields._learningParameterSettings;
+    assert.equal(status.oid, 'Debug.ExistingHeating.ParameterSettingsSummary');
+    assert.equal(status.control, 'text');
+    assert.equal(status.controlled, false);
+    assert.equal(status.doNotSave, true);
 });
