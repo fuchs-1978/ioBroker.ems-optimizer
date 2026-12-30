@@ -8412,6 +8412,17 @@
           "xl": 12,
           "newLine": true
         },
+        "_roomRegulatorParameterHelp": {
+          "type": "staticText",
+          "text": "Optional regulator data: enter the actual proportional band in K, not the ETS tenths value. Leave unknown values empty; zero reset time means inactive. A and B refer to the assigned heating circuits.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0))"
+        },
         "heatPumpSimpleRooms": {
           "type": "table",
           "label": "Rooms and heating circuits",
@@ -8556,6 +8567,56 @@
             },
             {
               "type": "select",
+              "attr": "regulatorModeA",
+              "title": "Regulator A",
+              "default": "unknown",
+              "width": "12%",
+              "options": [
+                {
+                  "value": "unknown",
+                  "label": "Not recorded"
+                },
+                {
+                  "value": "piContinuous",
+                  "label": "Continuous PI"
+                },
+                {
+                  "value": "piPwm",
+                  "label": "Switching PI (PWM)"
+                },
+                {
+                  "value": "twoPoint",
+                  "label": "Two-point control"
+                },
+                {
+                  "value": "other",
+                  "label": "Other regulator"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "regulatorPbKA",
+              "title": "Proportional band A (K)",
+              "default": "",
+              "width": "9%"
+            },
+            {
+              "type": "text",
+              "attr": "regulatorTiMinA",
+              "title": "Reset time A (min)",
+              "default": "",
+              "width": "9%"
+            },
+            {
+              "type": "text",
+              "attr": "regulatorPwmMinA",
+              "title": "PWM cycle A (min)",
+              "default": "",
+              "width": "9%"
+            },
+            {
+              "type": "select",
               "attr": "circuitB",
               "title": "Circuit B",
               "default": "off",
@@ -8632,6 +8693,56 @@
               "title": "Heat request B ID",
               "default": "",
               "width": "15%"
+            },
+            {
+              "type": "select",
+              "attr": "regulatorModeB",
+              "title": "Regulator B",
+              "default": "unknown",
+              "width": "12%",
+              "options": [
+                {
+                  "value": "unknown",
+                  "label": "Not recorded"
+                },
+                {
+                  "value": "piContinuous",
+                  "label": "Continuous PI"
+                },
+                {
+                  "value": "piPwm",
+                  "label": "Switching PI (PWM)"
+                },
+                {
+                  "value": "twoPoint",
+                  "label": "Two-point control"
+                },
+                {
+                  "value": "other",
+                  "label": "Other regulator"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "regulatorPbKB",
+              "title": "Proportional band B (K)",
+              "default": "",
+              "width": "9%"
+            },
+            {
+              "type": "text",
+              "attr": "regulatorTiMinB",
+              "title": "Reset time B (min)",
+              "default": "",
+              "width": "9%"
+            },
+            {
+              "type": "text",
+              "attr": "regulatorPwmMinB",
+              "title": "PWM cycle B (min)",
+              "default": "",
+              "width": "9%"
             },
             {
               "type": "checkbox",
@@ -12431,6 +12542,100 @@
           "text": "Learning analysis and optimization advice",
           "size": 2,
           "newLine": true,
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
+        },
+        "heatPumpLearningCurveSettings": {
+          "type": "table",
+          "label": "Current heating curve settings (manual)",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "default": [],
+          "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled",
+          "help": "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.",
+          "items": [
+            {
+              "type": "select",
+              "attr": "circuit",
+              "title": "Heating circuit",
+              "default": "HK1",
+              "width": "12%",
+              "options": [
+                {
+                  "value": "HK1",
+                  "label": "Heating circuit 1"
+                },
+                {
+                  "value": "HK2",
+                  "label": "Heating circuit 2"
+                },
+                {
+                  "value": "HK3",
+                  "label": "Heating circuit 3"
+                },
+                {
+                  "value": "HK4",
+                  "label": "Heating circuit 4"
+                },
+                {
+                  "value": "HK5",
+                  "label": "Heating circuit 5"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "slope",
+              "title": "Curve slope (manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "levelK",
+              "title": "Curve level (K, manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "minFlowC",
+              "title": "Minimum flow temperature (°C, manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "maxFlowC",
+              "title": "Maximum flow temperature (°C, manual)",
+              "default": "",
+              "width": "14%"
+            },
+            {
+              "type": "text",
+              "attr": "heatingLimitC",
+              "title": "Outdoor heating cutoff (°C, manual)",
+              "default": "",
+              "width": "14%"
+            }
+          ]
+        },
+        "_learningParameterSettings": {
+          "type": "state",
+          "label": "Documented heating settings and learning status",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "oid": "Debug.ExistingHeating.ParameterSettingsSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
         },
         "heatPumpLearningAdviceEnabled": {

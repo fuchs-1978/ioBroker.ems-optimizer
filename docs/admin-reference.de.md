@@ -1162,6 +1162,12 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 - **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
 
+### Dokumentierte Raumregler und Heizkurven (Beta 29)
+
+In **Wärmepumpe → Räume und Heizkreise** in der einfachen Raumtabelle können neben der Heizanforderung A/B jeweils Regelungsart, Proportionalbereich in K, Nachstellzeit in Minuten und gegebenenfalls PWM-Zyklus in Minuten eingetragen werden. Die Felder sind optional: leer = unbekannt, Nachstellzeit 0 = deaktivierter I-Anteil. Bei Gira TS2 Plus bedeutet ETS-Eingabewert 50 im zehntel-K-Feld einen Proportionalbereich von 5 K. Ordne die Angaben den tatsächlich verwendeten Heizkreisen A/B zu.
+
+Unter **Wärmestrategie → Aktuelle Heizkurveneinstellungen (manuell)** je benutztem HK die Steigung, das Niveau als Parallelverschiebung in K, minimale/maximale Vorlauftemperatur und Außentemperatur-Heizgrenze dokumentieren. Unbekannte Werte leer lassen. Messwert-IDs sind weiterhin getrennt. **Erfasste Heizeinstellungen und Lernstatus** und `Debug.ExistingHeating.ParameterSettings_JSON` zeigen datierte Einstellstände, qualifizierte Beobachtungen und Plausibilitätsprobleme. Die Bestandslernstatistik bleibt unverändert. [Details](release-0.17.0-beta.29.md).
+
 ### Raumtemperaturprognose (Beta 28)
 
 **Wärmestrategie → Raumtemperaturprognose (nur lesend)** zeigt je Raum die bedingte Temperaturentwicklung über 1, 2, 4 und 6 Stunden, getrennt nach Sollwertübergängen und Heizanforderung. Fehlende vergleichbare Daten werden nicht durch Schätzwerte ersetzt. **Genauigkeit der Raumtemperaturprognose** vergleicht zuvor veröffentlichte Prognosen mit späteren Istwerten und der einfachen Annahme einer konstanten Temperatur. Die vollständigen Daten stehen in `Debug.ExistingHeating.Forecast_JSON`, Kurztexte in `ForecastSummary` und `ForecastQuality`. Keine zusätzlichen Eingaben oder Schreibfreigaben. [Details und Grenzen](release-0.17.0-beta.28.md).

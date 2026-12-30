@@ -101,6 +101,10 @@ test('runtime runs without a connected WP, reads each source once, writes only o
     assert.equal(forecast.report.validation.length, 4);
     assert.ok(states.get(learner.id('ForecastSummary')).val.length > 0);
     assert.match(states.get(learner.id('ForecastQuality')).val, /0 geprüft/);
+    const params = JSON.parse(states.get(learner.id('ParameterSettings_JSON')).val);
+    assert.deepEqual(params.current.snapshot.rooms, {});
+    assert.deepEqual(params.current.snapshot.circuits, {});
+    assert.ok(states.get(learner.id('ParameterSettingsSummary')).val.includes('0 Reglerzuordnungen'));
     await learner.tick();
     assert.equal(reads.length, 7);
 });
@@ -505,4 +509,47 @@ test('Beta 28 records clean stable-request forecast samples without modifying ex
     assert.equal(model.forecast.samples[key].length, 2);
     assert.equal(model.forecast.samples[key][1].phase, 'raising');
     assert.equal(model.forecast.samples[key][1].from, 21);
+});
+
+
+test('Beta 29 keeps prior models compatible, records newly measured windows only with documented settings', () => {
+    const native = config(), base = existingSettings(native);
+    Object.assign(native.heatPumpSimpleRooms[0], {regulatorModeA: 'piContinuous', regulatorPbKA: '5,0', regulatorTiMinA: '150',
+        regulatorModeB: 'piPwm', regulatorPbKB: '5', regulatorTiMinB: '240', regulatorPwmMinB: '15'});
+    native.heatPumpLearningCurveSettings = [{circuit: 'HK1', slope: '1,2', levelK: '0', minFlowC: '40', maxFlowC: '60', heatingLimitC: '20'}];
+    const settings = existingSettings(native);
+    assert.equal(settings.signature, base.signature);
+    assert.equal(settings.advice?.signature, base.advice?.signature);
+    const model = new ExistingRoomModel(settings), old = new ExistingRoomModel(base);
+    assert.equal(model.forecast.signature, old.forecast.signature);
+    model.parameters.initialize(start);
+    const key = settings.rooms[0].key;
+    assert.equal(model.parameters.current.snapshot.rooms[key].links.HK1.pbK, 5);
+    assert.equal(model.parameters.current.snapshot.rooms[key].links.HK2.tiMin, 240);
+    assert.equal(model.parameters.current.snapshot.circuits.HK1.levelK, 0);
+    for (let i = 0; i <= 30; i++) {
+        const now = start + i * 60000;
+        model.observe(read(now, {'knx.0.outside': 5, 'knx.0.bad': 20 + i * 0.01,
+            'knx.0.target': 21, 'knx.0.request1': 40, 'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0}), now);
+    }
+    const saved = model.parameters.report(null, start + 30 * 60000);
+    assert.equal(Object.values(saved.current.stats[key])[0].count, 1);
+    assert.equal(model.stats[key]['HK1:5'].temperatureChangeKPerHour.count, 1);
+    // Re-entering the same value using a decimal point is not a new experiment.
+    native.heatPumpSimpleRooms[0].regulatorPbKA = '5.0';
+    const restarted = new ExistingRoomModel(existingSettings(native));
+    restarted.parameters.initialize(start + 31 * 60000, saved);
+    assert.equal(restarted.parameters.current.since, start);
+    assert.deepEqual(restarted.parameters.current.stats, saved.current.stats);
+    // A changed PI parameter creates a new dated epoch without altering the raw learner.
+    native.heatPumpSimpleRooms[0].regulatorTiMinA = '160';
+    const changed = new ExistingRoomModel(existingSettings(native));
+    const at = start + 32 * 60000;
+    changed.parameters.initialize(at, saved);
+    assert.equal(changed.parameters.current.since, at);
+    assert.deepEqual(changed.parameters.current.stats, {});
+    assert.equal(changed.parameters.history.length, 1);
+    assert.equal(changed.parameters.history[0].snapshot.rooms[key].links.HK1.tiMin, 150);
+    assert.equal(changed.parameters.current.snapshot.rooms[key].links.HK1.tiMin, 160);
+    assert.equal(changed.settings.signature, base.signature);
 });
