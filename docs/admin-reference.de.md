@@ -1173,6 +1173,8 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 
 ### Dokumentierte Raumregler und Heizkurven (Beta 29)
 
+Seit Beta 31 steht unter **Heizkreise & Räume → Heizkreise** neben jedem aktiven Heizkreistyp ein optionales Feld **Heizungsaktor-PWM (min, manuell)**. Das ist die Zykluszeit des Aktorausgangs, auch wenn der Raumregler eine stetige PI-Stellgröße liefert. Unbekannte oder je Ausgang unterschiedliche Werte leer lassen; keine automatische Vorgabe. Die Werte werden nur dokumentiert und ändern weder KNX noch die bestehende Regelung. Bei Änderungen beginnt ein neuer datierter Parametervergleich, die Bestandslernstatistik bleibt erhalten.
+
 In **Heizkreise & Räume → Räume und Heizkreise** in der einfachen Raumtabelle können neben der Heizanforderung A/B jeweils Regelungsart, Proportionalbereich in K, Nachstellzeit in Minuten und gegebenenfalls PWM-Zyklus in Minuten eingetragen werden. Die Felder sind optional: leer = unbekannt, Nachstellzeit 0 = deaktivierter I-Anteil. Bei Gira TS2 Plus bedeutet ETS-Eingabewert 50 im zehntel-K-Feld einen Proportionalbereich von 5 K. Ordne die Angaben den tatsächlich verwendeten Heizkreisen A/B zu.
 
 Unter **Heizkreise & Räume → Aktuelle Heizkurveneinstellungen (manuell)** je benutztem HK die Steigung, das Niveau als Parallelverschiebung in K, minimale/maximale Vorlauftemperatur und Außentemperatur-Heizgrenze dokumentieren. Unbekannte Werte leer lassen. Messwert-IDs sind weiterhin getrennt. **Erfasste Heizeinstellungen und Lernstatus** und `Debug.ExistingHeating.ParameterSettings_JSON` zeigen datierte Einstellstände, qualifizierte Beobachtungen und Plausibilitätsprobleme. Die Bestandslernstatistik bleibt unverändert. [Details](release-0.17.0-beta.29.md).

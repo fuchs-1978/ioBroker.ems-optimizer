@@ -75,3 +75,53 @@ test('changing the recorded settings archives only three previous epochs and sep
     assert.equal(prior.current.snapshot.circuits.HK1.slope, 1.5);
     assert.equal(prior.history[2].endedAt, prior.current.since);
 });
+
+test('actuator PWM is per circuit and independent of continuous room PI settings', () => {
+    const c = native();
+    Object.assign(c.heatPumpSimpleRooms[0], {regulatorModeA: 'piContinuous', regulatorPbKA: '5', regulatorTiMinA: '150'});
+    const before = manualSettings(c, settings);
+    c.heatPumpHk1ActuatorPwmMin = '';
+    c.heatPumpHk2ActuatorPwmMin = '';
+    c.heatPumpHk3ActuatorPwmMin = '30'; // unused, not inferred
+    assert.deepEqual(manualSettings(c, settings), before);
+    c.heatPumpHk1ActuatorPwmMin = '10';
+    c.heatPumpHk2ActuatorPwmMin = '30';
+    const after = manualSettings(c, settings);
+    assert.deepEqual(after.snapshot.actuators, {HK1: {pwmMin: 10, valid: true}, HK2: {pwmMin: 30, valid: true}});
+    assert.deepEqual(after.snapshot.issues, []);
+    assert.equal(after.snapshot.rooms.room.links.HK1.pwmMin, null);
+    assert.notEqual(after.signature, before.signature);
+    const old = new ManualHeatingParameters(before);
+    old.initialize(now);
+    old.sample(settings.rooms[0], evidence, now);
+    const next = new ManualHeatingParameters(after);
+    next.initialize(now + 60000, old.report(null, now));
+    assert.deepEqual(next.current.stats, {});
+    assert.equal(next.history.length, 1);
+    next.sample(settings.rooms[0], evidence, now + 60000);
+    assert.match(next.report(null, now + 60000).summary, /2 Aktor-PWM-Zyklen/);
+    const restarted = new ManualHeatingParameters(after);
+    restarted.initialize(now + 120000, next.report(null, now + 60000));
+    assert.deepEqual(restarted.current.stats, next.current.stats);
+});
+
+test('actuator-only evidence uses linked rooms and rejects invalid cycle values', () => {
+    const c = native();
+    c.heatPumpHk1ActuatorPwmMin = '0,17';
+    const set = manualSettings(c, settings);
+    assert.deepEqual(set.linkedRooms, ['room']);
+    assert.equal(set.snapshot.actuators.HK1.pwmMin, 0.17);
+    const learner = new ManualHeatingParameters(set);
+    learner.initialize(now);
+    learner.sample(settings.rooms[0], evidence, now);
+    assert.ok(Object.keys(learner.current.stats.room).length);
+    for (const value of ['0', '-1', '999', 'bad', '0.001']) {
+        c.heatPumpHk1ActuatorPwmMin = value;
+        const invalid = new ManualHeatingParameters(manualSettings(c, settings));
+        invalid.initialize(now);
+        assert.equal(invalid.current.snapshot.actuators.HK1.valid, false);
+        assert.equal(invalid.current.snapshot.actuators.HK1.pwmMin, null);
+        invalid.sample(settings.rooms[0], evidence, now);
+        assert.deepEqual(invalid.current.stats, {});
+    }
+});

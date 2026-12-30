@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.30",
+    "version": "0.17.0-beta.31",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.31": {
+        "en": "Optional actuator PWM cycle per heating circuit, separate from room PI/PWM, recorded for passive learning without device commands.",
+        "de": "Optionale PWM-Zykluszeiten der Heizungsaktoren je Heizkreis, getrennt von Raum-PI/PWM, mit passiven Lernvergleichsständen ohne Stellbefehle.",
+        "es": "Ciclo PWM del actuador opcional por circuito, separado del PI/PWM de sala; registro pasivo sin órdenes a dispositivos.",
+        "fr": "Cycle PWM de l’actionneur facultatif par circuit, séparé du PI/PWM ambiant ; suivi passif sans commande.",
+        "it": "Ciclo PWM dell’attuatore opzionale per circuito, separato dal PI/PWM ambiente; registrazione passiva senza comandi.",
+        "nl": "Optionele PWM-cyclustijd van de actuator per circuit, los van kamer-PI/PWM; passieve registratie zonder aansturing.",
+        "pl": "Opcjonalny cykl PWM siłownika dla obiegu, niezależny od PI/PWM pomieszczenia; pasywny zapis bez poleceń.",
+        "pt": "Ciclo PWM opcional do atuador por circuito, separado do PI/PWM da divisão; registo passivo sem comandos.",
+        "ru": "Необязательный цикл ШИМ исполнительного устройства по контурам, отдельно от комнатного ПИ/ШИМ; пассивная запись без команд.",
+        "uk": "Необов’язковий цикл ШІМ виконавчого пристрою для контуру, окремо від кімнатного ПІ/ШІМ; пасивний запис без команд.",
+        "zh-cn": "各供暖回路可选执行器 PWM 周期，与房间 PI/PWM 分离；仅被动记录，不发送设备指令。"
+      },
       "0.17.0-beta.30": {
         "en": "Dedicated heating circuits and rooms Admin tab for mapping, PI and curve settings, existing-heating learning and room history without a heat pump.",
         "de": "Eigener Admin-Reiter Heizkreise & Räume für Zuordnungen, PI- und Heizkurvenparameter, Bestandsheizungslernen und Raumhistorie ohne Wärmepumpe.",
@@ -81,19 +94,6 @@
         "ru": "Суммы долей отопительных контуров в реальном времени с остатками и превышениями.",
         "uk": "Суми часток контурів опалення в реальному часі із залишками й перевищеннями.",
         "zh-cn": "实时显示房间配置中各供暖回路的百分比合计、剩余份额和超额。"
-      },
-      "0.17.0-beta.24": {
-        "en": "Optional appliance room assignment and passive thermal influence observations",
-        "de": "Optionale Geräteraumzuordnung und passive Beobachtung thermischer Einflüsse",
-        "es": "Asignación opcional de aparatos a habitaciones y observación pasiva de influencias térmicas",
-        "fr": "Affectation facultative des appareils aux pièces et observation passive des influences thermiques",
-        "it": "Assegnazione facoltativa degli apparecchi alle stanze e osservazione passiva degli influssi termici",
-        "nl": "Optionele ruimtetoewijzing van apparaten en passieve observatie van thermische invloeden",
-        "pl": "Opcjonalne przypisanie urządzeń do pomieszczeń i pasywna obserwacja wpływów cieplnych",
-        "pt": "Atribuição opcional de aparelhos às divisões e observação passiva de influências térmicas",
-        "ru": "Необязательная привязка приборов к помещениям и пассивное наблюдение тепловых влияний",
-        "uk": "Необов’язкове призначення приладів приміщенням і пасивне спостереження теплових впливів",
-        "zh-cn": "可选家电房间分配与被动热影响观察"
       }
     },
     "titleLang": {
@@ -917,7 +917,12 @@
     "heatPumpLearningAdvicePeriod": "Basis",
     "heatPumpLearningSummerId": "",
     "heatPumpLearningCircuitSources": [],
-    "heatPumpLearningCurveSettings": []
+    "heatPumpLearningCurveSettings": [],
+    "heatPumpHk1ActuatorPwmMin": "",
+    "heatPumpHk2ActuatorPwmMin": "",
+    "heatPumpHk3ActuatorPwmMin": "",
+    "heatPumpHk4ActuatorPwmMin": "",
+    "heatPumpHk5ActuatorPwmMin": ""
   },
   "objects": [],
   "instanceObjects": [

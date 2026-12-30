@@ -888,8 +888,8 @@
   "Proportional band B (K)": "Proportional band B (K)",
   "Reset time A (min)": "Reset time A (min)",
   "Reset time B (min)": "Reset time B (min)",
-  "PWM cycle A (min)": "PWM cycle A (min)",
-  "PWM cycle B (min)": "PWM cycle B (min)",
+  "PWM cycle A (min)": "Room regulator PWM A (min)",
+  "PWM cycle B (min)": "Room regulator PWM B (min)",
   "Current heating curve settings (manual)": "Current heating curve settings (manual)",
   "Curve slope (manual)": "Curve slope (manual)",
   "Curve level (K, manual)": "Curve level (K, manual)",
@@ -902,5 +902,7 @@
   "Heating circuits & rooms": "Heating circuits & rooms",
   "Heating circuits": "Heating circuits",
   "Room history": "Room history",
-  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart."
+  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.",
+  "Actuator PWM cycle (min, manual)": "Actuator PWM cycle (min, manual)",
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only."
 }
