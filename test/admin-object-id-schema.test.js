@@ -168,6 +168,7 @@ test('heating room diagnostics retain their exact read-only state contracts inde
         'Debug.RoomHistory.Status',
         ...['Status', 'ParameterSettingsSummary', 'AdviceSummary', 'CircuitSummary', 'InfluenceSummary',
             'ForecastSummary', 'ForecastQuality'].map(k => 'Debug.ExistingHeating.' + k),
+        ...['Status', 'ParameterSettingsSummary', 'InfluenceSummary', 'ForecastSummary', 'ForecastQuality'].map(k => 'Debug.ElectricHeating.' + k),
     ];
     assert.deepEqual(fields.map(f => f.oid).sort(), expected.sort());
     for (const field of fields) {

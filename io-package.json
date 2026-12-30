@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.31",
+    "version": "0.17.0-beta.32",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.32": {
+        "en": "Independent passive electric room heating learning and temperature forecasts, separate from hydronic heating and heat-pump control.",
+        "de": "Eigenständiges passives Lernen und Raumtemperaturprognosen für Elektroheizungen, getrennt von Wasserheizkreisen und Wärmepumpensteuerung.",
+        "es": "Aprendizaje pasivo y previsiones de temperatura para calefacción eléctrica, separados de los circuitos hidráulicos y del control de la bomba de calor.",
+        "fr": "Apprentissage passif et prévisions de température électriques, séparés du chauffage hydraulique et de la commande de pompe à chaleur.",
+        "it": "Apprendimento passivo e previsioni della temperatura per riscaldamento elettrico, separati dai circuiti idraulici e dalla pompa di calore.",
+        "nl": "Onafhankelijk passief leren en temperatuurprognoses voor elektrische verwarming, gescheiden van hydraulische circuits en warmtepompregeling.",
+        "pl": "Niezależna pasywna nauka i prognozy temperatury ogrzewania elektrycznego, oddzielone od obiegów hydraulicznych i sterowania pompą ciepła.",
+        "pt": "Aprendizagem passiva e previsões de temperatura de aquecimento elétrico, separadas dos circuitos hidráulicos e do controlo da bomba de calor.",
+        "ru": "Независимое пассивное обучение и прогнозы температуры для электроотопления, отдельно от гидравлических контуров и управления тепловым насосом.",
+        "uk": "Незалежне пасивне навчання та прогнози температури для електроопалення, окремо від гідравлічних контурів і керування тепловим насосом.",
+        "zh-cn": "独立的电采暖房间被动学习与室温预测，和水暖回路及热泵控制隔离。"
+      },
       "0.17.0-beta.31": {
         "en": "Optional actuator PWM cycle per heating circuit, separate from room PI/PWM, recorded for passive learning without device commands.",
         "de": "Optionale PWM-Zykluszeiten der Heizungsaktoren je Heizkreis, getrennt von Raum-PI/PWM, mit passiven Lernvergleichsständen ohne Stellbefehle.",
@@ -81,19 +94,6 @@
         "ru": "Поддерживаются совпадающие с командой подтверждения Modbus нагревателя с сохранением проверки трёх фаз. Спасибо @Schimi1983 (#624).",
         "uk": "Підтримано підтвердження Modbus нагрівача, що відповідають команді, зі збереженням перевірки трьох фаз. Дякуємо @Schimi1983 (#624).",
         "zh-cn": "支持与加热器指令匹配的 Modbus 确认，保留三相检查。感谢 @Schimi1983 (#624)。"
-      },
-      "0.17.0-beta.25": {
-        "en": "Live heating circuit percentage totals in the room configuration, with remaining and excess shares.",
-        "de": "Live-Summen der Heizkreisanteile in der Raumkonfiguration mit Rest- und Überschreitungsanzeige.",
-        "es": "Totales en directo de porcentajes por circuito de calefacción, con cuotas restantes y excesos.",
-        "fr": "Totaux en direct des pourcentages par circuit de chauffage, avec parts restantes et dépassements.",
-        "it": "Totali in tempo reale delle percentuali per circuito con quote rimanenti e superamenti.",
-        "nl": "Live totalen van percentages per verwarmingscircuit, inclusief resterende aandelen en overschrijdingen.",
-        "pl": "Sumy udziałów obiegów grzewczych na żywo z niewykorzystaną częścią i przekroczeniami.",
-        "pt": "Totais em tempo real das percentagens por circuito de aquecimento, com partes restantes e excessos.",
-        "ru": "Суммы долей отопительных контуров в реальном времени с остатками и превышениями.",
-        "uk": "Суми часток контурів опалення в реальному часі із залишками й перевищеннями.",
-        "zh-cn": "实时显示房间配置中各供暖回路的百分比合计、剩余份额和超额。"
       }
     },
     "titleLang": {
@@ -922,7 +922,11 @@
     "heatPumpHk2ActuatorPwmMin": "",
     "heatPumpHk3ActuatorPwmMin": "",
     "heatPumpHk4ActuatorPwmMin": "",
-    "heatPumpHk5ActuatorPwmMin": ""
+    "heatPumpHk5ActuatorPwmMin": "",
+    "electricHeatingLearningEnabled": false,
+    "electricHeatingDemandScale": "percent",
+    "electricHeatingOutsideId": "",
+    "electricHeatingRooms": []
   },
   "objects": [],
   "instanceObjects": [

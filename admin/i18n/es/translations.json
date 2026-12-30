@@ -904,5 +904,14 @@
   "Room history": "Historial de habitaciones",
   "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Seleccione los ajustes de Admin para sustituir la configuración JSON anterior. Copie primero los valores existentes. La vista previa nunca controla equipos. Configure la potencia eléctrica total en Bomba de calor y los sensores de habitación en Circuitos de calefacción y habitaciones. Use potencia térmica medida y estados de funcionamiento reales. Introduzca explícitamente la remuneración de vertido. Guarde y reinicie.",
   "Actuator PWM cycle (min, manual)": "Ciclo PWM del actuador (min, manual)",
-  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Ciclo real de salida del actuador de este circuito, no del regulador PI de sala. Dejar vacío si se desconoce o los canales difieren. Solo documentación."
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Ciclo real de salida del actuador de este circuito, no del regulador PI de sala. Dejar vacío si se desconoce o los canales difieren. Solo documentación.",
+  "Electric room heating (separate observation)": "Calefacción eléctrica de habitaciones (observación separada)",
+  "Enable electric heating learning (read-only)": "Activar aprendizaje de calefacción eléctrica (solo lectura)",
+  "Electric heating rooms": "Habitaciones con calefacción eléctrica",
+  "Electric radiator request ID": "ID de demanda del radiador eléctrico",
+  "Electric radiator PWM (min)": "PWM del radiador eléctrico (min)",
+  "Electric floor heating request ID": "ID de demanda del suelo radiante eléctrico",
+  "Electric floor heating PWM (min)": "PWM del suelo radiante eléctrico (min)",
+  "Electric heating learning status": "Estado de aprendizaje eléctrico",
+  "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.": "La demanda no es potencia medida. La calefacción eléctrica no pertenece a circuitos hidráulicos."
 }

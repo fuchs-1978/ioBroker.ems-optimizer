@@ -904,5 +904,14 @@
   "Room history": "Historia pomieszczeń",
   "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Wybierz ustawienia Admin, aby zastąpić wcześniejszą konfigurację JSON. Najpierw skopiuj istniejące wartości. Podgląd nigdy nie steruje urządzeniami. Skonfiguruj całkowitą moc elektryczną w sekcji Pompa ciepła, a czujniki pomieszczeń w sekcji Obiegi grzewcze i pomieszczenia. Użyj zmierzonej mocy cieplnej i rzeczywistych stanów pracy. Wprowadź jawnie stawkę odkupu energii. Zapisz i uruchom ponownie.",
   "Actuator PWM cycle (min, manual)": "Cykl PWM siłownika (min, ręcznie)",
-  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Rzeczywisty cykl wyjścia siłownika tego obiegu, nie regulatora PI w pomieszczeniu. Pozostaw puste przy braku danych lub różnicach kanałów. Tylko dokumentacja."
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "Rzeczywisty cykl wyjścia siłownika tego obiegu, nie regulatora PI w pomieszczeniu. Pozostaw puste przy braku danych lub różnicach kanałów. Tylko dokumentacja.",
+  "Electric room heating (separate observation)": "Elektryczne ogrzewanie pomieszczeń (oddzielna obserwacja)",
+  "Enable electric heating learning (read-only)": "Włącz uczenie ogrzewania elektrycznego (tylko odczyt)",
+  "Electric heating rooms": "Pomieszczenia z ogrzewaniem elektrycznym",
+  "Electric radiator request ID": "ID żądania grzejnika elektrycznego",
+  "Electric radiator PWM (min)": "PWM grzejnika elektrycznego (min)",
+  "Electric floor heating request ID": "ID żądania elektrycznego ogrzewania podłogowego",
+  "Electric floor heating PWM (min)": "PWM elektrycznej podłogówki (min)",
+  "Electric heating learning status": "Stan uczenia ogrzewania elektrycznego",
+  "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.": "Żądanie nie jest pomiarem mocy. Grzejniki elektryczne nie należą do obiegów hydraulicznych."
 }

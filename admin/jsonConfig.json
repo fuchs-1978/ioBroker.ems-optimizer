@@ -9280,6 +9280,210 @@
           "doNotSave": true,
           "hidden": "!data.heatPumpCentralRoomsEnabled || (data.heatPumpRoomEntryMode === 'advanced' || (data.heatPumpRoomEntryMode !== 'simple' && data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length > 0)) || !data.heatPumpRoomLearningEnabled"
         },
+        "_electricHeatingHeader": {
+          "type": "header",
+          "text": "Electric room heating (separate observation)",
+          "size": 2,
+          "newLine": true
+        },
+        "electricHeatingLearningEnabled": {
+          "type": "checkbox",
+          "label": "Enable electric heating learning (read-only)",
+          "default": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "electricHeatingDemandScale": {
+          "type": "select",
+          "label": "Heating request scale",
+          "default": "percent",
+          "options": [
+            {
+              "value": "percent",
+              "label": "0–100 % (percentage)"
+            },
+            {
+              "value": "byte",
+              "label": "0–255 (255 = 100 %)"
+            }
+          ],
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "electricHeatingOutsideId": {
+          "type": "objectId",
+          "label": "Outdoor temperature for existing heating (optional)",
+          "default": "",
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "electricHeatingRooms": {
+          "type": "table",
+          "label": "Electric heating rooms",
+          "default": [],
+          "help": "Demand is not measured power. Electric heaters never belong to hydraulic heating circuits.",
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true,
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "Room name",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "text",
+              "attr": "temperatureId",
+              "title": "Temperature ID",
+              "default": "",
+              "width": "18%"
+            },
+            {
+              "type": "text",
+              "attr": "setpointId",
+              "title": "Current room target ID (optional)",
+              "default": "",
+              "width": "18%"
+            },
+            {
+              "type": "text",
+              "attr": "radiatorDemandId",
+              "title": "Electric radiator request ID",
+              "default": "",
+              "width": "18%"
+            },
+            {
+              "type": "text",
+              "attr": "radiatorPwmMin",
+              "title": "Electric radiator PWM (min)",
+              "default": "",
+              "width": "10%"
+            },
+            {
+              "type": "text",
+              "attr": "floorDemandId",
+              "title": "Electric floor heating request ID",
+              "default": "",
+              "width": "18%"
+            },
+            {
+              "type": "text",
+              "attr": "floorPwmMin",
+              "title": "Electric floor heating PWM (min)",
+              "default": "",
+              "width": "10%"
+            },
+            {
+              "type": "text",
+              "attr": "thermalWindowId",
+              "title": "Window contact ID (optional)",
+              "default": "",
+              "width": "15%"
+            },
+            {
+              "type": "checkbox",
+              "attr": "thermalWindowOpenWhenFalse",
+              "title": "Window open when false",
+              "default": false,
+              "width": "12%"
+            }
+          ]
+        },
+        "_electricStatus": {
+          "type": "state",
+          "label": "Electric heating learning status",
+          "oid": "Debug.ElectricHeating.Status",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_electricForecast": {
+          "type": "state",
+          "label": "Room temperature forecast (read-only)",
+          "oid": "Debug.ElectricHeating.ForecastSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_electricForecastQuality": {
+          "type": "state",
+          "label": "Room temperature forecast accuracy",
+          "oid": "Debug.ElectricHeating.ForecastQuality",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_electricParameters": {
+          "type": "state",
+          "label": "Documented heating settings and learning status",
+          "oid": "Debug.ElectricHeating.ParameterSettingsSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_electricInfluences": {
+          "type": "state",
+          "label": "Room influence diagnostics",
+          "oid": "Debug.ElectricHeating.InfluenceSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "hidden": "!data.electricHeatingLearningEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
         "_roomHistoryHeader": {
           "type": "header",
           "text": "Room history",
