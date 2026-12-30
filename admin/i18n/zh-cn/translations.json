@@ -873,6 +873,8 @@
   "Indirect heat source (heating circuit)": "间接热源（供暖回路）",
   "All heating circuits": "所有供暖回路",
   "Room influence diagnostics": "房间影响诊断",
+  "Room temperature forecast (read-only)": "室温预测（只读）",
+  "Room temperature forecast accuracy": "室温预测准确度",
   "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "请先保存房间表。选择房间，利用已有功率测量观察家电可能产生的热量。",
   "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "每个供暖回路的合计（A 和 B 合并）。低于 100 % 表示尚有份额未分配；高于 100 % 无效。0 % 表示未知份额。适配器运行时，显示会随编辑中的表格更新。"
 }

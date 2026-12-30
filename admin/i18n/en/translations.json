@@ -873,6 +873,8 @@
   "Indirect heat source (heating circuit)": "Indirect heat source (heating circuit)",
   "All heating circuits": "All heating circuits",
   "Room influence diagnostics": "Room influence diagnostics",
+  "Room temperature forecast (read-only)": "Room temperature forecast (read-only)",
+  "Room temperature forecast accuracy": "Room temperature forecast accuracy",
   "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.": "Save the room table first. Select a room to observe possible appliance heat gains using its existing power reading.",
   "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running.": "Heating circuit totals (A and B combined). Less than 100 % is unassigned; more than 100 % is invalid. 0 % entries mean unknown shares. Display updates from the edited table while the adapter is running."
 }

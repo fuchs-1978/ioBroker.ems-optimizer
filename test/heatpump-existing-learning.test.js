@@ -96,6 +96,11 @@ test('runtime runs without a connected WP, reads each source once, writes only o
     assert.equal(output.rooms[0].mode, 'HK1');
     assert.equal(output.rooms[0].links[0].demandPct, 40);
     assert.match(states.get(learner.id('Status')).val, /2\/2 Raumwerte/);
+    const forecast = JSON.parse(states.get(learner.id('Forecast_JSON')).val);
+    assert.equal(forecast.report.rooms.length, 2);
+    assert.equal(forecast.report.validation.length, 4);
+    assert.ok(states.get(learner.id('ForecastSummary')).val.length > 0);
+    assert.match(states.get(learner.id('ForecastQuality')).val, /0 geprüft/);
     await learner.tick();
     assert.equal(reads.length, 7);
 });
@@ -477,4 +482,27 @@ test('Beta 26 evidence migrates to historical archive, not qualified recommendat
     again.advice.restore(next.advice.save(now), now);
     assert.deepEqual(again.advice.legacy.stats, old.advice.stats);
     assert.equal(again.advice.stats[key], undefined);
+});
+
+test('Beta 28 records clean stable-request forecast samples without modifying existing learning', () => {
+    const settings = existingSettings(config()), model = new ExistingRoomModel(settings);
+    const key = settings.rooms[0].key;
+    const run = (offset, goal, demand) => {
+        for (let i = 0; i <= 30; i++) {
+            const now = start + (offset + i) * 60000;
+            model.observe(read(now, {'knx.0.outside': 5, 'knx.0.bad': 20 + i * 0.01,
+                'knx.0.target': goal, 'knx.0.request1': demand(i), 'knx.0.request2': 0,
+                'knx.0.wohnen': 20, 'knx.0.request3': 0}), now);
+        }
+    };
+    run(0, 21, () => 40);
+    assert.equal(model.forecast.samples[key].length, 1);
+    assert.equal(model.forecast.samples[key][0].phase, 'steady');
+    run(31, 21, i => i < 15 ? 40 : 80);
+    assert.equal(model.forecast.samples[key].length, 1);
+    assert.equal(model.stats[key]['HK1:5'].temperatureChangeKPerHour.count, 2);
+    run(62, 22, () => 80);
+    assert.equal(model.forecast.samples[key].length, 2);
+    assert.equal(model.forecast.samples[key][1].phase, 'raising');
+    assert.equal(model.forecast.samples[key][1].from, 21);
 });

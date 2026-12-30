@@ -1162,6 +1162,10 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 - **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
 
+### Raumtemperaturprognose (Beta 28)
+
+**Wärmestrategie → Raumtemperaturprognose (nur lesend)** zeigt je Raum die bedingte Temperaturentwicklung über 1, 2, 4 und 6 Stunden, getrennt nach Sollwertübergängen und Heizanforderung. Fehlende vergleichbare Daten werden nicht durch Schätzwerte ersetzt. **Genauigkeit der Raumtemperaturprognose** vergleicht zuvor veröffentlichte Prognosen mit späteren Istwerten und der einfachen Annahme einer konstanten Temperatur. Die vollständigen Daten stehen in `Debug.ExistingHeating.Forecast_JSON`, Kurztexte in `ForecastSummary` und `ForecastQuality`. Keine zusätzlichen Eingaben oder Schreibfreigaben. [Details und Grenzen](release-0.17.0-beta.28.md).
+
 ### Sollwertwechsel und Einschwingphasen (Beta 27)
 
 Der Lernstatus zeigt die Zahl der aktuellen Sollwertübergänge. In `AdviceSummary` steht z. B. „Sollwertabsenkung: Abkühlung beobachten“. Unter `Learning_JSON` werden Übergänge und getrennte Reaktionsmessungen gespeichert. Keine zusätzlichen Einstellungen nötig; der vorhandene Raum-Sollwert muss als bestätigter aktueller Messwert verfügbar sein. Keine Stellbefehle. [Details und Grenzen](release-0.17.0-beta.27.md).

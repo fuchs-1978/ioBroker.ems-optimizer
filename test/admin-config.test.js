@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.27');
+    assert.equal(packageJson.version, '0.17.0-beta.28');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -401,4 +401,10 @@ test('device rows choose saved thermal room IDs; window and circuit inputs are o
         assert.equal(allFields.heatPumpSimpleRooms.items.find(column => column.attr === attr).default, value);
     assert.equal(allFields._learningInfluenceRooms.oid, 'Debug.ExistingHeating.InfluenceSummary');
     assert.equal(allFields._learningInfluenceRooms.controlled, false);
+    for (const [key, state] of [['_learningForecastRooms', 'ForecastSummary'], ['_learningForecastQuality', 'ForecastQuality']]) {
+        assert.equal(allFields[key].oid, 'Debug.ExistingHeating.' + state);
+        assert.equal(allFields[key].control, 'text');
+        assert.equal(allFields[key].controlled, false);
+        assert.equal(allFields[key].doNotSave, true);
+    }
 });
