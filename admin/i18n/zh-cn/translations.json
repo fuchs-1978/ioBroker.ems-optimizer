@@ -902,5 +902,7 @@
   "Heating circuits & rooms": "供暖回路与房间",
   "Heating circuits": "供暖回路",
   "Room history": "室温历史",
-  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "选择 Admin 设置以替换旧版 JSON 配置。切换前复制已有数值。预览不会控制任何设备。在热泵中配置总电功率，在供暖回路与房间中配置房间传感器。使用实测热功率和实际运行状态。明确输入上网电价。保存并重启。"
+  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "选择 Admin 设置以替换旧版 JSON 配置。切换前复制已有数值。预览不会控制任何设备。在热泵中配置总电功率，在供暖回路与房间中配置房间传感器。使用实测热功率和实际运行状态。明确输入上网电价。保存并重启。",
+  "Actuator PWM cycle (min, manual)": "执行器 PWM 周期（分钟，手动）",
+  "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.": "此供暖回路的实际执行器输出周期，不是房间 PI 调节器周期。未知或各通道不同请留空。仅用于记录。"
 }

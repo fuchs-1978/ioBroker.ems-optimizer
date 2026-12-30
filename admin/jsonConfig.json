@@ -7878,10 +7878,10 @@
           "label": "Name of heating circuit 1",
           "default": "",
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": true
         },
         "heatPumpHk1Type": {
@@ -7903,10 +7903,23 @@
             }
           ],
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": false
+        },
+        "heatPumpHk1ActuatorPwmMin": {
+          "type": "text",
+          "label": "Actuator PWM cycle (min, manual)",
+          "default": "",
+          "help": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.",
+          "hidden": "data.heatPumpHk1Type === 'off'",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": false
         },
         "heatPumpHk2Name": {
@@ -7914,10 +7927,10 @@
           "label": "Name of heating circuit 2",
           "default": "",
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": true
         },
         "heatPumpHk2Type": {
@@ -7939,10 +7952,23 @@
             }
           ],
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": false
+        },
+        "heatPumpHk2ActuatorPwmMin": {
+          "type": "text",
+          "label": "Actuator PWM cycle (min, manual)",
+          "default": "",
+          "help": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.",
+          "hidden": "data.heatPumpHk2Type === 'off'",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": false
         },
         "heatPumpHk3Name": {
@@ -7950,10 +7976,10 @@
           "label": "Name of heating circuit 3",
           "default": "",
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": true
         },
         "heatPumpHk3Type": {
@@ -7975,10 +8001,23 @@
             }
           ],
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": false
+        },
+        "heatPumpHk3ActuatorPwmMin": {
+          "type": "text",
+          "label": "Actuator PWM cycle (min, manual)",
+          "default": "",
+          "help": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.",
+          "hidden": "data.heatPumpHk3Type === 'off'",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": false
         },
         "heatPumpHk4Name": {
@@ -7986,10 +8025,10 @@
           "label": "Name of heating circuit 4",
           "default": "",
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": true
         },
         "heatPumpHk4Type": {
@@ -8011,10 +8050,23 @@
             }
           ],
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": false
+        },
+        "heatPumpHk4ActuatorPwmMin": {
+          "type": "text",
+          "label": "Actuator PWM cycle (min, manual)",
+          "default": "",
+          "help": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.",
+          "hidden": "data.heatPumpHk4Type === 'off'",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": false
         },
         "heatPumpHk5Name": {
@@ -8022,10 +8074,10 @@
           "label": "Name of heating circuit 5",
           "default": "",
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": true
         },
         "heatPumpHk5Type": {
@@ -8047,10 +8099,23 @@
             }
           ],
           "xs": 12,
-          "sm": 6,
-          "md": 6,
-          "lg": 6,
-          "xl": 6,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
+          "newLine": false
+        },
+        "heatPumpHk5ActuatorPwmMin": {
+          "type": "text",
+          "label": "Actuator PWM cycle (min, manual)",
+          "default": "",
+          "help": "Actual actuator output cycle for this heating circuit, not the room PI regulator cycle. Leave blank for unknown or differing channel settings. Documentary only.",
+          "hidden": "data.heatPumpHk5Type === 'off'",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4,
           "newLine": false
         },
         "_centralRoomsHeader": {

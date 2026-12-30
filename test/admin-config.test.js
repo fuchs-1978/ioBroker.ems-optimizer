@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.30');
+    assert.equal(packageJson.version, '0.17.0-beta.31');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -423,6 +423,13 @@ test('manual regulator and curve inputs are optional, documentary and read-only 
             assert.equal(field.default, '');
         }
     }
+    for (let i = 1; i <= 5; i++) {
+        const key = 'heatPumpHk' + i + 'ActuatorPwmMin';
+        assert.equal(tabs.heatingRoomsTab.items[key].default, '');
+        assert.equal(ioPackage.native[key], '');
+        assert.equal(tabs.heatingRoomsTab.items[key].type, 'text');
+        assert.equal(tabs.heatingRoomsTab.items[key].hidden, "data.heatPumpHk" + i + "Type === 'off'");
+    }
     const curves = allFields.heatPumpLearningCurveSettings;
     assert.deepEqual(curves.default, []);
     assert.deepEqual(ioPackage.native.heatPumpLearningCurveSettings, []);
@@ -447,7 +454,7 @@ test('heating circuits and rooms have a single independent Admin tab; no native 
         'heatPumpRoomLearningDemandScale', 'heatPumpRoomLearningOutsideId', 'heatPumpLearningCurveSettings',
         'heatPumpLearningAdviceEnabled', 'heatPumpLearningAdvicePeriod', 'heatPumpLearningSummerId', 'heatPumpLearningCircuitSources',
         'thermalShadowCircuitMeters', 'roomHistoryEnabled', 'roomHistoryRetentionDays', 'roomHistoryRooms',
-        ...[1, 2, 3, 4, 5].flatMap(i => ['Name', 'Type'].map(suffix => 'heatPumpHk' + i + suffix))];
+        ...[1, 2, 3, 4, 5].flatMap(i => ['Name', 'Type', 'ActuatorPwmMin'].map(suffix => 'heatPumpHk' + i + suffix))];
     for (const k of moved) {
         assert.ok(items[k], k);
         assert.deepEqual(Object.keys(tabs).filter(name => Object.hasOwn(tabs[name].items, k)), ['heatingRoomsTab'], k);
@@ -457,7 +464,7 @@ test('heating circuits and rooms have a single independent Admin tab; no native 
     const existing = {...ioPackage.native, heatPumpPresent: false, heatPumpSetpointMode: 'off',
         heatPumpRoomEntryMode: 'simple', heatPumpCentralRoomsEnabled: true, heatPumpRoomLearningEnabled: true,
         heatPumpLearningAdviceEnabled: true, heatPumpHk1Type: 'radiator'};
-    for (const key of ['heatPumpHk1Name', 'heatPumpHk1Type', 'heatPumpSimpleRooms', 'heatPumpRoomLearningEnabled',
+    for (const key of ['heatPumpHk1Name', 'heatPumpHk1Type', 'heatPumpHk1ActuatorPwmMin', 'heatPumpSimpleRooms', 'heatPumpRoomLearningEnabled',
         'heatPumpLearningCurveSettings', 'heatPumpLearningCircuitSources', '_learningForecastRooms', '_learningParameterSettings'])
         assert.ok(visible(items[key], existing), key);
     for (const key of ['heatPumpCentralRoomsUseForWpm', 'heatPumpSetpointMode', 'heatPumpControlEnabled', 'heatPumpPowerId',
