@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.0-beta.29",
+    "version": "0.17.0-beta.30",
     "stopTimeout": 10000,
     "news": {
+      "0.17.0-beta.30": {
+        "en": "Dedicated heating circuits and rooms Admin tab for mapping, PI and curve settings, existing-heating learning and room history without a heat pump.",
+        "de": "Eigener Admin-Reiter Heizkreise & Räume für Zuordnungen, PI- und Heizkurvenparameter, Bestandsheizungslernen und Raumhistorie ohne Wärmepumpe.",
+        "es": "Pestaña propia de circuitos y habitaciones para asignaciones, parámetros PI y curvas, aprendizaje de calefacción existente e historial sin bomba de calor.",
+        "fr": "Onglet dédié aux circuits et pièces pour les affectations, paramètres PI et courbes, apprentissage du chauffage existant et historique sans pompe à chaleur.",
+        "it": "Scheda dedicata a circuiti e ambienti per assegnazioni, parametri PI e curve, apprendimento del riscaldamento esistente e storico senza pompa di calore.",
+        "nl": "Eigen tabblad voor verwarmingscircuits en kamers met toewijzingen, PI- en stooklijninstellingen, leren van bestaande verwarming en kamergeschiedenis zonder warmtepomp.",
+        "pl": "Osobna karta obiegów i pomieszczeń z przypisaniami, parametrami PI i krzywych, uczeniem istniejącego ogrzewania oraz historią bez pompy ciepła.",
+        "pt": "Separador próprio de circuitos e divisões para atribuições, parâmetros PI e curvas, aprendizagem do aquecimento existente e histórico sem bomba de calor.",
+        "ru": "Отдельная вкладка контуров и помещений для привязок, параметров ПИ и кривых, обучения существующего отопления и истории без теплового насоса.",
+        "uk": "Окрема вкладка контурів і приміщень для прив’язок, параметрів ПІ й кривих, навчання наявного опалення та історії без теплового насоса.",
+        "zh-cn": "独立供暖回路与房间管理页，用于回路分配、PI 和曲线设置、现有供暖学习和室温历史，无需热泵。"
+      },
       "0.17.0-beta.29": {
         "en": "Optional manual room PI and heating curve settings with dated comparison records; existing control and learning remain unchanged.",
         "de": "Optionale manuelle Raum-PI- und Heizkurvenparameter mit datierten Vergleichsständen; bestehende Regelung und Lernstände bleiben unverändert.",
@@ -81,19 +94,6 @@
         "ru": "Необязательная привязка приборов к помещениям и пассивное наблюдение тепловых влияний",
         "uk": "Необов’язкове призначення приладів приміщенням і пасивне спостереження теплових впливів",
         "zh-cn": "可选家电房间分配与被动热影响观察"
-      },
-      "0.17.0-beta.23": {
-        "en": "Learning analysis and optimization advice",
-        "de": "Lernanalyse und Optimierungsempfehlungen",
-        "es": "Análisis del aprendizaje y recomendaciones de optimización",
-        "fr": "Analyse de l’apprentissage et conseils d’optimisation",
-        "it": "Analisi dell’apprendimento e consigli di ottimizzazione",
-        "nl": "Leeranalyse en optimalisatieadvies",
-        "pl": "Analiza uczenia i zalecenia optymalizacji",
-        "pt": "Análise da aprendizagem e sugestões de otimização",
-        "ru": "Анализ обучения и рекомендации по оптимизации",
-        "uk": "Аналіз навчання та рекомендації з оптимізації",
-        "zh-cn": "学习分析与优化建议"
       }
     },
     "titleLang": {

@@ -86,7 +86,6 @@ test('heat-pump status widgets only display internal states without write or sav
         'SGReadyRequestedState', 'SGReadyRecommendationValid', 'SGReadyRecommendationReason',
         'HeatingBoostRequested', 'CoolingBoostRequested', 'CoolingBoostReason', 'CoolingBoostValid',
     ].map(suffix => `Devices.HeatPump.${suffix}`);
-    expected.push('Debug.ExistingHeating.Status');
     assert.deepEqual(fields.map(field => field.oid).sort(), expected.sort(),
         'all expected WP displays must reference the existing internal state contract');
     for (const field of fields) {
@@ -158,5 +157,22 @@ test('battery diagnostic displays are read-only and never substitute defaults fo
         assert.equal(field.foreign ?? false, false, field.oid);
         assert.equal(field.system ?? false, false, field.oid);
         assert.ok(!Object.hasOwn(field, 'default') && !Object.hasOwn(field, 'defaultFunc'), field.oid);
+    }
+});
+
+
+test('heating room diagnostics retain their exact read-only state contracts independently of WPM', () => {
+    const fields = collectFields(config.items.heatingRoomsTab, 'state');
+    const expected = [
+        'Debug.ThermalShadow.RoomCircuitStatus', 'Debug.ThermalShadow.RoomCircuitLearning_JSON',
+        'Debug.RoomHistory.Status',
+        ...['Status', 'ParameterSettingsSummary', 'AdviceSummary', 'CircuitSummary', 'InfluenceSummary',
+            'ForecastSummary', 'ForecastQuality'].map(k => 'Debug.ExistingHeating.' + k),
+    ];
+    assert.deepEqual(fields.map(f => f.oid).sort(), expected.sort());
+    for (const field of fields) {
+        assert.equal(field.control, 'text', field.oid);
+        assert.equal(field.controlled, false, field.oid);
+        assert.equal(field.doNotSave, true, field.oid);
     }
 });

@@ -898,5 +898,9 @@
   "Outdoor heating cutoff (°C, manual)": "Heizgrenze Außentemperatur (°C, manuell)",
   "Documented heating settings and learning status": "Erfasste Heizeinstellungen und Lernstatus",
   "Optional regulator data: enter the actual proportional band in K, not the ETS tenths value. Leave unknown values empty; zero reset time means inactive. A and B refer to the assigned heating circuits.": "Optionale Reglerdaten: Proportionalbereich in K eintragen, nicht den ETS-Zehntelwert. Unbekannte Werte leer lassen; Nachstellzeit null bedeutet inaktiv. A und B beziehen sich auf die zugeordneten Heizkreise.",
-  "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.": "Tatsächliche Heizkurveneinstellungen manuell dokumentieren. Unbekannte Werte leer lassen. Die Angaben ersetzen keine gemessenen Eingänge und steuern die Heizung nicht."
+  "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.": "Tatsächliche Heizkurveneinstellungen manuell dokumentieren. Unbekannte Werte leer lassen. Die Angaben ersetzen keine gemessenen Eingänge und steuern die Heizung nicht.",
+  "Heating circuits & rooms": "Heizkreise & Räume",
+  "Heating circuits": "Heizkreise",
+  "Room history": "Raumhistorie",
+  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "Wähle die Admin-Einstellungen, um die bisherige JSON-Konfiguration zu ersetzen. Übertrage zuvor die vorhandenen Werte. Die Vorschau steuert keine Geräte. Die elektrische Gesamtleistung unter Wärmepumpe und die Raumfühler unter Heizkreise & Räume konfigurieren. Gemessene Wärmeleistung und tatsächliche Betriebszustände verwenden. Einspeisevergütung ausdrücklich eingeben. Speichern und neu starten."
 }

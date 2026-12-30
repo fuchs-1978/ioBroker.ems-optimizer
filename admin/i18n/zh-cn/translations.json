@@ -898,5 +898,9 @@
   "Outdoor heating cutoff (°C, manual)": "室外供暖停止温度 (°C，手动)",
   "Documented heating settings and learning status": "已记录的供暖设置和学习状态",
   "Optional regulator data: enter the actual proportional band in K, not the ETS tenths value. Leave unknown values empty; zero reset time means inactive. A and B refer to the assigned heating circuits.": "可选的控制器数据：输入实际比例带（K），而非 ETS 的十分位数值。未知值留空；积分时间为零表示停用。A 和 B 对应已分配的供暖回路。",
-  "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.": "手动记录实际供暖曲线设置。未知值留空。记录值不替代实测输入，也不控制供暖系统。"
+  "Document actual heating curve settings manually. Leave unknown values empty. Recorded values do not replace measured inputs and do not control the heating system.": "手动记录实际供暖曲线设置。未知值留空。记录值不替代实测输入，也不控制供暖系统。",
+  "Heating circuits & rooms": "供暖回路与房间",
+  "Heating circuits": "供暖回路",
+  "Room history": "室温历史",
+  "Select Admin settings to replace the legacy JSON configuration. Copy existing values before switching. The preview never controls equipment. Configure total electrical power under Heat pump and room sensors under Heating circuits & rooms. Use measured heat output and actual operating statuses. Feed-in price must be entered explicitly. Save and restart.": "选择 Admin 设置以替换旧版 JSON 配置。切换前复制已有数值。预览不会控制任何设备。在热泵中配置总电功率，在供暖回路与房间中配置房间传感器。使用实测热功率和实际运行状态。明确输入上网电价。保存并重启。"
 }
