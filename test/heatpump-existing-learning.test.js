@@ -96,6 +96,15 @@ test('runtime runs without a connected WP, reads each source once, writes only o
     assert.equal(output.rooms[0].mode, 'HK1');
     assert.equal(output.rooms[0].links[0].demandPct, 40);
     assert.match(states.get(learner.id('Status')).val, /2\/2 Raumwerte/);
+    const forecast = JSON.parse(states.get(learner.id('Forecast_JSON')).val);
+    assert.equal(forecast.report.rooms.length, 2);
+    assert.equal(forecast.report.validation.length, 4);
+    assert.ok(states.get(learner.id('ForecastSummary')).val.length > 0);
+    assert.match(states.get(learner.id('ForecastQuality')).val, /0 geprüft/);
+    const params = JSON.parse(states.get(learner.id('ParameterSettings_JSON')).val);
+    assert.deepEqual(params.current.snapshot.rooms, {});
+    assert.deepEqual(params.current.snapshot.circuits, {});
+    assert.ok(states.get(learner.id('ParameterSettingsSummary')).val.includes('0 Reglerzuordnungen'));
     await learner.tick();
     assert.equal(reads.length, 7);
 });
@@ -226,6 +235,12 @@ test('curve advice requires independent feedback, fresh flow and active paramete
     now += 60000;
     live = model.observe(id => id === 'knx.0.feedback' ? {val: true, ack: true, ts: now - 700000} : read(now, {...values, 'knx.0.outside': 5})(id), now);
     assert.match(model.advice.report(live, live.context, now).circuits[0].action, /Keine Kurvenänderung/);
+    now += 60000;
+    live = model.observe(read(now, {...values, 'knx.0.outside': 5, 'knx.0.target': 22}), now);
+    const transitioning = model.advice.report(live, live.context, now).circuits[0];
+    assert.equal(transitioning.transitioningRooms, 1);
+    assert.doesNotMatch(transitioning.action, /Versorgung\/Niveau prüfen/);
+    assert.equal(transitioning.confidence, 'keine');
 });
 
 test('without pump feedback, repeated isolated observations with a pump command yield only an indirect circuit hint', () => {
@@ -249,4 +264,292 @@ test('without pump feedback, repeated isolated observations with a pump command 
     assert.match(circuit.action, /Keine Kurvenänderung/);
     assert.equal(circuit.windows, 0);
     assert.equal(circuit.indirectWindows, 12);
+});
+
+test('Beta 24 room assignments use stable temperature IDs and the existing power units', () => {
+    const {roomOptions} = require('../lib/heatpump-room-influences');
+    const native = config();
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.dryer', powerUnit: 'mW'},
+        {name: 'Dishwasher', thermalRoomId: 'knx.0.wohnen', powerObject: 'plug.0.dishwasher', powerUnit: 'kW'}];
+    assert.deepEqual(roomOptions(native).map(x => x.value), ['', 'knx.0.bad', 'knx.0.wohnen']);
+    const settings = existingSettings(native);
+    assert.equal(settings.signature, existingSettings(config()).signature, 'base learning remains compatible');
+    assert.equal(new Set(settings.ids).size, settings.ids.length);
+    assert.ok(settings.ids.includes('plug.0.dryer'));
+    native.heatPumpSimpleRooms[0].name = 'Renamed';
+    assert.equal(roomOptions(native)[1].label, 'Renamed');
+    assert.equal(roomOptions(native)[1].value, 'knx.0.bad');
+    const model = new ExistingRoomModel(settings);
+    const live = model.observe(read(start, {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 0,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0, 'plug.0.dryer': 420000, 'plug.0.dishwasher': 1.2}), start);
+    assert.equal(live.rooms[0].influence.devices[0].powerW, 420);
+    assert.equal(live.rooms[1].influence.devices[0].powerW, 1200);
+    assert.equal(live.rooms[0].influence.category, 'appliance');
+    assert.equal(live.rooms[1].influence.category, 'appliance');
+});
+
+test('room influences separate appliance, after-run, unknown and clean windows from recommendations', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.dryer', powerUnit: 'mW'}];
+    const model = new ExistingRoomModel(existingSettings(native));
+    const key = model.settings.rooms[0].key;
+    let now = start, live;
+    const feed = (power, n) => {
+        for (let i = 0; i < n; i++) {
+            now += 60000;
+            const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+                'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0};
+            if (power !== undefined) values['plug.0.dryer'] = power;
+            live = model.observe(read(now, values), now);
+        }
+    };
+    feed(400000, 62);
+    assert.equal(live.rooms[0].influence.category, 'appliance');
+    assert.equal(model.stats[key]['HK1:5'].temperatureChangeKPerHour.count, 2);
+    assert.equal(model.influences.stats[key]['appliance:HK1:5'].count, 2);
+    assert.equal(model.advice.stats[key], undefined);
+    feed(0, 31);
+    assert.equal(live.rooms[0].influence.category, 'after-run');
+    assert.equal(model.influences.stats[key]['after-run:HK1:5'].count, 1);
+    feed(0, 61);
+    assert.equal(live.rooms[0].influence.category, 'clear');
+    assert.equal(model.advice.stats[key], undefined, 'transition window cannot be treated as clean');
+    feed(0, 31);
+    assert.equal(model.advice.stats[key]['["HK1",5,21]'].count, 1);
+    feed(undefined, 31);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    assert.equal(model.advice.stats[key]['["HK1",5,21]'].count, 1);
+    assert.equal(model.influences.stats[key]['unknown:HK1:5'].count, 1);
+    feed(0, 1);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    const saved = model.influences.report(live, now);
+    const next = new ExistingRoomModel(existingSettings(native));
+    next.influences.restore(saved, now);
+    assert.deepEqual(next.influences.stats, model.influences.stats);
+});
+
+test('room window and indirect pump context are read-only and fail closed for recommendations', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpLearningCircuitSources = [{circuit: 'HK1', pumpRequestId: 'knx.0.pump'}];
+    Object.assign(native.heatPumpSimpleRooms[0], {thermalWindowId: 'knx.0.window', thermalWindowOpenWhenFalse: true, thermalIndirectCircuit: 'HK1'});
+    const model = new ExistingRoomModel(existingSettings(native));
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0, 'knx.0.pump': true, 'knx.0.window': true};
+    let live = model.observe(read(start, values), start);
+    assert.equal(live.rooms[0].influence.category, 'indirect');
+    assert.equal(live.rooms[0].influence.indirect[0].source, 'request');
+    live = model.observe(read(start + 60000, {...values, 'knx.0.window': false}), start + 60000);
+    assert.equal(live.rooms[0].influence.window.open, true);
+    assert.equal(live.rooms[0].influence.category, 'mixed');
+    delete values['knx.0.pump'];
+    live = model.observe(read(start + 120000, values), start + 120000);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    assert.equal(live.rooms[1].influence, undefined);
+});
+
+test('influence configuration does not silently count invalid or duplicate power readings as quiet', () => {
+    const native = config();
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.shared', powerUnit: 'W'},
+        {name: 'Dishwasher', thermalRoomId: 'knx.0.wohnen', powerObject: 'plug.0.shared', powerUnit: 'W'}];
+    const settings = existingSettings(native), model = new ExistingRoomModel(settings);
+    assert.equal(settings.ids.includes('plug.0.shared'), false);
+    assert.equal(settings.influences.issues.length, 2);
+    const live = model.observe(read(start, {'knx.0.outside': 5, 'knx.0.bad': 20, 'knx.0.wohnen': 20, 'plug.0.shared': 0}), start);
+    assert.equal(live.rooms[0].influence.category, 'unknown');
+    assert.equal(live.rooms[1].influence.category, 'unknown');
+});
+
+test('Beta 23 learning survives upgrade; only affected recommendation history is invalidated', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpSimpleRooms[1].setpointId = 'knx.0.target2';
+    const before = new ExistingRoomModel(existingSettings(native));
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.target2': 21, 'knx.0.request3': 40};
+    let now = start;
+    for (let i = 0; i < 62; i++) {now += 60000; before.observe(read(now, values), now);}
+    const [a, b] = before.settings.rooms.map(r => r.key);
+    const savedAdvice = before.advice.save(now); delete savedAdvice.influenceKeys;
+    assert.ok(savedAdvice.stats[a]); assert.ok(savedAdvice.stats[b]);
+    const savedBase = {signature: before.settings.signature, savedAt: now, stats: before.stats};
+    native.devicePrograms = [{name: 'Dryer', thermalRoomId: 'knx.0.bad', powerObject: 'plug.0.dryer', powerUnit: 'W'}];
+    const next = new ExistingRoomModel(existingSettings(native));
+    next.restore(savedBase, now); next.advice.restore(savedAdvice, now);
+    assert.deepEqual(next.stats, before.stats);
+    assert.equal(next.advice.stats[a], undefined);
+    assert.deepEqual(next.advice.stats[b], savedAdvice.stats[b]);
+});
+
+test('Beta 27 separates a lowered setpoint from excess heat, even with earlier same-target evidence', () => {
+    const native = config();
+    native.heatPumpLearningAdviceEnabled = true;
+    native.heatPumpSimpleRooms[1].setpointId = 'knx.0.target2';
+    const model = new ExistingRoomModel(existingSettings(native));
+    const key = model.settings.rooms[0].key;
+    let now = start, live;
+    const feed = (target, temp, count, request = 0) => {
+        for (let i = 0; i < count; i++) {
+            now += 60000; live = model.observe(read(now, {'knx.0.outside': 5, 'knx.0.bad': temp - i * 0.002,
+                'knx.0.target': target, 'knx.0.request1': request, 'knx.0.request2': 0,
+                'knx.0.wohnen': 21, 'knx.0.target2': 21, 'knx.0.request3': 0}), now);
+        }
+    };
+    feed(18, 20, 6 * 61);
+    const cell = '["no-request",5,18]';
+    assert.equal(model.advice.stats[key][cell].count, 6);
+    assert.match(model.advice.report(live, live.context, now).rooms[0].action, /Fremdwärme/);
+    const before = model.stats[key]['no-request:5'].temperatureChangeKPerHour.count;
+    feed(21, 21, 1, 80);
+    feed(18, 21, 122);
+    assert.equal(live.rooms[0].setpointTransition.direction, 'lowering');
+    assert.equal(live.rooms[0].setpointTransition.minimumMinutes, 240);
+    const report = model.advice.report(live, live.context, now).rooms[0];
+    assert.match(report.action, /Sollwertabsenkung: Abkühlung beobachten/);
+    assert.equal(report.confidence, 'keine');
+    assert.equal(report.comparison, null);
+    assert.equal(model.advice.stats[key][cell].count, 6, 'existing evidence is not polluted by cooldown');
+    assert.equal(model.stats[key]['no-request:5'].temperatureChangeKPerHour.count, before + 2);
+    assert.equal(model.setpoints.stats[key]['lowering:no-request:5'].count, 2);
+    assert.ok(model.setpoints.stats[key]['lowering:no-request:5'].value < 0);
+    feed(18, 18.2, 119); // 240 minutes after the lower setpoint
+    assert.equal(live.rooms[0].setpointTransition, undefined);
+    assert.equal(model.advice.stats[key][cell].count, 6, 'window crossing the guard boundary is discarded');
+    assert.equal(model.advice.report(live, live.context, now).rooms[0].windows, 0, 'old evidence alone cannot trigger an immediate recommendation');
+    assert.equal(live.rooms[1].setpointTransition, undefined);
+    feed(18, 18.2, 61);
+    assert.equal(model.advice.stats[key][cell].count, 7);
+});
+
+test('setpoint guards distinguish radiator and floor/mixed timing, survive gaps and restart, and have a bounded timeout', () => {
+    const native = config(), settings = existingSettings({...native, heatPumpSimpleRooms: [
+        native.heatPumpSimpleRooms[0], {...native.heatPumpSimpleRooms[1], setpointId: 'knx.0.target2'}]});
+    let model = new ExistingRoomModel(settings), now = start;
+    const feed = (elapsed, target, target2, t = 20) => {
+        now += elapsed * 60000;
+        return model.observe(read(now, {'knx.0.outside': 5, 'knx.0.bad': t, 'knx.0.target': target,
+            'knx.0.request1': 40, 'knx.0.request2': 0, 'knx.0.wohnen': t, 'knx.0.target2': target2, 'knx.0.request3': 40}), now);
+    };
+    feed(0, 19, 19);
+    let live = feed(1, 21, 21);
+    assert.equal(live.rooms[0].setpointTransition.direction, 'raising');
+    assert.equal(live.rooms[1].setpointTransition.emitter, 'radiator');
+    assert.equal(live.rooms[1].setpointTransition.minimumMinutes, 90);
+    const started = live.rooms[0].setpointTransition.startedAt;
+    const saved = {signature: settings.signature, savedAt: now, stats: model.stats, setpointTransitions: model.setpoints.save()};
+    model = new ExistingRoomModel(settings);
+    model.restore(JSON.parse(JSON.stringify(saved)), now);
+    model.gap();
+    live = feed(90, 21, 21, 21);
+    assert.equal(live.rooms[0].setpointTransition.startedAt, started);
+    assert.equal(live.rooms[1].setpointTransition, undefined);
+    live = feed(150, 21, 21, 20);
+    assert.ok(live.rooms[0].setpointTransition, 'minimum elapsed but not near setpoint');
+    live = feed(480, 21, 21, 20);
+    assert.equal(live.rooms[0].setpointTransition, undefined, 'fixed upper bound prevents permanent suppression');
+});
+
+test('a recent KNX change at upgrade is guarded even when the previous target is unknown', () => {
+    const settings = existingSettings(config()), model = new ExistingRoomModel(settings);
+    const key = settings.rooms[0].key;
+    model.restore({signature: settings.signature, savedAt: start, stats: {}, rooms: [{key, targetC: 18}]}, start);
+    const now = start + 60000;
+    const values = read(now, {'knx.0.outside': 5, 'knx.0.bad': 20, 'knx.0.target': 18,
+        'knx.0.request1': 0, 'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0});
+    const live = model.observe(id => id === 'knx.0.target' ? {...values(id), lc: now - 60 * 60000} : values(id), now);
+    assert.equal(live.rooms[0].setpointTransition.direction, 'unknown');
+    assert.equal(live.rooms[0].setpointTransition.ageMinutes, 60);
+    assert.equal(live.rooms[0].setpointTransition.fromC, null);
+});
+
+test('Beta 26 evidence migrates to historical archive, not qualified recommendations; raw learning survives', () => {
+    const native = config(); native.heatPumpLearningAdviceEnabled = true;
+    const settings = existingSettings(native), old = new ExistingRoomModel(settings);
+    const key = settings.rooms[0].key;
+    let now = start, live;
+    const values = {'knx.0.outside': 5, 'knx.0.bad': 22, 'knx.0.target': 21, 'knx.0.request1': 40,
+        'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0};
+    for (let i = 0; i < 6 * 31; i++) {now += 60000; live = old.observe(read(now, values), now);}
+    assert.match(old.advice.report(live, live.context, now).rooms[0].action, /Regler prüfen/);
+    const legacy = old.advice.save(now);
+    delete legacy.transitionPolicy; delete legacy.legacy;
+    const next = new ExistingRoomModel(settings);
+    next.restore({signature: settings.signature, savedAt: now, stats: old.stats}, now);
+    next.advice.restore(legacy, now);
+    assert.deepEqual(next.stats, old.stats);
+    assert.deepEqual(next.advice.stats, {});
+    assert.deepEqual(next.advice.legacy.stats, old.advice.stats);
+    assert.equal(next.advice.report(live, live.context, now).rooms[0].legacyWindows, 6);
+    assert.equal(next.advice.report(live, live.context, now).rooms[0].confidence, 'keine');
+    const again = new ExistingRoomModel(settings);
+    again.advice.restore(next.advice.save(now), now);
+    assert.deepEqual(again.advice.legacy.stats, old.advice.stats);
+    assert.equal(again.advice.stats[key], undefined);
+});
+
+test('Beta 28 records clean stable-request forecast samples without modifying existing learning', () => {
+    const settings = existingSettings(config()), model = new ExistingRoomModel(settings);
+    const key = settings.rooms[0].key;
+    const run = (offset, goal, demand) => {
+        for (let i = 0; i <= 30; i++) {
+            const now = start + (offset + i) * 60000;
+            model.observe(read(now, {'knx.0.outside': 5, 'knx.0.bad': 20 + i * 0.01,
+                'knx.0.target': goal, 'knx.0.request1': demand(i), 'knx.0.request2': 0,
+                'knx.0.wohnen': 20, 'knx.0.request3': 0}), now);
+        }
+    };
+    run(0, 21, () => 40);
+    assert.equal(model.forecast.samples[key].length, 1);
+    assert.equal(model.forecast.samples[key][0].phase, 'steady');
+    run(31, 21, i => i < 15 ? 40 : 80);
+    assert.equal(model.forecast.samples[key].length, 1);
+    assert.equal(model.stats[key]['HK1:5'].temperatureChangeKPerHour.count, 2);
+    run(62, 22, () => 80);
+    assert.equal(model.forecast.samples[key].length, 2);
+    assert.equal(model.forecast.samples[key][1].phase, 'raising');
+    assert.equal(model.forecast.samples[key][1].from, 21);
+});
+
+
+test('Beta 29 keeps prior models compatible, records newly measured windows only with documented settings', () => {
+    const native = config(), base = existingSettings(native);
+    Object.assign(native.heatPumpSimpleRooms[0], {regulatorModeA: 'piContinuous', regulatorPbKA: '5,0', regulatorTiMinA: '150',
+        regulatorModeB: 'piPwm', regulatorPbKB: '5', regulatorTiMinB: '240', regulatorPwmMinB: '15'});
+    native.heatPumpLearningCurveSettings = [{circuit: 'HK1', slope: '1,2', levelK: '0', minFlowC: '40', maxFlowC: '60', heatingLimitC: '20'}];
+    const settings = existingSettings(native);
+    assert.equal(settings.signature, base.signature);
+    assert.equal(settings.advice?.signature, base.advice?.signature);
+    const model = new ExistingRoomModel(settings), old = new ExistingRoomModel(base);
+    assert.equal(model.forecast.signature, old.forecast.signature);
+    model.parameters.initialize(start);
+    const key = settings.rooms[0].key;
+    assert.equal(model.parameters.current.snapshot.rooms[key].links.HK1.pbK, 5);
+    assert.equal(model.parameters.current.snapshot.rooms[key].links.HK2.tiMin, 240);
+    assert.equal(model.parameters.current.snapshot.circuits.HK1.levelK, 0);
+    for (let i = 0; i <= 30; i++) {
+        const now = start + i * 60000;
+        model.observe(read(now, {'knx.0.outside': 5, 'knx.0.bad': 20 + i * 0.01,
+            'knx.0.target': 21, 'knx.0.request1': 40, 'knx.0.request2': 0, 'knx.0.wohnen': 20, 'knx.0.request3': 0}), now);
+    }
+    const saved = model.parameters.report(null, start + 30 * 60000);
+    assert.equal(Object.values(saved.current.stats[key])[0].count, 1);
+    assert.equal(model.stats[key]['HK1:5'].temperatureChangeKPerHour.count, 1);
+    // Re-entering the same value using a decimal point is not a new experiment.
+    native.heatPumpSimpleRooms[0].regulatorPbKA = '5.0';
+    const restarted = new ExistingRoomModel(existingSettings(native));
+    restarted.parameters.initialize(start + 31 * 60000, saved);
+    assert.equal(restarted.parameters.current.since, start);
+    assert.deepEqual(restarted.parameters.current.stats, saved.current.stats);
+    // A changed PI parameter creates a new dated epoch without altering the raw learner.
+    native.heatPumpSimpleRooms[0].regulatorTiMinA = '160';
+    const changed = new ExistingRoomModel(existingSettings(native));
+    const at = start + 32 * 60000;
+    changed.parameters.initialize(at, saved);
+    assert.equal(changed.parameters.current.since, at);
+    assert.deepEqual(changed.parameters.current.stats, {});
+    assert.equal(changed.parameters.history.length, 1);
+    assert.equal(changed.parameters.history[0].snapshot.rooms[key].links.HK1.tiMin, 150);
+    assert.equal(changed.parameters.current.snapshot.rooms[key].links.HK1.tiMin, 160);
+    assert.equal(changed.settings.signature, base.signature);
 });

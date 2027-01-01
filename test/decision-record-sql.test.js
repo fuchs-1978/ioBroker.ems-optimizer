@@ -263,3 +263,11 @@ test('unknown and non-MariaDB servers never receive MariaDB syntax', () => {
         assert.equal(boundedHistorySelect('SELECT 1;', version), 'SELECT 1;');
     }
 });
+
+test('bound verification instance change prevents dispatch before even reading SQL metadata', async () => {
+    const f = fixture();
+    f.adapter.getForeignObjectAsync = async () => {assert.fail('wrong instance must not be resolved');};
+    const result = await readDecisionRecordDatabase(f.adapter, {...bounds, expectedInstance: 'sql.1'});
+    assert.equal(result.backendRequestIssued, false);
+    assert.deepEqual(f.calls, []);
+});

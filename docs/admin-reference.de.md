@@ -219,6 +219,7 @@ Bereits ausgegebene Median-/Lasso-Prognosen und ihre Ausgabezeit werden nicht ne
 | Feld / technischer Schlüssel | Auslieferung | Zweck und erwartete Eingabe |
 | --- | --- | --- |
 | Instanz des Historien-/SQL-Adapters<br>`historyInstance` | leer | Name der vorhandenen Historieninstanz, z. B. sql.0 oder history.0. Hier kommt eine Adapterinstanz hinein, kein Messdatenpunkt. Das EMS liest dort tatsächlich historisierte Quellen; eine Auswahl legt keine fehlende Vergangenheit an. |
+| Automatische SQL-Recorder-Wiederherstellung (Neustart nach 30 Minuten)<br>`recorderSqlAutoRestartEnabled` | aus | Nur mit ausdrücklicher Freigabe: bei eindeutig instanzgebundenem, persistent offenem Recorder-Fence der aktivierten, separat laufenden MySQL-/MariaDB-SQL-Instanz einen kontrollierten Neustart nach 30 Minuten anfordern (Warnung nach 15 Minuten, höchstens einmal je Fence und frühestens nach sechs Stunden erneut). Alle Aufzeichnungen dieser SQL-Instanz können kurz unterbrochen werden. Keine EMS-/Aktorneustarts, keine Löschung und keine Bestätigung offener Originale. Bei unbekannter Instanz, laufendem Historienaufbau, fehlender stabiler Prozess-Evidenz oder einer offenen Recovery-Prüfung bleibt der automatische Eingriff gesperrt. |
 | Unveränderte PV-/Wallbox-SQL-Leistung nur alle 10 Minuten wiederholen<br>`sourcePowerHistoryEnabled` | EIN | Beim Start werden ausschließlich bereits aktivierte numerische SQL-Historien der konfigurierten PV-/WB0-/WB1-/WB2-Leistungsquellen auf Änderungen plus 600-s-Wiederholung gestellt. Nullwechsel und kleine Änderungen werden nicht durch Delta-, Block- oder Entprellfilter unterdrückt. Aufbewahrung, Speicherformat und andere Quellen bleiben bestehen. AUS beendet künftige Verwaltung, macht vorhandene Einstellungen aber nicht rückgängig. |
 | Rückblick der Historienauswertung<br>`historyDays` | 84 Tage | Gewünschter Rückblick für das Lernen typischer Lastprofile, in Tagen (7–365). Default 84 Tage. Unterscheidet sich von der lokalen Diagnoseaufbewahrung; unbestätigte Journaloriginale haben seit alpha.188 keine Alterslöschung. Nur tatsächlich vorhandene Historie ist nutzbar. |
 | Historisierte Warmwasser-Heizleistung<br>`dhwHistoryId` | leer | Historisierte elektrische Gesamtleistung des Warmwasser-Heizstabs in W, für die Lernbasis. Nicht Speicherfühler, Sollleistung oder kWh-Zähler. Quelle muss in der gewählten Historieninstanz aufgezeichnet sein. |
@@ -258,6 +259,8 @@ Training erfolgt beim Start und beim täglichen Historienaufbau um 00:10 Uhr mit
 Zeitumstellung: Für Kalender-Lags bleibt die eindeutige lokale Zeit nutzbar; doppelte Herbstintervalle benötigen beide Messungen und werden gemittelt. Nur die tatsächlich nicht existente Frühlingsstunde darf aus den beiden gemessenen Nachbarstunden als ausdrücklich markiertes Merkmal geschätzt werden. Gewöhnliche Messlücken und Istwerte werden nicht aufgefüllt. Die 92-/100-Slot-Umstellungstage selbst bleiben derzeit als Prognose-/Bewertungszieltage ausgeschlossen. [Vergleich und offene Validierung #284](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/284).
 
 ### Wetterarchiv und vorhandene Raumhistorien
+
+Die Raumhistorie ist seit Beta 30 im Reiter **Heizkreise & Räume** konfigurierbar; das Wetterarchiv bleibt hier.
 
 | Admin-Einstellung | Vorgabe und Wirkung |
 | --- | --- |
@@ -861,6 +864,12 @@ Verwirft die Ausgabeprüfung einen GS-Auftrag vor der Übertragung, nimmt das EM
 | `sunenergyxt500.N.heads.H.grid.GP` | Gemessene AC-Leistung am Kopf im gleichen Vorzeichen wie `GS`. |
 | `Devices.Battery.OutputStatus` und `Debug.Shadow.DecisionRecord` | Grund und Zeitfolge der Entscheidung. Für einen Richtungswechsel die getrennten Zeitstempel von GS, GP und Netzmessung vergleichen. |
 
+## Admin: Heizkreise & Räume
+
+Seit Beta 30 befinden sich die gemeinsamen Heizkreistypen und Namen (HK1–HK5), zentrale Raumtabellen, A/B-Anteile, optionale Heizkreis-Wärmemessungen, Bestandsheizungslernen, manuelle TS2-/PI- und Heizkurvenwerte, Raumhistorie und die zugehörigen lesenden Diagnosen in diesem eigenständigen Reiter. Er benötigt keine Wärmepumpe. Alle technischen Feldnamen, Standardwerte, Datenpunkte und Lernstände bleiben beim Update erhalten. Die Freigabe zur Übernahme der zentralen Räume in die WPM-Regelung und die WPM-spezifischen Normalwerte, Komfortuntergrenzen, Legacy-Fühler und Kühl-/Tarifwerte bleiben unter **Wärmepumpe**.
+
+[Zentrale Raum- und Heizkreiszuordnung](#zentrale-raum--und-heizkreiszuordnung-beta-20) · [Admin-Aufteilung](release-0.17.0-beta.30.md).
+
 ## Admin: Wärmepumpe
 
 Oben stehen die aktuelle Entscheidung, elektrische Leistung und je aktivem Kreis Ziel, Begründung und Rücklesung. Der WPM verwaltet die Heizkurve. Im EMS stellst du die Verschiebung des Komfortwerts ein. [Inbetriebnahme, Register und Diagnose](heatpump-preparation.md)
@@ -1158,17 +1167,39 @@ Bei eingeschalteter Preisladung gilt die tarifgeführte Planung. Für den restli
 
 ## Zentrale Raum- und Heizkreiszuordnung (Beta 20)
 
-- **Wärmepumpe**: heatPumpCentralRoomsEnabled (aus), heatPumpCentralRoomsUseForWpm (aus), heatPumpCentralRooms (Raumname, Temperatur-/Feuchte-ID, Heiz-, Heizobergrenze und Kühlziel), heatPumpRoomAssignments (Raumname, HK1–HK5, Rolle, Nennanteil am jeweiligen Kreis, Ventilrückmeldung, Raumwärmeleistung und Einheit). Objekt-IDs in Tabellen vollständig eingeben.
-- **Wärmestrategie**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
+- **Heizkreise & Räume**: heatPumpCentralRoomsEnabled (aus), heatPumpCentralRooms (Raumname, Temperatur-/Feuchte-ID, Heiz-, Heizobergrenze und Kühlziel), heatPumpRoomAssignments (Raumname, HK1–HK5, Rolle, Nennanteil am jeweiligen Kreis, Ventilrückmeldung, Raumwärmeleistung und Einheit). Objekt-IDs in Tabellen vollständig eingeben.
+- **Heizkreise & Räume**: thermalShadowCircuitMeters (HK, Wärmeleistungs-ID in W/kW, Reaktionszeit in Minuten, 0 = Standard); Status und Lerndetails. Die passive Vorschau muss aktiviert und gültig konfiguriert sein.
+- **Wärmepumpe**: heatPumpCentralRoomsUseForWpm (aus), nur für die WPM-Übernahme.
 - Debug.ThermalShadow.RoomCircuitStatus und RoomCircuitLearning_JSON: ausschließlich lesende Diagnose. Details mit Nennanteil, Ventilstellung, Raumtemperatur, gemessener/geschätzter Leistung und getrennten Lernstatistiken. Keine Änderung der WPM-Schreibfreigaben. [Feldreferenz und Beispiel](release-0.17.0-beta.20.md).
+
+### Elektrische Raumheizung (Beta 32)
+
+Unter **Heizkreise & Räume → Elektrische Raumheizung (separate Beobachtung)** kann eine eigene, standardmäßig inaktive Beobachtung für elektrisch beheizte Räume aktiviert werden. Pro Raum die Temperatur-ID, den aktuellen Sollwert (für Prognosen), die Anforderung des Elektro-Heizkörpers und/oder der Elektro-Fußbodenheizung, die optionalen PWM-Zykluszeiten und den Fensterkontakt angeben. Die Skalierung der Anforderung muss zum tatsächlichen Datenpunkt passen. Eine Stellgröße ist keine Leistungsmessung; die Diagnose errechnet weder kWh noch COP. Ergebnisse unter `Debug.ElectricHeating.*`: Lernfenster, Sollwertübergänge, Raumtemperaturprognosen, Prognosegüte, dokumentierte Parameter und Fenster-/Geräteeinflüsse. Sie stehen nicht in der hydraulischen Heizkurvenbewertung und bewirken keine Stellbefehle. [Details](release-0.17.0-beta.32.md).
+
+### Dokumentierte Raumregler und Heizkurven (Beta 29)
+
+Seit Beta 31 steht unter **Heizkreise & Räume → Heizkreise** neben jedem aktiven Heizkreistyp ein optionales Feld **Heizungsaktor-PWM (min, manuell)**. Das ist die Zykluszeit des Aktorausgangs, auch wenn der Raumregler eine stetige PI-Stellgröße liefert. Unbekannte oder je Ausgang unterschiedliche Werte leer lassen; keine automatische Vorgabe. Die Werte werden nur dokumentiert und ändern weder KNX noch die bestehende Regelung. Bei Änderungen beginnt ein neuer datierter Parametervergleich, die Bestandslernstatistik bleibt erhalten.
+
+In **Heizkreise & Räume → Räume und Heizkreise** in der einfachen Raumtabelle können neben der Heizanforderung A/B jeweils Regelungsart, Proportionalbereich in K, Nachstellzeit in Minuten und gegebenenfalls PWM-Zyklus in Minuten eingetragen werden. Die Felder sind optional: leer = unbekannt, Nachstellzeit 0 = deaktivierter I-Anteil. Bei Gira TS2 Plus bedeutet ETS-Eingabewert 50 im zehntel-K-Feld einen Proportionalbereich von 5 K. Ordne die Angaben den tatsächlich verwendeten Heizkreisen A/B zu.
+
+Unter **Heizkreise & Räume → Aktuelle Heizkurveneinstellungen (manuell)** je benutztem HK die Steigung, das Niveau als Parallelverschiebung in K, minimale/maximale Vorlauftemperatur und Außentemperatur-Heizgrenze dokumentieren. Unbekannte Werte leer lassen. Messwert-IDs sind weiterhin getrennt. **Erfasste Heizeinstellungen und Lernstatus** und `Debug.ExistingHeating.ParameterSettings_JSON` zeigen datierte Einstellstände, qualifizierte Beobachtungen und Plausibilitätsprobleme. Die Bestandslernstatistik bleibt unverändert. [Details](release-0.17.0-beta.29.md).
+
+### Raumtemperaturprognose (Beta 28)
+
+**Heizkreise & Räume → Raumtemperaturprognose (nur lesend)** zeigt je Raum die bedingte Temperaturentwicklung über 1, 2, 4 und 6 Stunden, getrennt nach Sollwertübergängen und Heizanforderung. Fehlende vergleichbare Daten werden nicht durch Schätzwerte ersetzt. **Genauigkeit der Raumtemperaturprognose** vergleicht zuvor veröffentlichte Prognosen mit späteren Istwerten und der einfachen Annahme einer konstanten Temperatur. Die vollständigen Daten stehen in `Debug.ExistingHeating.Forecast_JSON`, Kurztexte in `ForecastSummary` und `ForecastQuality`. Keine zusätzlichen Eingaben oder Schreibfreigaben. [Details und Grenzen](release-0.17.0-beta.28.md).
+
+### Sollwertwechsel und Einschwingphasen (Beta 27)
+
+Der Lernstatus zeigt die Zahl der aktuellen Sollwertübergänge. In `AdviceSummary` steht z. B. „Sollwertabsenkung: Abkühlung beobachten“. Unter `Learning_JSON` werden Übergänge und getrennte Reaktionsmessungen gespeichert. Keine zusätzlichen Einstellungen nötig; der vorhandene Raum-Sollwert muss als bestätigter aktueller Messwert verfügbar sein. Keine Stellbefehle. [Details und Grenzen](release-0.17.0-beta.27.md).
 
 ### Lernanalyse und Optimierungsempfehlungen (Beta 23)
 
-**Wärmestrategie → Lernanalyse und Optimierungsempfehlungen** zeigt Raumregler- und Heizkurven-Prüfhinweise. Die Lernfunktion arbeitet ohne Pumpenrückmeldung; Pumpenbefehle sind nur Indizien. Für stärkere Heizkurvenhinweise echte unabhängige Rückmeldung, Ist-Vorlauf und aktive Kurvenparameter wählen. **Nur beobachten (keine Empfehlung)** in der einfachen Raumtabelle schließt Räume von Vorschlägen aus. **Vergleichskennung** nach manueller Änderung wechseln. Keine Anlagensteuerung. [Einrichtung und Kriterien](release-0.17.0-beta.23.md).
+**Heizkreise & Räume → Lernanalyse und Optimierungsempfehlungen** zeigt Raumregler- und Heizkurven-Prüfhinweise. Die Lernfunktion arbeitet ohne Pumpenrückmeldung; Pumpenbefehle sind nur Indizien. Für stärkere Heizkurvenhinweise echte unabhängige Rückmeldung, Ist-Vorlauf und aktive Kurvenparameter wählen. **Nur beobachten (keine Empfehlung)** in der einfachen Raumtabelle schließt Räume von Vorschlägen aus. **Vergleichskennung** nach manueller Änderung wechseln. Keine Anlagensteuerung. [Einrichtung und Kriterien](release-0.17.0-beta.23.md).
 
 ### Vereinfachte Raumzuordnung und Lernen der Bestandsheizung (Beta 22)
 
 - **Raumeingabe**: automatisch (bestehende Einstellungen), eine Zeile je Raum oder erweiterte Zuordnung.
 - **Räume und Heizkreise**: Temperatur-/Feuchte-ID, optional aktueller Raum-Sollwert, Komfortwerte, Heizkreis A/B, jeweilige Rolle und Anteil, optional Heizanforderung A/B ID (%).
+- **Summen je Heizkreis (Beta 25)**: Unter der einfachen bzw. erweiterten Raumtabelle werden die Nennanteile je HK aus den aktuell bearbeiteten Werten zusammengefasst. A und B sind Zuordnungsplätze, nicht zwei getrennte Heizkreissummen. Minus zeigt nicht zugeordnete Anteile, Plus mit Warnsymbol eine Überschreitung; 0 % × n kennzeichnet unbekannte Anteile. Die Vorschau benötigt einen laufenden Adapter, schreibt keine Konfiguration und normiert nichts auf 100 %.
 - **Aus bestehender Heizung lernen (nur lesend)**: unabhängig von der WP-Vorschau. Außentemperatur für Bestandsheizung optional; leer verwendet den vorhandenen Außentemperaturfühler. **Skalierung der Heizanforderung**: 0–100 % (Standard) oder 0–255 (255 = 100 %). Die Auswahl gilt für alle Anforderungen der einfachen Raumtabelle. Bei Wechsel neue Lernstatistiken.
 - **Lernstatus Bestandsheizung**: `Debug.ExistingHeating.Status`; Details und begrenzte Lernaggregate unter `Debug.ExistingHeating.Learning_JSON`. Keine Wärmeleistungs-/COP-Messung, keine Steuerung. [Details](release-0.17.0-beta.21.md).

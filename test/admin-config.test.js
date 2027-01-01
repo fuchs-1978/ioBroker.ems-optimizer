@@ -161,7 +161,7 @@ test('update defaults never arm a productive output', () => {
 });
 
 test('package manifests and runtime report the beta version', () => {
-    assert.equal(packageJson.version, '0.17.0-beta.23');
+    assert.equal(packageJson.version, '0.17.0-beta.33');
     assert.equal(ioPackage.common.version, packageJson.version);
     const core = fs.readFileSync('lib/engine/core.js', 'utf8');
     const bootstrap = fs.readFileSync('lib/engine/bootstrap.js', 'utf8');
@@ -387,4 +387,123 @@ test('thermal preview has all Admin settings, safe defaults and independent read
         assert.equal(field.controlled, false);
         assert.equal(field.doNotSave, true);
     }
+});
+
+test('device rows choose saved thermal room IDs; window and circuit inputs are optional', () => {
+    for (const key of ['devicePrograms', 'deviceSetpoints']) {
+        const field = tabs.devicesTab.items[key].items.find(column => column.attr === 'thermalRoomId');
+        assert.equal(field.type, 'selectSendTo');
+        assert.equal(field.command, 'thermalRoomOptions');
+        assert.equal(field.default, '');
+        assert.equal(field.manual, true);
+    }
+    for (const [attr, value] of [['thermalWindowId', ''], ['thermalWindowOpenWhenFalse', false], ['thermalIndirectCircuit', 'off']])
+        assert.equal(allFields.heatPumpSimpleRooms.items.find(column => column.attr === attr).default, value);
+    assert.equal(allFields._learningInfluenceRooms.oid, 'Debug.ExistingHeating.InfluenceSummary');
+    assert.equal(allFields._learningInfluenceRooms.controlled, false);
+    for (const [key, state] of [['_learningForecastRooms', 'ForecastSummary'], ['_learningForecastQuality', 'ForecastQuality']]) {
+        assert.equal(allFields[key].oid, 'Debug.ExistingHeating.' + state);
+        assert.equal(allFields[key].control, 'text');
+        assert.equal(allFields[key].controlled, false);
+        assert.equal(allFields[key].doNotSave, true);
+    }
+});
+
+
+test('manual regulator and curve inputs are optional, documentary and read-only status is separate', () => {
+    const rooms = allFields.heatPumpSimpleRooms.items;
+    for (const suffix of ['A', 'B']) {
+        const mode = rooms.find(c => c.attr === 'regulatorMode' + suffix);
+        assert.equal(mode.type, 'select');
+        assert.equal(mode.default, 'unknown');
+        assert.deepEqual(mode.options.map(o => o.value), ['unknown', 'piContinuous', 'piPwm', 'twoPoint', 'other']);
+        for (const attr of ['regulatorPbK', 'regulatorTiMin', 'regulatorPwmMin']) {
+            const field = rooms.find(c => c.attr === attr + suffix);
+            assert.equal(field.type, 'text');
+            assert.equal(field.default, '');
+        }
+    }
+    for (let i = 1; i <= 5; i++) {
+        const key = 'heatPumpHk' + i + 'ActuatorPwmMin';
+        assert.equal(tabs.heatingRoomsTab.items[key].default, '');
+        assert.equal(ioPackage.native[key], '');
+        assert.equal(tabs.heatingRoomsTab.items[key].type, 'text');
+        assert.equal(tabs.heatingRoomsTab.items[key].hidden, "data.heatPumpHk" + i + "Type === 'off'");
+    }
+    const curves = allFields.heatPumpLearningCurveSettings;
+    assert.deepEqual(curves.default, []);
+    assert.deepEqual(ioPackage.native.heatPumpLearningCurveSettings, []);
+    for (const attr of ['slope', 'levelK', 'minFlowC', 'maxFlowC', 'heatingLimitC'])
+        assert.equal(curves.items.find(c => c.attr === attr).default, '');
+    const status = allFields._learningParameterSettings;
+    assert.equal(status.oid, 'Debug.ExistingHeating.ParameterSettingsSummary');
+    assert.equal(status.control, 'text');
+    assert.equal(status.controlled, false);
+    assert.equal(status.doNotSave, true);
+});
+
+
+test('heating circuits and rooms have a single independent Admin tab; no native fields are duplicated or renamed', () => {
+    const tab = tabs.heatingRoomsTab;
+    assert.equal(tab.label, 'Heating circuits & rooms');
+    assert.equal(Object.keys(tabs).indexOf('heatingRoomsTab') + 1, Object.keys(tabs).indexOf('heatPumpTab'));
+    assert.equal(tab.hidden, undefined);
+    const items = tab.items;
+    const moved = ['heatPumpCentralRoomsEnabled', 'heatPumpRoomEntryMode', 'heatPumpSimpleRooms',
+        'heatPumpCentralRooms', 'heatPumpRoomAssignments', 'heatPumpRoomLearningEnabled',
+        'heatPumpRoomLearningDemandScale', 'heatPumpRoomLearningOutsideId', 'heatPumpLearningCurveSettings',
+        'heatPumpLearningAdviceEnabled', 'heatPumpLearningAdvicePeriod', 'heatPumpLearningSummerId', 'heatPumpLearningCircuitSources',
+        'thermalShadowCircuitMeters', 'roomHistoryEnabled', 'roomHistoryRetentionDays', 'roomHistoryRooms',
+        ...[1, 2, 3, 4, 5].flatMap(i => ['Name', 'Type', 'ActuatorPwmMin'].map(suffix => 'heatPumpHk' + i + suffix))];
+    for (const k of moved) {
+        assert.ok(items[k], k);
+        assert.deepEqual(Object.keys(tabs).filter(name => Object.hasOwn(tabs[name].items, k)), ['heatingRoomsTab'], k);
+        assert.deepEqual(items[k].default, ioPackage.native[k], k);
+    }
+    const visible = (field, data) => !new Function('data', 'return ' + (field.hidden || 'false'))(data);
+    const existing = {...ioPackage.native, heatPumpPresent: false, heatPumpSetpointMode: 'off',
+        heatPumpRoomEntryMode: 'simple', heatPumpCentralRoomsEnabled: true, heatPumpRoomLearningEnabled: true,
+        heatPumpLearningAdviceEnabled: true, heatPumpHk1Type: 'radiator'};
+    for (const key of ['heatPumpHk1Name', 'heatPumpHk1Type', 'heatPumpHk1ActuatorPwmMin', 'heatPumpSimpleRooms', 'heatPumpRoomLearningEnabled',
+        'heatPumpLearningCurveSettings', 'heatPumpLearningCircuitSources', '_learningForecastRooms', '_learningParameterSettings'])
+        assert.ok(visible(items[key], existing), key);
+    for (const key of ['heatPumpCentralRoomsUseForWpm', 'heatPumpSetpointMode', 'heatPumpControlEnabled', 'heatPumpPowerId',
+        'heatPumpHk1BaseC', 'heatPumpHk1FloorC', 'heatPumpHk1CoolingRooms', 'heatPumpHk1CoolingMode', 'heatPumpAdviceEnabled']) {
+        assert.ok(tabs.heatPumpTab.items[key], key);
+        assert.ok(!items[key], key);
+    }
+    assert.ok(!visible(tabs.heatPumpTab.items.heatPumpHk1BaseC, existing));
+    assert.ok(visible(tabs.heatPumpTab.items.heatPumpHk1BaseC, {...existing, heatPumpSetpointMode: 'preview'}));
+    for (const [source, field] of [['heatPumpTab', '_hpLinkheatingRoomsTab'],
+        ['thermalStrategyTab', '_thermalLinkheatingRoomsTab'], ['forecastTab', '_historyLinkheatingRoomsTab']]) {
+        const link = tabs[source].items[field];
+        assert.equal(link.type, 'staticLink');
+        assert.equal(link.target, '_self');
+        const base = '#tab-instances/config/system.adapter.ems-optimizer.2';
+        assert.equal(new Function('window', 'return ' + '`' + link.href + '`')({location: {hash: base + '/' + source}}),
+            base + '/heatingRoomsTab');
+    }
+});
+
+test('electric room learning has independent opt-in, no hydraulic circuit mapping and read-only outputs', () => {
+    const items = tabs.heatingRoomsTab.items;
+    assert.equal(items.electricHeatingLearningEnabled.default, false);
+    assert.deepEqual(ioPackage.native.electricHeatingRooms, []);
+    assert.deepEqual(items.electricHeatingRooms.default, []);
+    assert.equal(ioPackage.native.electricHeatingDemandScale, 'percent');
+    assert.equal(items.electricHeatingRooms.hidden, '!data.electricHeatingLearningEnabled');
+    for (const attr of ['radiatorDemandId', 'floorDemandId', 'radiatorPwmMin', 'floorPwmMin', 'thermalWindowId'])
+        assert.equal(items.electricHeatingRooms.items.find(column => column.attr === attr).default, '');
+    for (const field of ['_electricStatus', '_electricForecast', '_electricForecastQuality', '_electricParameters', '_electricInfluences']) {
+        assert.match(items[field].oid, /^Debug\.ElectricHeating\./);
+        assert.equal(items[field].controlled, false);
+        assert.equal(items[field].doNotSave, true);
+    }
+});
+
+test('automatic SQL recorder restart is an explicit opt-in with a safe default', () => {
+    const field = tabs.forecastTab.items.recorderSqlAutoRestartEnabled;
+    assert.equal(field.type, 'checkbox');
+    assert.equal(field.default, false);
+    assert.equal(ioPackage.native.recorderSqlAutoRestartEnabled, false);
 });

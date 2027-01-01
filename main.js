@@ -21,6 +21,8 @@ const {WeatherForecastHistory} = require("./lib/weather-forecast-history");
 const {RoomTemperatureHistory} = require("./lib/room-temperature-history");
 const {ThermalShadow} = require("./lib/thermal-shadow");
 const {ExistingHeatingLearning} = require("./lib/heatpump-existing-learning");
+const {roomOptions} = require("./lib/heatpump-room-influences");
+const {shareSummaryText} = require("./lib/heatpump-share-summary");
 const {simpleMigration} = require("./lib/heatpump-room-entry");
 const {centralTopology} = require("./lib/heatpump-room-topology");
 const {AppliancePhases, appliancePowerSourceIds} = require("./lib/appliance-phases");
@@ -46,7 +48,8 @@ const DecisionRecordJournal = require("./lib/decision-record-journal");
 const DecisionRecordDelivery = require("./lib/decision-record-delivery");
 const {readDecisionRecordDatabase} = require("./lib/decision-record-sql");
 const SqlQueryFailures = require("./lib/sql-query-failures");
-const {SqlVerificationRecovery} = require("./lib/sql-verification-recovery");
+const {SqlVerificationRecovery, requestAutomaticSqlRestart} = require("./lib/sql-verification-recovery");
+const {dedicatedMySql} = require("./lib/sql-restart-policy");
 const SqlDiagnosticBackoff = require("./lib/sql-diagnostic-backoff");
 const {buildDiagnosticSourceContract} = require("./lib/diagnostic-source-contract");
 const {HeaterWriteProof} = require("./lib/heater-write-proof");
@@ -103,6 +106,7 @@ class EmsOptimizer extends utils.Adapter {
         this.roomTemperatureHistory = new RoomTemperatureHistory(this);
         this.thermalShadow = new ThermalShadow(this);
         this.existingHeatingLearning = new ExistingHeatingLearning(this);
+        this.electricHeatingLearning = new ExistingHeatingLearning(this, {electric: true});
         this.appliancePhases = new AppliancePhases(this);
         this.marketPrices = new MarketPrices(this, {onUpdate: () => {
             if (this.engineContext && !this.unloading)
@@ -201,6 +205,7 @@ class EmsOptimizer extends utils.Adapter {
         this.roomTemperatureHistoryInitialization = this.roomTemperatureHistory.initialize().catch(error => this.warnDebug(error));
         this.thermalShadowInitialization = this.thermalShadow.initialize().catch(error => this.warnDebug(error));
         this.existingHeatingInitialization = this.existingHeatingLearning.initialize().catch(error => this.warnDebug(error));
+        this.electricHeatingInitialization = this.electricHeatingLearning.initialize().catch(error => this.warnDebug(error));
         await this.persistSimpleRoomMigration();
         await this.persistBatteryCadenceMigration();
         await this.persistGridTargetMigration();
@@ -338,7 +343,9 @@ class EmsOptimizer extends utils.Adapter {
             } catch {
                 queryFailures = new SqlQueryFailures(); queryFailures.checkpointStatus = 'unavailable';
             }
+            const instance = String(this.config.historyInstance || '').trim();
             this.decisionRecordDelivery = new DecisionRecordDelivery({journal, publishIntervalMs: 5000,
+                verificationInstance: instance,
                 queryFailures,
                 backoff: this.sqlDiagnosticBackoff, writeBackoff: this.sqlWriteBackoff,
                 maxPublishPerTick: 16, maxWritesPerTick: 4,
@@ -353,17 +360,21 @@ class EmsOptimizer extends utils.Adapter {
                     return cached?.val === payload && Number.isSafeInteger(cached.ts) && cached.ts >= 0
                         ? {publishedAt: cached.ts} : {};
                 }, readHistory: options => this.readDecisionRecordHistory(options)});
-            const instance = String(this.config.historyInstance || '').trim();
-            this.sqlVerificationRecovery = new SqlVerificationRecovery({journal,
+            this.sqlVerificationRecovery = new SqlVerificationRecovery({journal, instance,
                 delivery: this.decisionRecordDelivery,
+                autoRestartEnabled: () => !this.unloading && this.config.recorderSqlAutoRestartEnabled === true,
+                restart: reservation => requestAutomaticSqlRestart(this, journal, this.decisionRecordDelivery, reservation),
+                warn: message => this.log.warn(message),
                 query: sql => new Promise((resolve, reject) => {
-                    if (this.unloading) return resolve({backendRequestIssued: false,
-                        localNotIssuedEvidence: 'EMS unload gate before invoking SQL metadata transport'});
+                    if (this.unloading || String(this.config.historyInstance || '').trim() !== instance)
+                        return resolve({backendRequestIssued: false,
+                            localNotIssuedEvidence: 'EMS unload/configuration gate before invoking SQL metadata transport'});
                     try {this.sendTo(instance, 'query', sql, response => resolve({...response, backendCompletionObserved: true}));}
                     catch (error) {reject(error);}
                 }),
                 states: async () => {
-                    if (this.unloading) throw new Error('EMS unloading; recovery inspection stopped');
+                    if (this.unloading || String(this.config.historyInstance || '').trim() !== instance)
+                        throw new Error('EMS unloading or SQL configuration changed; recovery inspection stopped');
                     const object = await this.getForeignObjectAsync(`system.adapter.${instance}`);
                     if (!/^sql\.\d+$/.test(instance) || object?.native?.dbtype !== 'mysql')
                         throw new Error('Read-only recovery is supported for a configured MySQL/MariaDB SQL adapter only');
@@ -372,7 +383,7 @@ class EmsOptimizer extends utils.Adapter {
                         this.getForeignStateAsync(`system.adapter.${instance}.sigKill`),
                         this.getForeignStateAsync(`${instance}.info.connection`),
                         this.getForeignStateAsync(`system.adapter.${instance}.uptime`)]);
-                    return {alive, kill, connection, uptime};
+                    return {alive, kill, connection, uptime, restartEligible: dedicatedMySql(object)};
                 }});
             const recordingHealth = journal.health();
             if (recordingHealth.sqlVerificationPending) {
@@ -1213,6 +1224,14 @@ class EmsOptimizer extends utils.Adapter {
     }
 
     async onMessage(message) {
+        if (message?.callback && message.command === 'heatPumpShareSummary') {
+            this.sendTo(message.from, message.command, shareSummaryText(message.message), message.callback);
+            return;
+        }
+        if (message?.callback && message.command === 'thermalRoomOptions') {
+            this.sendTo(message.from, message.command, roomOptions(this.config), message.callback);
+            return;
+        }
         if (!message?.callback || !['phaseTest', 'cancelPhaseTest'].includes(message.command)) return;
         let response;
         let started = false;
@@ -1371,6 +1390,7 @@ class EmsOptimizer extends utils.Adapter {
         this.roomTemperatureHistory?.stop();
         this.thermalShadow?.stop();
         this.existingHeatingLearning?.stop();
+        this.electricHeatingLearning?.stop();
         // Passive checkpoint starts independently of actuator stop queues.
         this.dailySummaryStop = this.dailySummary?.stop().catch(error => this.warnDebug(error));
         this.wallboxOutput.stopping = true;

@@ -2,6 +2,14 @@
 
 Older release summaries for EMS Optimizer. See [README.md](README.md#changelog) for the current release.
 
+## 0.17.0-beta.25 (2026-12-29)
+
+- Live room heat-share totals per hydraulic circuit. [Release notes](docs/release-0.17.0-beta.25.md).
+
+## 0.17.0-beta.24 (2026-12-28)
+
+- Optional appliance room mapping and passive observations of window contacts, appliance heat and indirect heating. [Release notes](docs/release-0.17.0-beta.24.md).
+
 ## 0.17.0-alpha.371 (2026-12-12)
 
 - Reduce queue memory, reuse unchanged diagnostic rows and refresh ordered history in place. Compress fitting SQL bundles once and skip repeat reads of files awaiting confirmation. Preserve the last daily summary when startup is interrupted. [Measurements and release notes](docs/release-0.17.0-alpha.371.md)

@@ -29,7 +29,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [Beta 23 (learning and optimization advice)](docs/release-0.17.0-beta.23.md) · [Beta 22 (heating request scale)](docs/release-0.17.0-beta.22.md) · [Beta 21 (one row per room, learning before heat-pump installation)](docs/release-0.17.0-beta.21.md) · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [Beta 33 (optional SQL recorder recovery watchdog)](docs/release-0.17.0-beta.33.md) · [Beta 32 (electric room heating)](docs/release-0.17.0-beta.32.md) · [Beta 31 (heating actuator PWM cycle)](docs/release-0.17.0-beta.31.md) · [Beta 30 (heating rooms and circuits tab)](docs/release-0.17.0-beta.30.md) · [Beta 29 (documented regulator and curve settings)](docs/release-0.17.0-beta.29.md) · [Beta 28 (room temperature forecast)](docs/release-0.17.0-beta.28.md) · [Beta 27 (setpoint transitions)](docs/release-0.17.0-beta.27.md) · [Beta 26 (Modbus heater acknowledgements)](docs/release-0.17.0-beta.26.md) · [Beta 25 (circuit share totals)](docs/release-0.17.0-beta.25.md) · [Beta 24 (room influences)](docs/release-0.17.0-beta.24.md) · [Beta 23 (learning and optimization advice)](docs/release-0.17.0-beta.23.md) · [Beta 22 (heating request scale)](docs/release-0.17.0-beta.22.md) · [Beta 21 (one row per room, learning before heat-pump installation)](docs/release-0.17.0-beta.21.md) · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ### What can be used today, and what is still being evaluated?
 
@@ -47,7 +47,7 @@ Use Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23
 
 ## Installation and setup
 
-In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. The current development version on main is 0.17.0-beta.23. Check the live npm version list before installing; no stable release is implied by the latest tag. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
+In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. The current development version on main is 0.17.0-beta.33. Check the live npm version list before installing; no stable release is implied by the latest tag. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
 
 Create an instance on first installation. After an install or update, check `ems-optimizer.0.System.Version` in **Objects**. In the rest of this guide, state names are relative to `ems-optimizer.0` unless a full ID is shown. Replace `0` with your instance number. [German setup guide](README.de.md#installation-und-aktualisierung)
 
@@ -73,9 +73,9 @@ Create an instance on first installation. After an install or update, check `ems
 
 ### Thermal preview (optional)
 
-Open **Heat pump** to map total electrical power and room sensors, then **Thermal strategy → Thermal preview (read-only)**. Select Admin settings, choose measured thermal output, actual compressor/space-heating status, outdoor and flow temperatures, and enter model parameters including feed-in compensation. Enable the preview explicitly, save and restart. Existing Beta 18 JSON settings remain effective unless Admin settings are selected; the old configuration is shown read-only before switching. The status and learning progress indicate missing sources or incomplete calibration. The preview never writes device commands and never credits the same battery discharge twice. [Setup and limitations](docs/release-0.17.0-beta.19.md).
+Open **Heat pump** to map total electrical power and **Heating circuits & rooms** for room sensors, then **Thermal strategy → Thermal preview (read-only)**. Select Admin settings, choose measured thermal output, actual compressor/space-heating status, outdoor and flow temperatures, and enter model parameters including feed-in compensation. Enable the preview explicitly, save and restart. Existing Beta 18 JSON settings remain effective unless Admin settings are selected; the old configuration is shown read-only before switching. The status and learning progress indicate missing sources or incomplete calibration. The preview never writes device commands and never credits the same battery discharge twice. [Setup and limitations](docs/release-0.17.0-beta.19.md).
 
-**Rooms with radiators and floor heating (Beta 22):** In **Heat pump → Central room and circuit mapping**, enable central mapping and use **One row per room**. Select up to two circuits, roles, nominal shares and optional heat-request IDs. The advanced mapping remains available for more circuits and actual valve/heat-meter feedback. Shares refer to each circuit (maximum 100%, 0 = unknown). Compatible older rows migrate automatically; complex mappings remain unchanged. **Learn from existing heating (read-only)** observes outdoor temperature, room temperature, optional actual room target and percent requests independently of the heat pump. Select the actual heating request scale: 0–100 percent (default) or 0–255 raw (255 = 100%). Changing the scale resets incompatible learning aggregates. Request-based statistics are not measurements of heat, valve position or COP. The WPM opt-in, cooling coverage and independent protection requirements remain unchanged. [Setup and limitations](docs/release-0.17.0-beta.21.md) · [Scaling](docs/release-0.17.0-beta.22.md).
+**Rooms with radiators and floor heating (Beta 22):** In **Heating circuits & rooms → Central room and circuit mapping**, enable central mapping and use **One row per room**. Select up to two circuits, roles, nominal shares and optional heat-request IDs. The advanced mapping remains available for more circuits and actual valve/heat-meter feedback. Shares refer to each circuit (maximum 100%, 0 = unknown). Compatible older rows migrate automatically; complex mappings remain unchanged. **Learn from existing heating (read-only)** observes outdoor temperature, room temperature, optional actual room target and percent requests independently of the heat pump. Select the actual heating request scale: 0–100 percent (default) or 0–255 raw (255 = 100%). Changing the scale resets incompatible learning aggregates. Request-based statistics are not measurements of heat, valve position or COP. The WPM opt-in, cooling coverage and independent protection requirements remain unchanged. [Setup and limitations](docs/release-0.17.0-beta.21.md) · [Scaling](docs/release-0.17.0-beta.22.md).
 
 ## Energy dashboard and vehicle charging
 
@@ -155,6 +155,46 @@ npm run test:integration
 Run the equivalence checks in a checkout with the historical comparison commits available. The [offline recorder benchmark](docs/release-0.17.0-alpha.371.md#messungen-wiederholen) compares local checkouts with deterministic inputs. For recorded decisions, the offline comparison accepts two local checkouts and a manifest of the captured inputs. [Recorded replay](docs/recorded-replay.md) · [CI matrix](.github/workflows/test-and-release.yml) · [Admin translations](docs/translations.md) · [Resource and write-load audit](docs/resource-audit-2026-12-27.md)
 
 ## Changelog
+
+### 0.17.0-beta.33 (2026-12-30)
+
+- Optional SQL recorder recovery watchdog (off by default): one restart of the bound, enabled dedicated MySQL/MariaDB SQL instance after 30 minutes of persistent unknown completion; six-hour cooldown, durable reservation, and unchanged independent storage proof. [Release notes](docs/release-0.17.0-beta.33.md).
+
+### 0.17.0-beta.32 (2026-12-30)
+
+- Optional separate observation of electric radiators and electric floor heating per room with passive temperature forecasts and documented PWM cycles. Existing hydronic learning and WPM remain isolated. [Release notes](docs/release-0.17.0-beta.32.md).
+
+### 0.17.0-beta.31 (2026-12-30)
+
+- Optional documented actuator PWM cycle per heating circuit, independent of the room PI controller, with dated passive comparison epochs. No control changes or assumed defaults. [Release notes](docs/release-0.17.0-beta.31.md).
+
+### 0.17.0-beta.30 (2026-12-30)
+
+- Dedicated **Heating circuits & rooms** Admin tab for shared circuit types, room mapping, documented parameters, learning, room history and diagnostics; WPM control remains on Heat pump. No native settings or control logic changed. [Release notes](docs/release-0.17.0-beta.30.md).
+
+### 0.17.0-beta.29 (2026-12-30)
+
+- Optional PI and heating curve settings with dated, separate observational records; no device writes, old learning remains intact. [Release notes](docs/release-0.17.0-beta.29.md).
+
+### 0.17.0-beta.28 (2026-12-30)
+
+- Passive room-temperature forecasts for unchanged and changed setpoints, with measured future forecast error against a constant-temperature baseline. No heating control. [Release notes](docs/release-0.17.0-beta.28.md).
+
+### 0.17.0-beta.27 (2026-12-29)
+
+- Recognize room setpoint changes and separate settling observations from steady-state room and circuit advice. Existing raw learning is preserved; older unqualified advice is kept as history only. [Release notes](docs/release-0.17.0-beta.27.md).
+
+### 0.17.0-beta.26 (2026-12-28)
+
+- Accept matching numeric acknowledgements for write-only Modbus heater registers so a successful stop can release reserved power after sustained zero readings on all three phases. Legacy null acknowledgements remain supported. Thanks to [@Schimi1983](https://github.com/Schimi1983) for the analysis, reproduction and proposed fix in [#624](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/624). [Release notes](docs/release-0.17.0-beta.26.md).
+
+### 0.17.0-beta.25 (2026-12-28)
+
+- Show live totals of nominal room shares per heating circuit in simple and advanced Admin room tables, including unassigned/excess shares and unknown entries. No changes to configured shares or heating control. [Release notes](docs/release-0.17.0-beta.25.md).
+
+### 0.17.0-beta.24 (2026-12-28)
+
+- Optional appliance location selection from saved rooms; passive observation of electrical activity, possible residual heat, window contacts and indirect heating circuit activity. Separate bounded evidence and conservative advice gating; no actuator changes. [Release notes](docs/release-0.17.0-beta.24.md).
 
 ### 0.17.0-beta.23 (2026-12-27)
 

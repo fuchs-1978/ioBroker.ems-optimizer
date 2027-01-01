@@ -332,7 +332,7 @@ test('admin separates optional sections, hides inactive circuits and leaves link
     assert.ok(!visible('heatPumpDhwBaseC', data));
     assert.ok(!visible('heatPumpFloorLeadMin', data));
     assert.ok(visible('heatPumpFloorLeadMin', {...data, heatPumpDetails: true}));
-    for (const target of ['pricesTab', 'thermalStrategyTab']) {
+    for (const target of ['pricesTab', 'thermalStrategyTab', 'heatingRoomsTab']) {
         const link = tab['_hpLink' + target];
         const hash = '#tab-instances/config/system.adapter.ems-optimizer.2';
         const destination = new Function('window', 'return `' + link.href + '`')({location: {hash: hash + '/heatPumpTab'}});

@@ -31,13 +31,13 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 
 | Aufgabe | Hier geht es weiter |
 | --- | --- |
-| Zum ersten Mal einrichten | [Installieren](#installation-und-aktualisierung) · [Erste Messwerte und Freigaben](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Alle 19 Admin-Reiter](#die-admin-reiter-in-bildschirmreihenfolge) |
+| Zum ersten Mal einrichten | [Installieren](#installation-und-aktualisierung) · [Erste Messwerte und Freigaben](#schritt-für-schritt-vom-netzanschluss-zum-ersten-gerät) · [Alle 20 Admin-Reiter](#die-admin-reiter-in-bildschirmreihenfolge) |
 | Strombezug und Preise verstehen | [Historie und Prognose](#admin-historie-und-prognose) · [Tarifzeiten und Modul 3](#admin-preise-und-tarife) · [Energiefluss-Dashboard](#energiefluss-dashboard) |
 | Auto und Batteriespeicher abstimmen | [Ladeziele](#mobilitätsreserve-morgenminimum-und-abfahrts-soc) · [Warum wartet mein Auto?](#start-stopp-übergabe-und-phasenwechsel) · [Speicherreserve](#entladegrenzen-und-fahrzeugvorrang) |
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [Beta 23 – Lernanalyse und Optimierungsempfehlungen](docs/release-0.17.0-beta.23.md) · [Beta 22 – KNX-Heizanforderung skalieren](docs/release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](docs/release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [Beta 33 – SQL-Recorder-Watchdog](docs/release-0.17.0-beta.33.md) · [Beta 32 – Elektrische Raumheizung](docs/release-0.17.0-beta.32.md) · [Beta 31 – Heizungsaktor-PWM](docs/release-0.17.0-beta.31.md) · [Beta 30 – Heizkreise & Räume](docs/release-0.17.0-beta.30.md) · [Beta 29 – TS2- und Heizkurvenparameter](docs/release-0.17.0-beta.29.md) · [Beta 28 – Raumtemperaturprognose](docs/release-0.17.0-beta.28.md) · [Beta 27 – Sollwertwechsel und Einschwingphasen](docs/release-0.17.0-beta.27.md) · [Beta 26 – Modbus-Quittierungen am Heizstab](docs/release-0.17.0-beta.26.md) · [Beta 25 – Wärmeanteile je Heizkreis](docs/release-0.17.0-beta.25.md) · [Beta 24 – Raumeinflüsse beobachten](docs/release-0.17.0-beta.24.md) · [Beta 23 – Lernanalyse und Optimierungsempfehlungen](docs/release-0.17.0-beta.23.md) · [Beta 22 – KNX-Heizanforderung skalieren](docs/release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](docs/release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](docs/release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](docs/release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](docs/phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](docs/release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](docs/heatpump-preparation.md) · [Drei Nachtladungen verteilen](docs/release-0.17.0-alpha.368.md)
 
 ## Was das EMS kann – und was noch in Entwicklung ist
 
@@ -59,7 +59,7 @@ Die optionale, rein passive [thermische Vorschau](docs/release-0.17.0-beta.18.md
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-**Versionsstand auf GitHub:** 0.17.0-beta.23. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
+**Versionsstand auf GitHub:** 0.17.0-beta.33. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Eine Beta ist keine Stable-Freigabe.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
@@ -191,6 +191,7 @@ In **Objekte** kannst du Einheiten, Zustände und Zeitstempel ansehen. Ein als o
 | [Warmwasser-Heizstab](#admin-warmwasser-heizstab) | Trinkwarmwasser mit einem my-PV-Heizstab einplanen oder regeln |
 | [Heizpuffer](#admin-heizpuffer) | Einen separaten Heizstab für den Heizkreis einrichten |
 | [Batteriespeicher](#admin-batteriespeicher) | Stationären Speicher einrichten und seine Strategie festlegen |
+| [Heizkreise & Räume](#admin-heizkreise--räume) | Heizkreise, Raumregler, Heizkurven, Raumhistorie und Bestandsheizung lernen |
 | [Wärmepumpe](#admin-wärmepumpe) | WPM-Komfortwerte nach Tarif und PV planen und prüfen |
 | [Wärmestrategie](#admin-wärmestrategie) | Kühlstatus und optionales Heizen bei günstigen Preisen einrichten |
 | [Echtzeitregelung](#admin-echtzeitregelung) | Netzsollwert und Toleranzen einstellen |
@@ -250,7 +251,7 @@ Die Historie schätzt die typische Last deines Haushalts. PV- und Wetterprognose
 3. Beginne beim **Verfahren für historische Lastprofile** mit **Median**. Es verwendet typische gemessene Werte nach Wochentag und Uhrzeit. Die aktuelle Gewichtung räumt jüngeren Tagen mehr Einfluss ein.
 4. Für **50/50 Median + Lasso** aktiviere zusätzlich **Prognosevergleich Median / Lasso**. Lasso lernt Zusammenhänge aus der Historie. Die Mischung gilt je Viertelstunde, sobald ein gültiges, vorab gespeichertes Paar passt. In den übrigen Viertelstunden verwendet der Fahrplan den Median. Das Feld `source` in `Forecast.Baseload_48h_JSON` zeigt die verwendete Methode. Zum Zurückstellen wählst du **Median**.
 
-Der Prognosevergleich kann auch bei produktivem Median mitlaufen. Vergleiche Modelle für dieselben gemessenen Viertelstunden und prüfe Abdeckung, Leistungsfehler und Energieabweichung. Das Wetterarchiv und die optionale Raumhistorie sammeln Daten für spätere Auswertungen. [Quellformate, Cache und Vergleich](docs/admin-reference.de.md#admin-historie-und-prognose) · [50/50-Fahrplan](docs/release-0.17.0-alpha.293.md)
+Der Prognosevergleich kann auch bei produktivem Median mitlaufen. Vergleiche Modelle für dieselben gemessenen Viertelstunden und prüfe Abdeckung, Leistungsfehler und Energieabweichung. Das Wetterarchiv und die optionale Raumhistorie im Reiter **Heizkreise & Räume** sammeln Daten für spätere Auswertungen. [Quellformate, Cache und Vergleich](docs/admin-reference.de.md#admin-historie-und-prognose) · [50/50-Fahrplan](docs/release-0.17.0-alpha.293.md)
 
 ## Admin: PV-Korrektur
 
@@ -437,12 +438,16 @@ Bei vorgehender Gerätezeit nutzt die koordinierte Einzelkopfregelung zwei fortl
 
 Zur Diagnose zeigen `Plan.BatteryForecastReserve_JSON` die erwartete Unterschreitungsdauer und `Control.BatteryForecastReserveCharge_W` sowie `Control.BatteryForecastReserveGridCharge_W` die zugeteilte Gesamt- und Netzladeleistung. [Speicher-Nullregelung und Diagnose](docs/admin-reference.de.md#live-regelung-des-speichers)
 
+## Admin: Heizkreise & Räume
+
+Dieser Reiter funktioniert auch ohne angeschlossene Wärmepumpe. Hier werden HK1–HK5 mit Name und Heizkörper/FBH eingerichtet, Räume und A/B-Anteile zugeordnet, TS2-/PI-Parameter und manuelle Heizkurven dokumentiert sowie Raumhistorie und Bestandsheizungslernen eingerichtet. Prognosen, Prognosegüte, Raumeinflüsse und Optimierungshinweise stehen im selben Reiter. Die vorhandenen Felder und gespeicherten Werte sind unverändert; die WPM-Übernahme wird weiterhin separat unter **Wärmepumpe** gewählt. [Feldreferenz](docs/admin-reference.de.md#admin-heizkreise--räume).
+
 ## Admin: Wärmepumpe
 
 Das EMS kann die WPM-Komfortwerte für bis zu fünf Heizkreise und Warmwasser getrennt verschieben. Ab Beta 15 gibt es je Heizkreis eine [gemeinsame Raumtabelle](docs/heatpump-preparation.md#gemeinsame-raumtabelle) mit individuellen Zielen und Heizobergrenzen. Bestehende Kühlräume behalten ihre Funktion. Die Vorschau zeigt Raumwerte bereits ohne angeschlossenen WPM.
 
 1. Ordne die gemessene elektrische WP-Leistung mit Einheit und Messumfang zu. Aktiviere **Wärmepumpe vorhanden** erst, wenn die Messung läuft.
-2. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Ordne jedem verwendeten Heizkreis den Heizflächentyp und einen Einzelfühler oder mehrere Räume zu. Wähle in der Raumtabelle den Modus je Raum. Eine ausgewählte Heizzeile ersetzt den Einzelfühler. Übernimm den Komfortwert vom WPM als Normalwert und setze die Komfortuntergrenze.
+2. Wähle **Nur Vorschau** und trage die ISG-Instanz ein. Lege den Heizflächentyp unter **Heizkreise & Räume** fest und ordne bei WPM-Betrieb einen Einzelfühler oder mehrere Räume zu. Wähle in der Raumtabelle den Modus je Raum. Eine ausgewählte Heizzeile ersetzt den Einzelfühler. Übernimm den Komfortwert vom WPM als Normalwert und setze die Komfortuntergrenze.
 3. Prüfe Ziel, Grund und WPM-Rücklesung. Mit **Eigene Werte für diesen Heizkreis** legst du Anhebung, Absenkung und Vorheizzeit individuell fest. Unter **Grenzen und Zeiten anzeigen** kannst du Vorheizzeiten, PV-Schwellen und Netzanteil anpassen. Tarifzeiten kommen aus **Preise & Tarife**, Preisgrenze und Netzbudget aus **Wärmestrategie**.
 4. Zum begleiteten Test eines Kreises wähle **Freigegebene WPM-Sollwerte schreiben** und prüfe die EMS-Teilnahme sowie die globale Freigabe. Kontrolliere Übernahme und Rückgabe am WPM. Bei Strom- oder Verbindungsausfall kann der zuletzt geschriebene Wert bestehen bleiben.
 
@@ -461,7 +466,7 @@ Für bewusstes **Günstigpreisheizen** setzt du die gemeinsame Freigabe, den max
 
 Dieser Abschnitt ist optional und nur sinnvoll, wenn eine Wärmepumpe mit passenden Messdaten vorhanden ist. Die Vorschau beobachtet und rechnet; sie steuert weder die Wärmepumpe noch den Speicher.
 
-1. Im Reiter **Wärmepumpe** tatsächliche elektrische Gesamtleistung der WP (nicht nur den Inverter) und die Raumtemperaturen mit Komfortgrenzen hinterlegen. Die thermische Vorschau benötigt dafür keine Stellfreigabe.
+1. Im Reiter **Wärmepumpe** tatsächliche elektrische Gesamtleistung der WP (nicht nur den Inverter) und unter **Heizkreise & Räume** die Raumtemperaturen mit Komfortgrenzen hinterlegen. Die thermische Vorschau benötigt dafür keine Stellfreigabe.
 2. In **Wärmestrategie → Thermische Vorschau (nur lesend)** das Häkchen **Admin-Einstellungen für thermische Vorschau verwenden** setzen. Wer Beta 18 bereits per JSON konfiguriert hat, kann die bisherigen Werte im Reiter einsehen und vor dem Wechsel in die Felder übernehmen. Ohne Häkchen bleibt die bisherige Objektkonfiguration unverändert wirksam.
 3. Die fünf unterschiedlichen, bestätigten Messdatenpunkte auswählen: tatsächliche Wärmeleistung (W oder kW), Verdichterbetrieb (Boolean oder 0/1), tatsächlicher Raumheizbetrieb (Boolean oder 0/1, nicht Warmwasser/Abtauung), Außen- und gemessene WP-Vorlauftemperatur (°C). Die Quellen müssen aktuell sein.
 4. Modellparameter eintragen: elektrische Planungsleistung bei voller Modulation, kleinster Modulationsanteil (0,3 = 30 %), Vorlaufsteigung, Einspeisevergütung und Netzbezugsgrenze. Mindestlauf- und Pausenzeiten sind Modellannahmen in 15-min-Schritten, keine Vorgaben an den Verdichter. Spitzen-/Modulationsgewichtungen sind Rechenstrafen, keine Gebühren. Puffervolumen und nutzbare Temperaturdifferenz sind optional; die Kapazität wird separat ausgewiesen.
@@ -471,15 +476,15 @@ Die geplante Batterieentladung im Hochtarif wird nur einmal berücksichtigt. Ein
 
 ### Lernanalyse und Optimierungsempfehlungen (Beta 23)
 
-Unter **Wärmestrategie → Lernanalyse und Optimierungsempfehlungen** können Raumregler- und Heizkurven-Prüfhinweise aktiviert werden. Die Raumlern-Funktion benötigt keine Pumpenrückmeldung. Pumpenanforderungen ermöglichen ergänzende indirekte Heizkreis-Hinweise; echte Messwerte und aktive Kurvenparameter liefern bessere Evidenz. Mit **Nur beobachten (keine Empfehlung)** in der Raumtabelle einzelne Räume ausschließen. Nach einer manuellen Änderung eine neue Vergleichskennung wählen, um vergleichbare Vorher-/Nachher-Fenster auszuwerten. Das EMS ändert weder KNX noch Heizkurven. [Einrichtung und Grenzen](docs/release-0.17.0-beta.23.md).
+Unter **Heizkreise & Räume → Lernanalyse und Optimierungsempfehlungen** können Raumregler- und Heizkurven-Prüfhinweise aktiviert werden. Die Raumlern-Funktion benötigt keine Pumpenrückmeldung. Pumpenanforderungen ermöglichen ergänzende indirekte Heizkreis-Hinweise; echte Messwerte und aktive Kurvenparameter liefern bessere Evidenz. Mit **Nur beobachten (keine Empfehlung)** in der Raumtabelle einzelne Räume ausschließen. Nach einer manuellen Änderung eine neue Vergleichskennung wählen, um vergleichbare Vorher-/Nachher-Fenster auszuwerten. Das EMS ändert weder KNX noch Heizkurven. [Einrichtung und Grenzen](docs/release-0.17.0-beta.23.md).
 
 ### Zentrale Raum- und Heizkreiszuordnung (Beta 22)
 
-Unter **Wärmepumpe → Zentrale Raum- und Heizkreiszuordnung** die zentrale Raumzuordnung aktivieren. Bei **Raumeingabe → Eine Zeile je Raum** je Raum Temperatur, optional Feuchte, Komfortwerte und bis zu zwei Heizkreise (A/B) mit Rolle und Nennanteil angeben. 0 % bedeutet unbekannt, die Summe je Kreis darf höchstens 100 % sein. Für zusätzliche Kreise oder echte Ventil-/Wärmemessungen gibt es die erweiterte Zuordnung. Kompatible bisherige Zuordnungen werden automatisch übernommen; komplexe bleiben unverändert.
+Unter **Heizkreise & Räume → Zentrale Raum- und Heizkreiszuordnung** die zentrale Raumzuordnung aktivieren. Bei **Raumeingabe → Eine Zeile je Raum** je Raum Temperatur, optional Feuchte, Komfortwerte und bis zu zwei Heizkreise (A/B) mit Rolle und Nennanteil angeben. 0 % bedeutet unbekannt, die Summe je Kreis darf höchstens 100 % sein. Für zusätzliche Kreise oder echte Ventil-/Wärmemessungen gibt es die erweiterte Zuordnung. Kompatible bisherige Zuordnungen werden automatisch übernommen; komplexe bleiben unverändert.
 
 **Aus bestehender Heizung lernen (nur lesend)** kann ohne Wärmepumpe, Modbus oder Wärmezähler eingeschaltet werden. Dazu die optionalen KNX-Raum-Sollwerte und Heizanforderungen in Prozent zuordnen und den vorhandenen Außentemperaturfühler verwenden. Unter **Skalierung der Heizanforderung** den tatsächlichen Wertebereich aller zugeordneten Anforderungen wählen: 0–100 % (Standard) oder 0–255 (255 = 100 %). Beim Wechsel werden inkompatible Lernstatistiken verworfen. Das EMS beobachtet getrennt nach Heizanforderung, Außentemperatur und Raum Temperaturänderungen. Die Anforderung ist keine gemessene Leistung oder Ventilposition; das Lernmodell gibt keine Stellbefehle und beeinflusst den produktiven Plan nicht.
 
-Die thermische WP-Vorschau mit gemessener Wärmeleistung bleibt ein separater Schritt. **Zentrale Räume auch für WPM-Regelung nutzen** erst nach bestätigter Heizkreiszuordnung, vollständiger Kühl-/Taupunktabdeckung und WPM-Vorschau einschalten. [Einrichtung, Lernstatus und Grenzen](docs/release-0.17.0-beta.21.md).
+Die thermische WP-Vorschau mit gemessener Wärmeleistung bleibt ein separater Schritt. **Wärmepumpe → Zentrale Räume auch für WPM-Regelung nutzen** erst nach bestätigter Heizkreiszuordnung, vollständiger Kühl-/Taupunktabdeckung und WPM-Vorschau einschalten. [Einrichtung, Lernstatus und Grenzen](docs/release-0.17.0-beta.21.md).
 
 ## Admin: Echtzeitregelung
 
