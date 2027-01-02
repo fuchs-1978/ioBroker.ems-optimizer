@@ -865,7 +865,11 @@
     "electricHeatingLearningEnabled": false,
     "electricHeatingDemandScale": "percent",
     "electricHeatingOutsideId": "",
-    "electricHeatingRooms": []
+    "electricHeatingRooms": [],
+    "heatPumpBuildingPhysicsEnabled": false,
+    "heatPumpBuildingPhysicsRooms": [],
+    "heatPumpBuildingPhysicsSurfaces": [],
+    "heatPumpBuildingPhysicsCouplings": []
   },
   "objects": [],
   "instanceObjects": [
