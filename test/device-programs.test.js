@@ -150,3 +150,16 @@ test('failed channel conversion leaves the saved status and can be retried witho
     assert.equal(h.objects.get(h.prefix).type, 'channel');
     assert.deepEqual(h.states.get(h.target), h.old);
 });
+
+test('legacy status with user custom settings is never removed or replaced automatically', async () => {
+    const h = migrationFixture();
+    const settings = {'sql.0': {enabled: true}};
+    h.objects.get(h.prefix).common.custom = settings;
+    await h.start();
+    assert.match(h.warnings[0], /existing user custom settings are preserved/);
+    assert.deepEqual(h.states.get(h.prefix), h.old);
+    assert.equal(h.objects.get(h.prefix).type, 'state');
+    assert.deepEqual(h.objects.get(h.prefix).common.custom, settings);
+    assert.equal(h.states.get(h.announcement), h.announcementValue);
+    assert.ok(!h.operations.some(([, id]) => id === h.prefix || id === h.target || id === h.announcement));
+});

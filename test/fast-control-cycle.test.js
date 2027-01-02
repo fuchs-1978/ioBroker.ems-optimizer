@@ -50,7 +50,7 @@ test('bootstrap publishes the release version and never logs an obsolete version
     const version = require('../package.json').version;
     assert.deepEqual(h.writes.filter(item => item.id === 'ems.0.System.Version'),
         [{id: 'ems.0.System.Version', value: version}]);
-    assert.ok(h.messages.some(message => message.includes('gestartet')));
+    assert.ok(h.messages.some(message => message.includes('EMS started with 1-second storage control')));
     assert.ok(h.messages.every(message => !/alpha\.20/.test(message)));
 });
 

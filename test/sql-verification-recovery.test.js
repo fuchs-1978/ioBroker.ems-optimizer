@@ -95,6 +95,6 @@ test('transient busy database does not exhaust recovery forever; retries remain 
 
 test('missing SQL restart proof gives a concrete action without querying or clearing anything', async () => {
     const h = fixture({restarted: false}); const status = await h.recovery.tick();
-    assert.match(status.action, /SQL-Adapter einmal neu starten/);
+    assert.match(status.action, /Restart the SQL adapter once manually/);
     assert.deepEqual(h.calls, []); assert.equal(h.clears(), 0);
 });

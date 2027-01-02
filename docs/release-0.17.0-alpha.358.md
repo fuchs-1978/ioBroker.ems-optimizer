@@ -21,7 +21,7 @@ Linux, Node.js 24.22.3, jeweils frische Prozesse und identische Eingaben für be
 
 Die Historientests verwenden zehn generierte Zeitreihen mit je 96 Viertelstunden pro Tag. Der SHA-256-Vergleich der berechneten Profile, Abdeckung und Lastwerte ergab in jedem Versuch identische Ergebnisse. Der Journaltest verwendet die mitgelieferte gekürzte Aufzeichnung aus Issue 123 in 2.048 Segmenten mit zusammen 15,78 MiB auf dem Datenträger. Die Schattenvorschau enthält 64 unterschiedliche Zeichenketten mit je rund 64 KiB.
 
-Für den Vergleich an einer Anlage sind Prozesswerte bei vergleichbarer Laufzeit und Aktivität entscheidend. Ein Historienaufbau, ein SQL-Rückstau und eine aktive Schattenvorschau verursachen unterschiedliche Last. [Prozessmesswerte in ioBroker](../README.de.md#arbeitsspeicher-der-instanz-vergleichen)
+Für den Vergleich an einer Anlage sind Prozesswerte bei vergleichbarer Laufzeit und Aktivität entscheidend. Ein Historienaufbau, ein SQL-Rückstau und eine aktive Schattenvorschau verursachen unterschiedliche Last. [Prozessmesswerte in ioBroker](de/README.md#arbeitsspeicher-der-instanz-vergleichen)
 
 ## Messungen wiederholen
 

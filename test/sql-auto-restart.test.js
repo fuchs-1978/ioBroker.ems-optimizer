@@ -114,7 +114,7 @@ test('unknown recovery inspection prevents automatic restart and cannot be bypas
     assert.equal(h.journal.health().sqlRecoveryInspection.verificationId, 'inspection');
 });
 
-test('restart transport touches only configured running dedicated SQL instance, never enables or rewrites settings', async t => {
+test('restart recommendation publishes only own read-only states; never changes a foreign instance', async t => {
     const h = await fixture(t); const at = beganAt + RESTART_AFTER_MS;
     const reservation = {instance, verificationId: original.verificationId, generation, at};
     await h.journal.reserveSqlAutoRestart(reservation);
@@ -123,9 +123,12 @@ test('restart transport touches only configured running dedicated SQL instance, 
     const adapter = {namespace: 'ems-optimizer.0', config: {historyInstance: instance, recorderSqlAutoRestartEnabled: true},
         getCachedState: () => ({val: false}), getForeignObjectAsync: async () => obj,
         getForeignStateAsync: async id => id.endsWith('.alive') ? states.alive : id.endsWith('.uptime') ? states.uptime : states.connection,
-        extendForeignObjectAsync: async (...args) => {writes.push(args);}};
+        setCompatState: async (...args) => {writes.push(args);},
+        extendForeignObjectAsync: async () => {assert.fail('foreign object write');}};
     await requestAutomaticSqlRestart(adapter, h.journal, h.delivery, reservation, () => at);
-    assert.deepEqual(writes, [['system.adapter.sql.0', {common: {}}]]);
+    assert.deepEqual(writes, [['ems-optimizer.0.Diagnostics.SQLRestartRecommended', true, true],
+        ['ems-optimizer.0.Diagnostics.SQLRestartRequest_JSON', JSON.stringify({schema: 1, instance,
+            verificationId: original.verificationId, generation, at, beganAt}), true]]);
     const reject = () => assert.rejects(requestAutomaticSqlRestart(adapter, h.journal, h.delivery, reservation, () => at));
     obj.common.enabled = false; await reject(); obj.common.enabled = true;
     obj.common.runAsCompactMode = true; await reject(); obj.common.runAsCompactMode = false;
@@ -136,5 +139,5 @@ test('restart transport touches only configured running dedicated SQL instance, 
     adapter.unloading = true; await reject(); adapter.unloading = false;
     states.alive.lc = generation + 10; await reject(); states.alive.lc = generation;
     h.delivery.backendBlocked = false; await reject();
-    assert.equal(writes.length, 1);
+    assert.equal(writes.length, 2);
 });

@@ -578,7 +578,7 @@ test('reversal without measured residual demand resumes after driver-confirmed z
             h.tick();
             assert.deepEqual(h.commands(), [-direction * 500, -direction * 550, 0,
                 ...(missing === 'old GS' ? [0] : missing === null ? [direction * 600] : [])], missing);
-            assert.equal(h.logs.some(l => l.message.includes('AC-Stillstand freigegeben')), missing === null);
+            assert.equal(h.logs.some(l => l.message.includes('direction change released after confirmed zero command and AC standstill')), missing === null);
         }
     }
 });
@@ -2495,7 +2495,7 @@ test('PV feedback observation warns and keeps the outstanding lower charge throu
     assert.equal(h.value('Devices.Battery.OutputReservedCharge_W'), 1000);
     assert.equal(h.logs.length, 1);
     assert.equal(h.logs[0].level, 'warn');
-    assert.match(h.logs[0].message, /Auftrag 157 W.*GS -1000 W.*AC-Ladung 620 W.*PV-Ziel 0 W.*Netz 80 W/);
+    assert.match(h.logs[0].message, /PV target zero while feedback is pending; command 157 W.*GS -1000 W.*AC charge 620 W.*PV target 0 W.*grid 80 W/);
     h.tick(); assert.equal(h.logs.length, 1);
     h.advance(2000); h.snapshot(1, {GS: -157, GP: -150}); h.fresh();
     h.grid.gridW = -350; h.own('Control.Targets.Battery_W', 500); h.tick();
@@ -2554,7 +2554,7 @@ test('PV feedback observation keeps waiting past the deadline and stops when dis
     h.own('Config.BatteryFineStep_W', 600); h.tick(); h.complete();
     h.advance(16000); h.fresh(); h.tick();
     assert.deepEqual(h.commands(), [-600]);
-    assert.match(h.logs[0].message, /Rueckmeldefrist/);
+    assert.match(h.logs[0].message, /GS\/GP feedback deadline exceeded/);
     assert.equal(h.value('Devices.Battery.Fault'), '');
     h.own('Config.BatteryPvFeedbackObservationEnabled', false); h.tick();
     assert.deepEqual(h.commands(), [-600, 0]);

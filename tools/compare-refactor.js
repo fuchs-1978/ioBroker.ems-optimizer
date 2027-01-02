@@ -213,6 +213,14 @@ async function worker(tree) {
             reason = \`Ueberschuss \${Math.round(availableW)} W unter Schichtungsminimum \${minimumW} W; kein Heizstart\`;
         }`);
         }
+        // The lifecycle fixture also records bootstrap source text. Align the
+        // three translated log literals only, not control code or any outputs.
+        if (basename === 'bootstrap.js') pinned = pinned
+            .replace('EMS Echtzeitregler:', 'EMS real-time controller:')
+            .replace('Temperaturreserve: nach wiederholten Quellenwechseln Adapter neu starten',
+                'Temperature reserve: restart the adapter after repeated source changes')
+            .replace('EMS mit 1-s-Speicherregelung, isoliertem Schattenbetrieb und 24-h-SQL-Diagnose gestartet',
+                'EMS started with 1-second storage control, isolated shadow operation and 24-hour SQL diagnostics');
         pinned = alignResponseProbeDefaults(pinned, String(filename));
         return typeof data === 'string' ? pinned : Buffer.from(pinned);
     };
@@ -479,8 +487,11 @@ async function worker(tree) {
         // Alpha.301 also clears the appliance chart when no programs are configured.
         // Check that publication independently of the older ordered actuator trace.
         const applianceCharts = [];
+        const sqlRecommendationReset = [];
         a.setStateAsync = async (...args) => {
             if (args[0] === 'Plan.Appliances_48h_JSON') applianceCharts.push(args);
+            else if (['Diagnostics.SQLRestartRecommended', 'Diagnostics.SQLRestartRequest_JSON'].includes(args[0]))
+                sqlRecommendationReset.push(args);
             else record({kind: 'state', args});
         };
         a.preloadStates = async () => {
@@ -500,6 +511,14 @@ async function worker(tree) {
             source: source.replace(/\bengineTimers\.(setTimeout|clearTimeout)\b/g, '$1')});
         a.wallboxOutput.initialize = async () => record({kind: 'initialize-output', states: [...a.stateCache]});
         await a.onReady();
+        const newSqlRecommendation = readSource(path.join(tree, 'main.js'), 'utf8').includes('Diagnostics.SQLRestartRecommended');
+        assert.equal(sqlRecommendationReset.length, newSqlRecommendation ? 2 : 0);
+        if (newSqlRecommendation) {
+            assert.deepEqual(sqlRecommendationReset.map(([id, state]) => [id, state.val, state.ack]), [
+                ['Diagnostics.SQLRestartRecommended', false, true],
+                ['Diagnostics.SQLRestartRequest_JSON', '{}', true]
+            ]);
+        }
         a.engineContext = {};
         a.wallboxOutput.waitForIdle = async () => record({kind: 'idle'});
         a.wallboxOutput.stopAll = async () => record({kind: 'stop-wallboxes'});

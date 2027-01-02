@@ -9,7 +9,7 @@ Im vorhandenen Reiter **Wärmestrategie → Thermische Vorschau (nur lesend)** s
 - `Debug.ThermalShadow.LearningProgress` meldet kalibrierte Räume und gelernte COP-Bereiche; bei fehlenden Messwerten oder ausgeschalteter Vorschau steht die Anzeige auf „–“. Mindestanforderungen: drei gültige Abkühl- und Heizintervalle pro Raum, fünf passende COP-Messintervalle pro Bereich. Ein gelernter Bereich garantiert noch keinen vollständig planbaren Horizont.
 - Bestehende Datenpunkte, die Lernaggregate und das Zusatzlast-Szenario bleiben kompatibel. Die Vorschau berücksichtigt vorhandene Speicherentladung im Netzplan nur einmal; gemeinsame WP-/Batterie-Steuerung ist noch nicht produktiv umgesetzt.
 
-[Schritt-für-Schritt-Anleitung](../README.de.md#thermische-vorschau-einrichten-beta-19) · [Feldreferenz](admin-reference.de.md#thermische-vorschau-beta-19) · [Modellannahmen und Grenzen Beta 18](release-0.17.0-beta.18.md).
+[Schritt-für-Schritt-Anleitung](de/README.md#thermische-vorschau-einrichten-beta-19) · [Feldreferenz](admin-reference.de.md#thermische-vorschau-beta-19) · [Modellannahmen und Grenzen Beta 18](release-0.17.0-beta.18.md).
 
 ## Ressourcen- und Schreiblastverbesserung
 

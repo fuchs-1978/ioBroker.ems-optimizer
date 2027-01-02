@@ -4,4 +4,4 @@
 
 Speichere und öffne erneut die **EMS-Übersicht**. Im **Betriebszustand** stehen die drei Messwerte mit dem Stand der Diagnose. Gültige Nullwerte erscheinen als 0 W, fehlende oder veraltete Einzelmessungen als „unbekannt“. Für die Kontrolle können die Stellfreigaben ausgeschaltet bleiben.
 
-Optionale Haus- und Unterzähler haben einen eigenen Abschnitt. Die zusätzlichen BHKW-Felder erscheinen beim Aktivieren von **BHKW vorhanden**. Bereits eingetragene Datenpunkt-IDs und bisherige JSON-Zuordnungen gelten weiter. [Einrichtung](../README.de.md#admin-messwerte) · [Issue #552](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/552)
+Optionale Haus- und Unterzähler haben einen eigenen Abschnitt. Die zusätzlichen BHKW-Felder erscheinen beim Aktivieren von **BHKW vorhanden**. Bereits eingetragene Datenpunkt-IDs und bisherige JSON-Zuordnungen gelten weiter. [Einrichtung](de/README.md#admin-messwerte) · [Issue #552](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/552)

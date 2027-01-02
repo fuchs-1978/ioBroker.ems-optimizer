@@ -56,6 +56,38 @@ const {HeaterWriteProof} = require("./lib/heater-write-proof");
 const {adapterTimers} = require("./lib/adapter-timers");
 const shutdownTimers = require("node:timers");
 
+// Translate only known adapter-authored error text at the logging boundary.
+// Original error messages and codes still reach control callbacks and persisted diagnostics.
+const OUTPUT_LOG_MESSAGES = new Map([
+    ['Ausgangsbesitz/Leistungsreserve nach Datenbankfehler noch nicht dauerhaft bestaetigt', 'Output ownership/power reserve not yet durably confirmed after database error'],
+    ['Speicherkopf-Besitz und Ziel muessen vor dem Stellbefehl dokumentiert sein', 'Battery head ownership and target must be recorded before dispatch'],
+    ['Ausgangsbesitz und Ziel muessen vor dem Stellbefehl dokumentiert sein', 'Output ownership and target must be recorded before dispatch'],
+    ['Schreibfreigabe vor Ausgabe entzogen', 'Write permission withdrawn before dispatch'],
+    ['Stellbefehl durch neueren Sollwert ueberholt', 'Command superseded by newer setpoint'],
+    ['Frueherer Ausgang nur fuer sichere Null freigegeben', 'Previous output authorized only for safe zero'],
+    ['Speicherkopf-Zuordnung vor Ausgabe geaendert', 'Battery head mapping changed before dispatch'],
+    ['EHZ-Freigabe vor Ausgabe entzogen', 'Heater permission withdrawn before dispatch'],
+    ['Speicherkopf-Ausgabe ohne vollstaendige Reglerpruefung gesperrt', 'Battery head output blocked without complete controller check'],
+    ['Speicherkopf-/Gesamtgrenzen vor Ausgabe nicht bestaetigt', 'Battery head/aggregate limits not confirmed before dispatch'],
+    ['Speicher-Leistungsgrenze vor Ausgabe reduziert/ungueltig', 'Battery power limit reduced or invalid before dispatch'],
+    ['Heizpuffer-Freigabe/Kuehlsperre vor Ausgabe geaendert', 'Heating buffer permission/cooling interlock changed before dispatch'],
+    ['Heizpuffer-Leistungsgrenze vor Ausgabe reduziert/ungueltig', 'Heating buffer power limit reduced or invalid before dispatch'],
+    ['Elektrische Grenze vor Ausgabe nicht bestaetigt', 'Electrical limit not confirmed before dispatch']
+]);
+
+function outputLogMessage(error) {
+    const message = String(error.message || error);
+    const translated = OUTPUT_LOG_MESSAGES.get(message);
+    if (translated) return translated;
+    const permission = /^(Battery|MyPV_DHW|MyPV_Heating): Ausgabefreigabe vor Stellbefehl entzogen$/.exec(message);
+    if (permission) return `${permission[1]}: output permission withdrawn before dispatch`;
+    // A runtime reason can contain historical/technical values. Keep those
+    // values in the existing diagnostics instead of rewriting their content.
+    if (message.startsWith('Speicher vor Ausgabe gesperrt: '))
+        return 'Battery blocked before dispatch; see battery diagnostic states for the original reason';
+    return message;
+}
+
 const RECORDER_MAPPING_FIELDS = ["dataPointMapJson", "energyPriceSource", "batteryDispatchMode", "batterySunEnergyInstance",
     ...Object.keys(FIELD_TO_MAPPING),
     ...[0, 1, 2].flatMap(wb => Object.keys(WALLBOX_FIELDS).map(field => `wb${wb}${field}`))];
@@ -127,7 +159,7 @@ class EmsOptimizer extends utils.Adapter {
         });
         this.on("ready", this.onReady.bind(this));
         this.on("stateChange", this.onStateChange.bind(this));
-        this.on("message", message => void this.onMessage(message));
+        this.on("message", message => void this.onMessage(message).catch(error => this.log.error(`Message handling failed: ${error.message}`)));
         this.on("objectChange", id => this.outputMetadata.changed(id));
         this.on("unload", this.onUnload.bind(this));
     }
@@ -172,6 +204,8 @@ class EmsOptimizer extends utils.Adapter {
         await this.applyNativeVehicleSettings();
         await this.applyNativeEmsSettings();
         // Persisted booleans are not evidence of a completed current startup.
+        for (const [id, value] of [['Diagnostics.SQLRestartRecommended', false], ['Diagnostics.SQLRestartRequest_JSON', '{}']])
+            this.setCompatState(`${this.namespace}.${id}`, value, true);
         for (const id of ['Plan.Valid', 'Control.Valid', 'System.DataValid'])
             this.setCompatState(`${this.namespace}.${id}`, false, true);
         for (const id of ['Plan.LastUpdate', 'Control.LastUpdate', 'System.LastUpdate'])
@@ -310,9 +344,26 @@ class EmsOptimizer extends utils.Adapter {
                     .catch(error => this.warnDebug(error));
             });
             this.registerSchedule('*/1 * * * *', () => {
-                if (this.getCachedState(`${this.namespace}.History.Building`)?.val === true) return;
-                void this.sqlVerificationRecovery?.tick().then(status =>
-                    this.setCompatState(`${this.namespace}.Debug.Shadow.RecordSQLRecoveryStatus`, JSON.stringify(status), true))
+                const flag = `${this.namespace}.Diagnostics.SQLRestartRecommended`;
+                const request = `${this.namespace}.Diagnostics.SQLRestartRequest_JSON`;
+                const expire = async () => {
+                    await this.setCompatState(flag, false, true);
+                    await this.setCompatState(request, '{}', true);
+                };
+                const expireIfNeeded = async () => {
+                    if (this.getCachedState(flag)?.val !== true) return;
+                    let at;
+                    try {at = JSON.parse(this.getCachedState(request)?.val || '{}').at;} catch { /* Invalid recommendation expires. */ }
+                    if (!this.config.recorderSqlAutoRestartEnabled || !Number.isSafeInteger(at)
+                        || Date.now() - at >= 120000 || this.getCachedState(`${this.namespace}.History.Building`)?.val === true) await expire();
+                };
+                void expireIfNeeded().then(async () => {
+                    if (this.getCachedState(`${this.namespace}.History.Building`)?.val === true) return;
+                    const status = await this.sqlVerificationRecovery?.tick();
+                    if (!status) return;
+                    if (status.state !== 'restart-requested' && this.getCachedState(flag)?.val === true) await expire();
+                    await this.setCompatState(`${this.namespace}.Debug.Shadow.RecordSQLRecoveryStatus`, JSON.stringify(status), true);
+                })
                     .catch(error => this.warnDebug(error));
             });
             // SQL setup is optional diagnostics; actuator startup never waits for it.
@@ -332,7 +383,7 @@ class EmsOptimizer extends utils.Adapter {
                 maxRecordBytes: 512 * 1024, segmentBatches: true});
             const startup = await journal.initialize();
             if (startup.quarantinedEmptySegmentsThisStart) {
-                this.log.warn(`EMS-Journal hat ${startup.quarantinedEmptySegmentsThisStart} leere temporäre Segmente in Quarantäne verschoben. Letzter Fund ${startup.lastEmptySegmentTemp.file}. Die SQL-Zustellung ist ungeklärt.`);
+                this.log.warn(`EMS journal quarantined ${startup.quarantinedEmptySegmentsThisStart} empty temporary segments. Last file: ${startup.lastEmptySegmentTemp.file}. SQL delivery is unresolved.`);
             }
             if (this.unloading) { await journal.close(); return; }
             this.decisionRecordJournal = journal;
@@ -773,7 +824,7 @@ class EmsOptimizer extends utils.Adapter {
                     ...(common.unit ? {unit: common.unit} : {})
                 },
                 native: {}
-            });
+            }, {localizeName: true});
             this.knownObjects.add(id);
             const readRevision = this.inputStates.beginRead();
             const existing = await this.getStateAsync(relative);
@@ -1059,8 +1110,8 @@ class EmsOptimizer extends utils.Adapter {
                 && ['BATTERY_CHARGE_REPLAN', 'BATTERY_DISCHARGE_REPLAN', 'BATTERY_LIVE_REPLAN'].includes(error.code);
             if (!dispatchStarted && error instanceof QueuedOutputCancelledOnUnload)
                 this.log.info(`Discarded queued nonzero production output ${id} on unload before dispatch`);
-            else if (replanBattery) this.log.debug(`Deferred production output ${id}: ${error.message}`);
-            else this.log.error(`Cannot write production output ${id}${nonzero ? '' : ' (zero/stop command)'}: ${error.message}`);
+            else if (replanBattery) this.log.debug(`Deferred production output ${id}: ${outputLogMessage(error)}`);
+            else this.log.error(`Cannot write production output ${id}${nonzero ? '' : ' (zero/stop command)'}: ${outputLogMessage(error)}`);
             onComplete?.(error, device === 'Battery' && nonzero && !dispatchStarted ? {notDispatched: true} : undefined);
         }).catch(error => this.log.warn(`Output callback failed: ${error.message}`))
             .finally(() => {
@@ -1073,7 +1124,8 @@ class EmsOptimizer extends utils.Adapter {
     registerListener(options, callback) {
         const ids = Array.isArray(options?.id) ? options.id : [options?.id].filter(Boolean);
         this.listeners.push({ids: new Set(ids), change: options?.change || "any", callback});
-        for (const id of ids) void this.subscribeForeignStatesAsync(id);
+        for (const id of ids) void this.subscribeForeignStatesAsync(id).catch(error =>
+            this.log.warn(`Cannot subscribe to ${id}: ${error.message}`));
         return {ids};
     }
 
@@ -1200,7 +1252,7 @@ class EmsOptimizer extends utils.Adapter {
             writeForeignState(id, value, onComplete) {
                 return adapter.writeForeignStateGuarded(id, value, onComplete);
             },
-            updateWallboxProductionOutput() { void adapter.wallboxOutput.tick(); },
+            updateWallboxProductionOutput() { void adapter.wallboxOutput.tick().catch(error => adapter.warnDebug(error)); },
             sendTo(instance, command, message, callback) {
                 adapter.compatSendTo(instance, command, message, callback);
             },
@@ -1475,7 +1527,7 @@ class EmsOptimizer extends utils.Adapter {
             try {
                 const closed = await Promise.race([this.decisionRecordJournal.close().then(() => true),
                     new Promise(resolve => {timer = shutdownTimers.setTimeout(() => resolve(false), 250);})]);
-                if (!closed) this.warnDebug(new Error('Lokaler Journalabschluss noch offen; keine Speicherbestaetigung'));
+                if (!closed) this.warnDebug(new Error('Local journal closure still pending; no storage confirmation'));
             }
             catch (error) { this.warnDebug(error); }
             finally { shutdownTimers.clearTimeout(timer); }
@@ -1490,7 +1542,7 @@ class EmsOptimizer extends utils.Adapter {
                 await createOwnObject(this, relative, {
                     type: 'state', common: {name: 'Neustartfester begrenzter SQL-Prueffehlerverlauf mit lokalen Phasen und spaeten Antworten; kein Speicher-/Recoverynachweis',
                         type: 'string', role: 'json', read: true, write: false}, native: {}
-                });
+                }, {localizeName: true});
                 await this.setCompatState(`${this.namespace}.${relative}`,
                     JSON.stringify(this.decisionRecordDelivery.queryFailures.report()), true);
             } catch (error) {this.warnDebug(error);}

@@ -40,7 +40,7 @@ Für jeden Testfall stimmten die verglichenen SHA-256-Prüfsummen überein. Verg
 
 Der schnellere Verlaufsexport hält die Texte der aktuellen Zeilen im Speicher. Beim Export und in der Anlagensimulation lag der gemessene Spitzen-RSS höher. Die Speicherwerte der Testfälle lassen sich nicht addieren. Für die Warteschlange wurden nach der Speicherbereinigung sowohl der belegte JavaScript-Heap als auch die separat erfassten ArrayBuffer gemessen. In Alpha 371 entfielen rund 7,98 MiB auf diese Puffer.
 
-Die Tests verwenden erzeugte Daten, lokale Ersatzfunktionen für die Datenbank und eine simulierte Anlage. Die Zeiten enthalten keine reale Datenbankwartezeit, Dateisynchronisierung oder Gerätekommunikation. Aus dem Vergleich lässt sich keine feste RAM- oder CPU-Ersparnis für eine bestimmte Installation ableiten. [RAM und CPU im Betrieb vergleichen](../README.de.md#arbeitsspeicher-der-instanz-vergleichen) · [Lokalen Schreibstau und SQL unterscheiden](../README.de.md#aufzeichnung-und-sql-prüfen)
+Die Tests verwenden erzeugte Daten, lokale Ersatzfunktionen für die Datenbank und eine simulierte Anlage. Die Zeiten enthalten keine reale Datenbankwartezeit, Dateisynchronisierung oder Gerätekommunikation. Aus dem Vergleich lässt sich keine feste RAM- oder CPU-Ersparnis für eine bestimmte Installation ableiten. [RAM und CPU im Betrieb vergleichen](de/README.md#arbeitsspeicher-der-instanz-vergleichen) · [Lokalen Schreibstau und SQL unterscheiden](de/README.md#aufzeichnung-und-sql-prüfen)
 
 ## Messungen wiederholen
 

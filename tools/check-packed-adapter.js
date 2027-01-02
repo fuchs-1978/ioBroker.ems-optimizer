@@ -33,7 +33,7 @@ try {
     assert.ok(!packed.files.some(file => /^(test|node_modules|\.github)\//.test(file.path)));
     assert.ok(!packed.files.some(file => file.path.startsWith('docs/issue-audit/') ||
         ['CHANGELOG_OLD.md', 'eslint.config.mjs', 'prettier.config.mjs'].includes(file.path)));
-    for (const required of ['config.example.json', 'README.de.md', 'SUPPORT.md', 'admin/jsonConfig.json',
+    for (const required of ['config.example.json', 'docs/de/README.md', 'SUPPORT.md', 'admin/jsonConfig.json',
         'docs/phase-follower-v2.md', 'tools/decode-decision-records.js']) {
         assert.ok(packed.files.some(file => file.path === required), required);
     }
@@ -50,7 +50,7 @@ try {
         assert.deepEqual(Object.keys(catalog).sort(),
             Object.keys(localRequire('./admin/i18n/en/translations.json')).sort());
     }
-    assert.ok(fs.existsSync(path.join(installed, 'README.de.md')));
+    assert.ok(fs.existsSync(path.join(installed, 'docs/de/README.md')));
 
     assert.equal(typeof localRequire('node-schedule').scheduleJob, 'function');
     assert.ok(localRequire.resolve('@iobroker/adapter-core'));
