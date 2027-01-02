@@ -306,6 +306,6 @@ Report bugs and feature requests through [GitHub Issues](https://github.com/fuch
 
 ## License
 
-Copyright (c) 2026 Carsten Reineke <ems-optimizer@proton.me>
+Copyright (c) 2026-2027 Carsten Reineke <ems-optimizer@proton.me>
 
 [MIT License](LICENSE)

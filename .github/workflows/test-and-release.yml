@@ -39,8 +39,8 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [22, 24, 26]
-        # Temporary exception for 0.17.1 only; all other versions keep macOS coverage.
-        os: ${{ fromJSON((github.ref_name == 'release/0.17.1' || github.head_ref == 'release/0.17.1' || github.ref_name == 'v0.17.1') && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","windows-latest","macos-latest"]') }}
+        # Keep the OS matrix explicit for the ioBroker repository checker.
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Preserve repository line endings for byte-exact fixtures
         if: runner.os == 'Windows'
