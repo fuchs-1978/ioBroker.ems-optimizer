@@ -365,6 +365,18 @@
           "md": 12,
           "lg": 12,
           "xl": 12
+        },
+        "heatPumpBuildingPhysicsEnabled": {
+          "type": "checkbox",
+          "label": "Show building physics expert tab",
+          "default": false,
+          "help": "Optional diagnostics only; existing learning continues when disabled.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
         }
       }
     },
@@ -12746,6 +12758,225 @@
           "xl": 12,
           "newLine": true,
           "hidden": "!data.heatPumpAdviceEnabled || !data.heatPumpCoolingBoostEnabled"
+        }
+      }
+    },
+    "buildingPhysicsTab": {
+      "type": "panel",
+      "label": "Building physics",
+      "hidden": "!data.heatPumpBuildingPhysicsEnabled",
+      "items": {
+        "_buildingHelp": {
+          "type": "staticText",
+          "text": "Use verified building data where available. Leave unknown values empty. Only outdoor-facing surfaces; do not enter ground-contact surfaces here.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_buildingLearningHelp": {
+          "type": "staticText",
+          "text": "Requires simple hydraulic room mapping and existing heating learning.",
+          "hidden": "data.heatPumpCentralRoomsEnabled && data.heatPumpRoomLearningEnabled && (data.heatPumpRoomEntryMode === 'simple' || (data.heatPumpRoomEntryMode !== 'advanced' && !(data.heatPumpRoomAssignments && data.heatPumpRoomAssignments.length)))",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpBuildingPhysicsRooms": {
+          "type": "table",
+          "label": "Room geometry",
+          "default": [],
+          "items": [
+            {
+              "type": "selectSendTo",
+              "attr": "roomId",
+              "title": "Room name",
+              "default": "",
+              "command": "thermalRoomOptions",
+              "manual": true,
+              "noTranslation": true
+            },
+            {
+              "type": "text",
+              "attr": "areaM2",
+              "title": "Floor area (m²)",
+              "default": ""
+            },
+            {
+              "type": "text",
+              "attr": "capacityKWhK",
+              "title": "Effective heat capacity (kWh/K)",
+              "default": ""
+            },
+            {
+              "type": "checkbox",
+              "attr": "complete",
+              "title": "All outdoor surfaces and room couplings recorded",
+              "default": false
+            },
+            {
+              "type": "text",
+              "attr": "note",
+              "title": "Source / note",
+              "default": ""
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpBuildingPhysicsSurfaces": {
+          "type": "table",
+          "label": "Outdoor-facing components",
+          "default": [],
+          "items": [
+            {
+              "type": "selectSendTo",
+              "attr": "roomId",
+              "title": "Room name",
+              "default": "",
+              "command": "thermalRoomOptions",
+              "manual": true,
+              "noTranslation": true
+            },
+            {
+              "type": "select",
+              "attr": "kind",
+              "title": "Component",
+              "default": "wall",
+              "options": [
+                {
+                  "value": "wall",
+                  "label": "Exterior wall"
+                },
+                {
+                  "value": "window",
+                  "label": "Window"
+                },
+                {
+                  "value": "door",
+                  "label": "Exterior door"
+                },
+                {
+                  "value": "roof",
+                  "label": "Roof"
+                },
+                {
+                  "value": "floor",
+                  "label": "Exposed floor"
+                },
+                {
+                  "value": "other",
+                  "label": "Other component"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "attr": "direction",
+              "title": "Orientation (N/NE/E/SE/S/SW/W/NW)",
+              "default": ""
+            },
+            {
+              "type": "text",
+              "attr": "areaM2",
+              "title": "Component area (m²)",
+              "default": ""
+            },
+            {
+              "type": "text",
+              "attr": "uValue",
+              "title": "U-value (W/m²K)",
+              "default": ""
+            },
+            {
+              "type": "text",
+              "attr": "note",
+              "title": "Source / note",
+              "default": ""
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "heatPumpBuildingPhysicsCouplings": {
+          "type": "table",
+          "label": "Adjacent room connections",
+          "default": [],
+          "items": [
+            {
+              "type": "selectSendTo",
+              "attr": "roomId",
+              "title": "Room name",
+              "default": "",
+              "command": "thermalRoomOptions",
+              "manual": true,
+              "noTranslation": true
+            },
+            {
+              "type": "selectSendTo",
+              "attr": "neighborId",
+              "title": "Adjacent room",
+              "default": "",
+              "command": "thermalRoomOptions",
+              "manual": true,
+              "noTranslation": true
+            },
+            {
+              "type": "text",
+              "attr": "hWPerK",
+              "title": "Heat transfer coefficient (W/K)",
+              "default": ""
+            },
+            {
+              "type": "text",
+              "attr": "note",
+              "title": "Source / note",
+              "default": ""
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_buildingStatus": {
+          "type": "state",
+          "label": "Building physics diagnostics",
+          "oid": "Debug.ExistingHeating.BuildingPhysicsSummary",
+          "control": "text",
+          "controlled": false,
+          "doNotSave": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
+        },
+        "_buildingScope": {
+          "type": "staticText",
+          "text": "Partial heat-loss values are not a heating load. Model and measured room behavior are compared without changing any settings.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "newLine": true
         }
       }
     },

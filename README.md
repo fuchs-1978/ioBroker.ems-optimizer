@@ -309,3 +309,11 @@ Report bugs and feature requests through [GitHub Issues](https://github.com/fuch
 Copyright (c) 2026 Carsten Reineke <ems-optimizer@proton.me>
 
 [MIT License](LICENSE)
+
+### Optional building physics (expert view)
+
+Enable **Show building physics expert tab** in General to display **Building physics**. It is off by default. This supplements simple hydraulic room learning without changing the existing forecasts, learned history, thermostat settings, heating-curve advice or write releases. The current heating learning feature must be enabled.
+
+Select rooms through their saved temperature sensor IDs. Enter verified floor areas, optional effective heat capacity, outdoor-facing wall/window/door/roof/exposed-floor areas and U-values, window orientations, and optional neighbor-to-neighbor heat conductance. Leave unknown values blank; the outdoor-only table excludes ground-contact surfaces. A connection is symmetric and must be entered only once. Mark the envelope complete only if the outdoor components and relevant room couplings are all recorded. Source notes allow original planning values to be distinguished from verified as-built data.
+
+The read-only building diagnosis reports partial transmission (U × area, W/K; then W at the current measured temperature difference), exposure, neighbor temperature differences and known heat exchange. With explicitly complete data and an effective heat capacity, it also compares a theoretical passive temperature rate with similar observed no-request windows. This is a separate, provisional comparison: air exchange, solar gains, residual heat and actual delivered heat are not inferred. It cannot determine a design heating load or optimal PI parameters by itself. Disable the switch to hide the tab and stop this additional diagnosis without deleting its entries.

@@ -553,3 +553,36 @@ test('Beta 29 keeps prior models compatible, records newly measured windows only
     assert.equal(changed.parameters.current.snapshot.rooms[key].links.HK1.tiMin, 160);
     assert.equal(changed.settings.signature, base.signature);
 });
+
+test('building diagnosis publishes only own read-only states and is cleared when disabled', async () => {
+    const native = config(), states = new Map(), writes = [];
+    Object.assign(native, {heatPumpBuildingPhysicsEnabled: true,
+        heatPumpBuildingPhysicsRooms: [{roomId: 'knx.0.bad', areaM2: '11'}],
+        heatPumpBuildingPhysicsSurfaces: [{roomId: 'knx.0.bad', kind: 'floor', areaM2: '8', uValue: '0.2'}]});
+    const get = read(start, {'knx.0.outside': 5, 'knx.0.bad': 21, 'knx.0.wohnen': 20, 'knx.0.target': 21,
+        'knx.0.request1': 0, 'knx.0.request2': 0, 'knx.0.request3': 0});
+    const adapter = {namespace: 'ems-optimizer.0', config: native, getCachedState: id => states.get(id),
+        queueCompatState: async (id, value, common) => states.set(id, {val: value, common}),
+        getForeignStateAsync: async id => get(id),
+        setCompatState: async (id, value) => {writes.push(id); states.set(id, {...states.get(id), val: value});},
+        setTimeout: () => 1, clearTimeout() {}};
+    const learner = new ExistingHeatingLearning(adapter, {now: () => start});
+    await learner.initialize();
+    learner.stop();
+    const id = learner.id('BuildingPhysics_JSON'), summary = learner.id('BuildingPhysicsSummary');
+    const report = JSON.parse(states.get(id).val);
+    assert.equal(report.rooms[0].knownTransmissionWPerK, 1.6);
+    assert.equal(report.rooms[0].knownTransmissionW, 25.6);
+    assert.equal(report.rooms[0].scenarioKPerHour, null);
+    assert.equal(states.get(id).common.write, false);
+    assert.equal(states.get(summary).common.write, false);
+    assert.ok(writes.every(k => k.startsWith('ems-optimizer.0.Debug.ExistingHeating.')));
+    const previous = {...native};
+    adapter.config = {...native, heatPumpBuildingPhysicsEnabled: false};
+    const off = new ExistingHeatingLearning(adapter, {now: () => start});
+    await off.initialize();
+    off.stop();
+    assert.equal(states.get(id).val, '{}');
+    assert.equal(states.get(summary).val, 'Aus');
+    assert.deepEqual(adapter.config.heatPumpBuildingPhysicsRooms, previous.heatPumpBuildingPhysicsRooms);
+});

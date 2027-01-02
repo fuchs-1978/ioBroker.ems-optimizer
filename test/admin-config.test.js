@@ -507,3 +507,21 @@ test('automatic SQL recorder restart is an explicit opt-in with a safe default',
     assert.equal(field.default, false);
     assert.equal(ioPackage.native.recorderSqlAutoRestartEnabled, false);
 });
+
+test('building physics is optional, hidden by default and independent from the heating releases', () => {
+    const toggle = tabs.generalTab.items.heatPumpBuildingPhysicsEnabled;
+    assert.equal(toggle.default, false);
+    assert.equal(ioPackage.native.heatPumpBuildingPhysicsEnabled, false);
+    const tab = tabs.buildingPhysicsTab;
+    const visible = data => !new Function('data', 'return ' + tab.hidden)(data);
+    assert.equal(visible({}), false);
+    assert.equal(visible(ioPackage.native), false);
+    assert.equal(visible({...ioPackage.native, heatPumpBuildingPhysicsEnabled: true}), true);
+    for (const key of ['heatPumpBuildingPhysicsRooms', 'heatPumpBuildingPhysicsSurfaces', 'heatPumpBuildingPhysicsCouplings']) {
+        assert.deepEqual(ioPackage.native[key], []);
+        assert.deepEqual(tab.items[key].default, []);
+        assert.equal(tab.items[key].items[0].command, 'thermalRoomOptions');
+    }
+    assert.equal(tab.items._buildingStatus.controlled, false);
+    assert.equal(tab.items._buildingStatus.doNotSave, true);
+});
