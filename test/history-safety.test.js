@@ -14,6 +14,26 @@ function engine(extra = {}) {
     return source => vm.runInContext(source, context);
 }
 
+test('SQL history log translation preserves original technical errors and unknown backend details', () => {
+    const run = engine();
+    const pairs = [
+        ['SQL-Adapter noch nicht verbunden', 'SQL adapter not yet connected'],
+        ['SQL-Historie: keine Antwort innerhalb 30 s (meter)', 'SQL history: no response within 30 s (meter)'],
+        ['SQL-Aufzeichnung nicht aktiviert (meter, sql.0)', 'SQL recording not enabled (meter, sql.0)'],
+        ['SQL-Historie meter: ungueltige Antwort', 'SQL history meter: invalid response'],
+        ['SQL-Historie meter: database connection lost', 'SQL history meter: database connection lost'],
+        ['SQL-Rohhistorie zu dicht (meter); keine unvollstaendige Mittelung', 'SQL raw history too dense (meter); no incomplete averaging'],
+        ['SQL-Rohhistorie: Abfragelimit innerhalb einer Viertelstunde (meter)', 'SQL raw history: query limit within a quarter-hour (meter)'],
+        ['unknown external error', 'unknown external error']
+    ];
+    for (const [original, english] of pairs) {
+        const message = JSON.stringify(original);
+        assert.equal(run(`historyLogError(new Error(${message}))`), english);
+        assert.equal(run(`(() => {const e = new Error(${message}); e.backendCompletionObserved = true;
+            historyLogError(e); return e.message + ':' + e.backendCompletionObserved;})()`), original + ':true');
+    }
+});
+
 test('history only accepts quarter-hours with every configured submeter present', () => {
     const run = engine();
     for (let missing = 0; missing < 4; missing++) {
