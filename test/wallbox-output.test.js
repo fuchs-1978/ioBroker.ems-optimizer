@@ -691,7 +691,7 @@ test('completed grid-backed minimum charge sends OFF immediately and still await
             'completion must not wait for either the 600 s minimum runtime or the stop delay');
         const reason = h.states.get('ems.0.Devices.Wallbox0.LastStopReason').val;
         assert.match(reason, /Mindest-SoC/);
-        const requested = {level: 'info', message: `Wallbox 0: Abschaltung angefordert – ${reason}`};
+        const requested = {level: 'info', message: 'Wallbox 0: Shutdown requested; reason recorded in Devices.Wallbox0.LastStopReason'};
         assert.deepEqual(h.logs, [requested]);
         assert.equal(h.states.get('ems.0.Devices.Wallbox0.StopDelayActive').val, false);
         assert.equal(h.states.get('ems.0.Devices.Wallbox0.StopDelayRemaining_s').val, 0);
@@ -710,7 +710,7 @@ test('completed grid-backed minimum charge sends OFF immediately and still await
         assert.deepEqual(h.writes, [{id: 'allow', val: 0}]);
         await h.output.tick();
         assert.deepEqual(h.logs, [requested,
-            {level: 'info', message: `Wallbox 0: Abschaltung bestätigt – ${reason}`}]);
+            {level: 'info', message: 'Wallbox 0: Shutdown confirmed; reason recorded in Devices.Wallbox0.LastStopReason'}]);
     });
 });
 
@@ -1994,7 +1994,7 @@ test('minus 30 W is a throttled warning; the raw state and positive idle thresho
         now += step; h.refresh(); h.put('power', -0.03);
         await h.output.tick();
     }
-    assert.equal(warnings.filter(message => /negative Wirkleistung -30 W/.test(message)).length, 2);
+    assert.equal(warnings.filter(message => /negative active power -30 W/.test(message)).length, 2);
     assert.equal(h.states.get('power').val, -0.03);
     assert.ok(!h.writes.some(write => write.id === 'allow' && write.val === 0));
 });
@@ -3419,10 +3419,10 @@ for (const [name, change] of [
     const h = setup({now: () => now}); await h.start(); h.writes.length = 0;
     h.put('ems.0.System.RealOutputsEnabled', false); await h.output.tick();
     assert.equal(h.logs[0]?.level, 'warn');
-    assert.match(h.logs[0].message, /Abschaltung angefordert/);
+    assert.match(h.logs[0].message, /Shutdown requested; reason recorded in Devices\.Wallbox0\.LastStopReason/);
     now += 21000; h.refresh(); await h.output.tick();
     assert.match(h.output.devices[0].fault, /AUS-Rueckmeldung/);
-    const offWarnings = () => h.logs.filter(log => log.level === 'warn' && log.message.includes('AUS-Rückmeldung fehlt'));
+    const offWarnings = () => h.logs.filter(log => log.level === 'warn' && log.message.includes('OFF feedback missing, requesting shutdown again'));
     assert.equal(offWarnings().length, 1);
     if (name === 'normal late OFF') {
         now += 21000; h.refresh(); await h.output.tick();
@@ -3434,7 +3434,7 @@ for (const [name, change] of [
         assert.match(h.output.devices[0].fault, /elektrische Abschaltung fehlt/);
         await h.output.tick();
         const electricalWarnings = h.logs.filter(log => log.level === 'warn'
-            && log.message.includes('elektrische Abschaltung bleibt unbestätigt'));
+            && log.message.includes('electrical shutdown remains unconfirmed'));
         assert.equal(electricalWarnings.length, 1);
     }
     h.refresh(); h.ack('allow', 0); h.electricalOff();
