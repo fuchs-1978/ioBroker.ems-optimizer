@@ -24,3 +24,14 @@ test('historical projection omits only enumerated new diagnostic states and priv
     const foreign={kind:'state',id:'go-e.2.NoDrawElapsed_s',state:{val:123}};
     assert.deepEqual(historicalStateView(foreign),foreign);
 });
+
+test('only the three new review diagnostics are absent from historical control comparison', () => {
+    const ids = ['Diagnostics.SQLRestartRecommended', 'Diagnostics.SQLRestartRequest_JSON', 'Devices.MyPV_DHW.Unreachable'];
+    const additions = ids.map(id => ({kind: 'state', id: 'ems.0.'+id, state: {val: true, ack: true}}));
+    const existing = [{kind: 'state', id: 'ems.0.Devices.MyPV_DHW.Available', state: {val: true, ack: true}},
+        {kind: 'command', id: 'sql.0.enable', val: false},
+        {kind: 'state', id: 'ems.0.Diagnostics.SQLRestartUnknown', state: {val: true}}];
+    assert.deepEqual(historicalStateView([...additions, ...existing]), existing);
+    assert.deepEqual(historicalStateView({states: additions.map(x => [x.id, x.state])}), {states: []});
+    assert.notDeepEqual(historicalStateView([{...existing[0], state: {val: false}}]), [existing[0]]);
+});

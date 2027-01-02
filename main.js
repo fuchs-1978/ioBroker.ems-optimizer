@@ -1510,7 +1510,7 @@ class EmsOptimizer extends utils.Adapter {
                 await createOwnObject(this, relative, {
                     type: 'state', common: {name: 'Neustartfester begrenzter SQL-Prueffehlerverlauf mit lokalen Phasen und spaeten Antworten; kein Speicher-/Recoverynachweis',
                         type: 'string', role: 'json', read: true, write: false}, native: {}
-                });
+                }, {localizeName: true});
                 await this.setCompatState(`${this.namespace}.${relative}`,
                     JSON.stringify(this.decisionRecordDelivery.queryFailures.report()), true);
             } catch (error) {this.warnDebug(error);}

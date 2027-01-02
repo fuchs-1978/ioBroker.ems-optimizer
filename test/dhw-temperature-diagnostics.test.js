@@ -160,3 +160,13 @@ test('unknown temperature cannot publish a known layering minimum', () => {
     const h=harness();h.put('bottom',null);h.tick();
     assert.equal(h.value('MinimumAdmissionPower_W'),null);
 });
+
+test('read-only unavailable indicator is exactly the inverse of heater availability', () => {
+    const h = harness();
+    h.tick();
+    assert.equal(h.value('Available'), true);
+    assert.equal(h.value('Unreachable'), false);
+    h.put('connection', false); h.tick();
+    assert.equal(h.value('Available'), false);
+    assert.equal(h.value('Unreachable'), true);
+});

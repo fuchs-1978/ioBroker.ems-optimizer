@@ -133,3 +133,29 @@ test('deprecated positive reachability keeps its boolean meaning under a generic
     assert.equal(normalizedStateRole('Devices.MyPV_DHW.Unreachable',
         {type: 'boolean', read: true, write: false, role: 'indicator.maintenance.unreach'}), 'indicator.maintenance.unreach');
 });
+
+
+test('generated translations are repaired even if the startup inventory resolves after state creation', async () => {
+    const original = {type: 'state', common: {name: 'Betriebsart', type: 'string',
+        role: 'text', read: true, write: false, custom: {'sql.0': {enabled: true}}}, native: {}};
+    const h = fixture([['Devices.Mode', original], ['Devices.UserMode', {...original,
+        common: {...original.common, name: 'User-defined name'}}]]);
+    const getInventory = h.adapter.getObjectListAsync;
+    let release;
+    h.adapter.getObjectListAsync = async query => {
+        await new Promise(resolve => { release = resolve; });
+        return getInventory(query);
+    };
+    h.adapter.extendObjectAsync = async (id, patch) => {
+        const obj = h.objects.get(id);
+        h.objects.set(id, {...obj, common: {...obj.common, ...patch.common}});
+    };
+    const pending = repairExistingOwnObjectParents(h.adapter);
+    await createOwnObject(h.adapter, 'Devices.Mode', original, {localizeName: true});
+    await createOwnObject(h.adapter, 'Devices.UserMode', original, {localizeName: true});
+    release();
+    await pending;
+    assert.deepEqual(h.objects.get('Devices.Mode').common.name, {en: 'Devices Mode', de: 'Betriebsart'});
+    assert.deepEqual(h.objects.get('Devices.Mode').common.custom, original.common.custom);
+    assert.equal(h.objects.get('Devices.UserMode').common.name, 'User-defined name');
+});

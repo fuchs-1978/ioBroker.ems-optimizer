@@ -341,6 +341,7 @@
     "heatingResumeDeltaC": 2,
     "heatingMaxStepW": 1000,
     "heatingSettleToleranceW": 300,
+    "heatingSettleTimeoutS": 15,
     "heatingOutletEmergencyC": 80,
     "heatingPowerId": "",
     "heatingHistoryId": "",

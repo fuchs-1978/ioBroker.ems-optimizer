@@ -15,7 +15,10 @@ const path = require('node:path');
 // vehicle tests assert the new record; actuator decisions remain compared here.
 // The booking and its five-day planning diagnostics have dedicated plant tests.
 // Historical fixtures contain no bookings. Keep all of their actuator and SoC states.
-const newState = id => typeof id === 'string' && /^ems\.0\.(?:Control\.PhaseTest(?:_JSON|Status)|Devices\.(?:Wallbox[012]|Battery\.Heads\.[123])\.PhaseTest(?:_JSON|Status)|Control\.PlanFallback(?:Active|Status)|Vehicles\.Wallbox[012]\.(?:SoCStale|SoCAge_s|SoCReportedAt|SoCStatus|SocEstimateLedger_JSON|DepartureTrip_JSON|DeparturePlan_JSON)|Devices\.Wallbox[012]\.(?:Error5Resume_JSON|NoDrawPause_JSON|NoDrawPaused|NoDrawElapsed_s|NoDrawRemaining_s|NoDrawRetryAfter))$/.test(id);
+// Latest review adds two read-only SQL recommendation states and one inverse
+// heater reachability indicator. Their values are asserted separately; only
+// these exact new paths are absent from old traces, never any old state.
+const newState = id => typeof id === 'string' && /^ems\.0\.(?:Diagnostics\.SQLRestart(?:Recommended|Request_JSON)|Devices\.MyPV_DHW\.Unreachable|Control\.PhaseTest(?:_JSON|Status)|Devices\.(?:Wallbox[012]|Battery\.Heads\.[123])\.PhaseTest(?:_JSON|Status)|Control\.PlanFallback(?:Active|Status)|Vehicles\.Wallbox[012]\.(?:SoCStale|SoCAge_s|SoCReportedAt|SoCStatus|SocEstimateLedger_JSON|DepartureTrip_JSON|DeparturePlan_JSON)|Devices\.Wallbox[012]\.(?:Error5Resume_JSON|NoDrawPause_JSON|NoDrawPaused|NoDrawElapsed_s|NoDrawRemaining_s|NoDrawRetryAfter))$/.test(id);
 const privateFields = new Set(['noDrawPauseLoaded', 'noDrawPause', 'noDrawObservation',
     'error5Resume', 'error5ResumeSourceValid', 'error5LastDrawAt', 'error5LastDrawPhases']);
 
