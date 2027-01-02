@@ -29,7 +29,7 @@
     "docs/evidence/",
     "docs/patches/",
     "docs/releases/",
-    "README.de.md",
+    "docs/de/README.md",
     "SUPPORT.md"
   ],
   "engines": {

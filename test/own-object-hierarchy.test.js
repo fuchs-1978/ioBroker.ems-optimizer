@@ -104,3 +104,25 @@ test('connection state has an explicit instance channel for new installations', 
     assert.equal(ioPackage.instanceObjects[ids.indexOf('info.connection')].type, 'state');
     assert.ok(ids.indexOf('info') < ids.indexOf('info.connection'));
 });
+
+test('role repair preserves custom object settings and fixes only own incompatible roles', async () => {
+    const number = {type: 'state', common: {name: 'User label', type: 'number', role: 'value.power',
+        unit: 'W', read: true, write: true, custom: {'sql.0': {enabled: true}}}, native: {marker: true}};
+    const h = fixture([['Config.Setpoint_W', number]]);
+    const changes = [];
+    h.adapter.extendObjectAsync = async (id, patch) => {
+        changes.push([id, patch]);
+        const obj = h.objects.get(id);
+        h.objects.set(id, {...obj, common: {...obj.common, ...patch.common}});
+    };
+    await repairExistingOwnObjectParents(h.adapter);
+    assert.deepEqual(changes, [['Config.Setpoint_W', {common: {role: 'level'}}]]);
+    assert.equal(h.objects.get('Config.Setpoint_W').common.name, 'User label');
+    assert.deepEqual(h.objects.get('Config.Setpoint_W').common.custom, number.common.custom);
+    assert.deepEqual(h.objects.get('Config.Setpoint_W').native, number.native);
+    await createOwnObject(h.adapter, 'Devices.Mode', {type: 'state',
+        common: {name: 'Betriebsart', type: 'string', role: 'value', read: true, write: false},
+        native: {}}, {localizeName: true});
+    assert.equal(h.objects.get('Devices.Mode').common.role, 'text');
+    assert.deepEqual(h.objects.get('Devices.Mode').common.name, {en: 'Devices Mode', de: 'Betriebsart'});
+});

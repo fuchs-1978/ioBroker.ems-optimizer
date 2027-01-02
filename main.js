@@ -127,7 +127,7 @@ class EmsOptimizer extends utils.Adapter {
         });
         this.on("ready", this.onReady.bind(this));
         this.on("stateChange", this.onStateChange.bind(this));
-        this.on("message", message => void this.onMessage(message));
+        this.on("message", message => void this.onMessage(message).catch(error => this.log.error(`Message handling failed: ${error.message}`)));
         this.on("objectChange", id => this.outputMetadata.changed(id));
         this.on("unload", this.onUnload.bind(this));
     }
@@ -172,6 +172,8 @@ class EmsOptimizer extends utils.Adapter {
         await this.applyNativeVehicleSettings();
         await this.applyNativeEmsSettings();
         // Persisted booleans are not evidence of a completed current startup.
+        for (const [id, value] of [['Diagnostics.SQLRestartRecommended', false], ['Diagnostics.SQLRestartRequest_JSON', '{}']])
+            this.setCompatState(`${this.namespace}.${id}`, value, true);
         for (const id of ['Plan.Valid', 'Control.Valid', 'System.DataValid'])
             this.setCompatState(`${this.namespace}.${id}`, false, true);
         for (const id of ['Plan.LastUpdate', 'Control.LastUpdate', 'System.LastUpdate'])
@@ -310,9 +312,26 @@ class EmsOptimizer extends utils.Adapter {
                     .catch(error => this.warnDebug(error));
             });
             this.registerSchedule('*/1 * * * *', () => {
-                if (this.getCachedState(`${this.namespace}.History.Building`)?.val === true) return;
-                void this.sqlVerificationRecovery?.tick().then(status =>
-                    this.setCompatState(`${this.namespace}.Debug.Shadow.RecordSQLRecoveryStatus`, JSON.stringify(status), true))
+                const flag = `${this.namespace}.Diagnostics.SQLRestartRecommended`;
+                const request = `${this.namespace}.Diagnostics.SQLRestartRequest_JSON`;
+                const expire = async () => {
+                    await this.setCompatState(flag, false, true);
+                    await this.setCompatState(request, '{}', true);
+                };
+                const expireIfNeeded = async () => {
+                    if (this.getCachedState(flag)?.val !== true) return;
+                    let at;
+                    try {at = JSON.parse(this.getCachedState(request)?.val || '{}').at;} catch { /* Invalid recommendation expires. */ }
+                    if (!this.config.recorderSqlAutoRestartEnabled || !Number.isSafeInteger(at)
+                        || Date.now() - at >= 120000 || this.getCachedState(`${this.namespace}.History.Building`)?.val === true) await expire();
+                };
+                void expireIfNeeded().then(async () => {
+                    if (this.getCachedState(`${this.namespace}.History.Building`)?.val === true) return;
+                    const status = await this.sqlVerificationRecovery?.tick();
+                    if (!status) return;
+                    if (status.state !== 'restart-requested' && this.getCachedState(flag)?.val === true) await expire();
+                    await this.setCompatState(`${this.namespace}.Debug.Shadow.RecordSQLRecoveryStatus`, JSON.stringify(status), true);
+                })
                     .catch(error => this.warnDebug(error));
             });
             // SQL setup is optional diagnostics; actuator startup never waits for it.
@@ -332,7 +351,7 @@ class EmsOptimizer extends utils.Adapter {
                 maxRecordBytes: 512 * 1024, segmentBatches: true});
             const startup = await journal.initialize();
             if (startup.quarantinedEmptySegmentsThisStart) {
-                this.log.warn(`EMS-Journal hat ${startup.quarantinedEmptySegmentsThisStart} leere temporäre Segmente in Quarantäne verschoben. Letzter Fund ${startup.lastEmptySegmentTemp.file}. Die SQL-Zustellung ist ungeklärt.`);
+                this.log.warn(`EMS journal quarantined ${startup.quarantinedEmptySegmentsThisStart} empty temporary segments. Last file: ${startup.lastEmptySegmentTemp.file}. SQL delivery is unresolved.`);
             }
             if (this.unloading) { await journal.close(); return; }
             this.decisionRecordJournal = journal;
@@ -773,7 +792,7 @@ class EmsOptimizer extends utils.Adapter {
                     ...(common.unit ? {unit: common.unit} : {})
                 },
                 native: {}
-            });
+            }, {localizeName: true});
             this.knownObjects.add(id);
             const readRevision = this.inputStates.beginRead();
             const existing = await this.getStateAsync(relative);
@@ -1073,7 +1092,8 @@ class EmsOptimizer extends utils.Adapter {
     registerListener(options, callback) {
         const ids = Array.isArray(options?.id) ? options.id : [options?.id].filter(Boolean);
         this.listeners.push({ids: new Set(ids), change: options?.change || "any", callback});
-        for (const id of ids) void this.subscribeForeignStatesAsync(id);
+        for (const id of ids) void this.subscribeForeignStatesAsync(id).catch(error =>
+            this.log.warn(`Cannot subscribe to ${id}: ${error.message}`));
         return {ids};
     }
 
@@ -1200,7 +1220,7 @@ class EmsOptimizer extends utils.Adapter {
             writeForeignState(id, value, onComplete) {
                 return adapter.writeForeignStateGuarded(id, value, onComplete);
             },
-            updateWallboxProductionOutput() { void adapter.wallboxOutput.tick(); },
+            updateWallboxProductionOutput() { void adapter.wallboxOutput.tick().catch(error => adapter.warnDebug(error)); },
             sendTo(instance, command, message, callback) {
                 adapter.compatSendTo(instance, command, message, callback);
             },

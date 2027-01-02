@@ -69,7 +69,8 @@
     "type": "energy",
     "compact": true,
     "enabled": true,
-    "connectionType": "local",
+    "connectionType": "cloud",
+        "docs": {"en": "README.md", "de": "docs/de/README.md"},
     "dataSource": "push",
     "adminUI": {
       "config": "json"
@@ -100,6 +101,7 @@
     "messagebox": true
   },
   "native": {
+        "wallboxNominalVoltageV": 230,
     "devicePrograms": [],
     "deviceSetpoints": [],
     "observerOnly": true,
