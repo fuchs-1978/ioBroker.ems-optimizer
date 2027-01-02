@@ -2,7 +2,7 @@
 
 [English overview](../../README.md) · [Admin-Feldreferenz](../admin-reference.de.md) · [Versionsänderungen](../../README.md#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
-**Erste Schritte mit 0.17.1.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
+**Erste Schritte mit 0.18.0.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
 
 ## Einstieg ohne Vorkenntnisse
 
@@ -33,7 +33,7 @@ Der **Fahrplan** verteilt den voraussichtlichen Bedarf von Batterie, bis zu drei
 | Wärme und Haushaltsgeräte planen | [Wärmepumpe](#admin-wärmepumpe) · [Warmwasser](#admin-warmwasser-heizstab) · [Heizpuffer](#admin-heizpuffer) · [Geräteprogramme](#programmplanung-für-haushaltsgeräte) |
 | Eine Auffälligkeit prüfen | [Fehlersuche](#typische-einrichtung-und-fehlersuche) · [RAM und CPU](#arbeitsspeicher-der-instanz-vergleichen) · [Journal und SQL](#aufzeichnung-und-sql-prüfen) |
 
-**Neu auf GitHub** · [0.17.1 – Wechsel von der npm-Beta](../release-0.17.1.md) · [Beta 33 – SQL-Recorder-Watchdog](../release-0.17.0-beta.33.md) · [Beta 32 – Elektrische Raumheizung](../release-0.17.0-beta.32.md) · [Beta 31 – Heizungsaktor-PWM](../release-0.17.0-beta.31.md) · [Beta 30 – Heizkreise & Räume](../release-0.17.0-beta.30.md) · [Beta 29 – TS2- und Heizkurvenparameter](../release-0.17.0-beta.29.md) · [Beta 28 – Raumtemperaturprognose](../release-0.17.0-beta.28.md) · [Beta 27 – Sollwertwechsel und Einschwingphasen](../release-0.17.0-beta.27.md) · [Beta 26 – Modbus-Quittierungen am Heizstab](../release-0.17.0-beta.26.md) · [Beta 25 – Wärmeanteile je Heizkreis](../release-0.17.0-beta.25.md) · [Beta 24 – Raumeinflüsse beobachten](../release-0.17.0-beta.24.md) · [Beta 23 – Lernanalyse und Optimierungsempfehlungen](../release-0.17.0-beta.23.md) · [Beta 22 – KNX-Heizanforderung skalieren](../release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](../release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](../release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](../release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](../phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](../release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](../heatpump-preparation.md) · [Drei Nachtladungen verteilen](../release-0.17.0-alpha.368.md)
+**Neu auf GitHub** · [0.18.0 – Gebäudephysik und Adapter-Review](../release-0.18.0.md) · [0.17.1 – Wechsel von der npm-Beta](../release-0.17.1.md) · [Beta 33 – SQL-Recorder-Watchdog](../release-0.17.0-beta.33.md) · [Beta 32 – Elektrische Raumheizung](../release-0.17.0-beta.32.md) · [Beta 31 – Heizungsaktor-PWM](../release-0.17.0-beta.31.md) · [Beta 30 – Heizkreise & Räume](../release-0.17.0-beta.30.md) · [Beta 29 – TS2- und Heizkurvenparameter](../release-0.17.0-beta.29.md) · [Beta 28 – Raumtemperaturprognose](../release-0.17.0-beta.28.md) · [Beta 27 – Sollwertwechsel und Einschwingphasen](../release-0.17.0-beta.27.md) · [Beta 26 – Modbus-Quittierungen am Heizstab](../release-0.17.0-beta.26.md) · [Beta 25 – Wärmeanteile je Heizkreis](../release-0.17.0-beta.25.md) · [Beta 24 – Raumeinflüsse beobachten](../release-0.17.0-beta.24.md) · [Beta 23 – Lernanalyse und Optimierungsempfehlungen](../release-0.17.0-beta.23.md) · [Beta 22 – KNX-Heizanforderung skalieren](../release-0.17.0-beta.22.md) · [Beta 21 – eine Raumzeile, Lernen mit der Bestandsheizung](../release-0.17.0-beta.21.md) · [Beta 20 – Räume mit mehreren Heizkreisen](../release-0.17.0-beta.20.md) · [Beta 19 – Wärmestrategie und Ressourcen](../release-0.17.0-beta.19.md) · [Phasenfolger aktualisieren](../phase-follower-v3.md) · [Alpha 371 mit Messvergleich für Speicher und Laufzeit](../release-0.17.0-alpha.371.md) · [WPM-Vorschau und Komfortwerte](../heatpump-preparation.md) · [Drei Nachtladungen verteilen](../release-0.17.0-alpha.368.md)
 
 ## Was das EMS kann – und was noch in Entwicklung ist
 
@@ -55,7 +55,7 @@ Die optionale, rein passive [thermische Vorschau](../release-0.17.0-beta.18.md) 
 
 Vorausgesetzt werden Node.js ab 22, ioBroker js-controller ab 6.0.11 und Admin ab 7.8.23.
 
-**Versionsstand auf GitHub** · 0.17.1. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Die ioBroker-Kataloge Latest und Stable werden unabhängig von den npm-Kanälen verwaltet.
+**Versionsstand auf GitHub** · 0.18.0. Eine GitHub-Version ist nicht automatisch auf npm veröffentlicht. Die aktuellen npm-Tags findest du in der [Paketliste](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions). Die ioBroker-Kataloge Latest und Stable werden unabhängig von den npm-Kanälen verwaltet.
 
 | Gewünschter Stand | Wo du die Version findest |
 | --- | --- |
