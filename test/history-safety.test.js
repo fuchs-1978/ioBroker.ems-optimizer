@@ -159,11 +159,11 @@ test('history readiness requires enough cleaned samples and never skips an empty
             + "getHistoryChunked=async id => id==='meter' ? meterRows : id==='heating' ? flexibleRows : []; pause=async () => {}; ");
         await run('buildHistory()');
         assert.equal(run('historyReady'), flexibleRows.length >= 1344);
-        assert.equal(logs.filter(entry => entry.message.includes('SQL-Historie: lese Quelle')).length, 3);
-        const completed = logs.filter(entry => entry.message.includes('SQL-Historie: abgeschlossen'));
+        assert.equal(logs.filter(entry => entry.message.includes('SQL history: reading source')).length, 3);
+        const completed = logs.filter(entry => entry.message.includes('SQL history: completed'));
         assert.equal(completed.length, 1);
         assert.equal(completed[0].level, run('historyReady') ? 'info' : 'warn');
-        assert.equal(completed[0].message.includes('unvollstaendig'), !run('historyReady'));
+        assert.equal(completed[0].message.includes('incomplete'), !run('historyReady'));
         assert.match([...states.values()].find(state => typeof state.val === 'string'
             && state.val.includes('Grundlastwerte')).val, /Grundlastwerte/);
     }
