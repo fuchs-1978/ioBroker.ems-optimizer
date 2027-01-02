@@ -56,6 +56,38 @@ const {HeaterWriteProof} = require("./lib/heater-write-proof");
 const {adapterTimers} = require("./lib/adapter-timers");
 const shutdownTimers = require("node:timers");
 
+// Translate only known adapter-authored error text at the logging boundary.
+// Original error messages and codes still reach control callbacks and persisted diagnostics.
+const OUTPUT_LOG_MESSAGES = new Map([
+    ['Ausgangsbesitz/Leistungsreserve nach Datenbankfehler noch nicht dauerhaft bestaetigt', 'Output ownership/power reserve not yet durably confirmed after database error'],
+    ['Speicherkopf-Besitz und Ziel muessen vor dem Stellbefehl dokumentiert sein', 'Battery head ownership and target must be recorded before dispatch'],
+    ['Ausgangsbesitz und Ziel muessen vor dem Stellbefehl dokumentiert sein', 'Output ownership and target must be recorded before dispatch'],
+    ['Schreibfreigabe vor Ausgabe entzogen', 'Write permission withdrawn before dispatch'],
+    ['Stellbefehl durch neueren Sollwert ueberholt', 'Command superseded by newer setpoint'],
+    ['Frueherer Ausgang nur fuer sichere Null freigegeben', 'Previous output authorized only for safe zero'],
+    ['Speicherkopf-Zuordnung vor Ausgabe geaendert', 'Battery head mapping changed before dispatch'],
+    ['EHZ-Freigabe vor Ausgabe entzogen', 'Heater permission withdrawn before dispatch'],
+    ['Speicherkopf-Ausgabe ohne vollstaendige Reglerpruefung gesperrt', 'Battery head output blocked without complete controller check'],
+    ['Speicherkopf-/Gesamtgrenzen vor Ausgabe nicht bestaetigt', 'Battery head/aggregate limits not confirmed before dispatch'],
+    ['Speicher-Leistungsgrenze vor Ausgabe reduziert/ungueltig', 'Battery power limit reduced or invalid before dispatch'],
+    ['Heizpuffer-Freigabe/Kuehlsperre vor Ausgabe geaendert', 'Heating buffer permission/cooling interlock changed before dispatch'],
+    ['Heizpuffer-Leistungsgrenze vor Ausgabe reduziert/ungueltig', 'Heating buffer power limit reduced or invalid before dispatch'],
+    ['Elektrische Grenze vor Ausgabe nicht bestaetigt', 'Electrical limit not confirmed before dispatch']
+]);
+
+function outputLogMessage(error) {
+    const message = String(error.message || error);
+    const translated = OUTPUT_LOG_MESSAGES.get(message);
+    if (translated) return translated;
+    const permission = /^(Battery|MyPV_DHW|MyPV_Heating): Ausgabefreigabe vor Stellbefehl entzogen$/.exec(message);
+    if (permission) return `${permission[1]}: output permission withdrawn before dispatch`;
+    // A runtime reason can contain historical/technical values. Keep those
+    // values in the existing diagnostics instead of rewriting their content.
+    if (message.startsWith('Speicher vor Ausgabe gesperrt: '))
+        return 'Battery blocked before dispatch; see battery diagnostic states for the original reason';
+    return message;
+}
+
 const RECORDER_MAPPING_FIELDS = ["dataPointMapJson", "energyPriceSource", "batteryDispatchMode", "batterySunEnergyInstance",
     ...Object.keys(FIELD_TO_MAPPING),
     ...[0, 1, 2].flatMap(wb => Object.keys(WALLBOX_FIELDS).map(field => `wb${wb}${field}`))];
@@ -1078,8 +1110,8 @@ class EmsOptimizer extends utils.Adapter {
                 && ['BATTERY_CHARGE_REPLAN', 'BATTERY_DISCHARGE_REPLAN', 'BATTERY_LIVE_REPLAN'].includes(error.code);
             if (!dispatchStarted && error instanceof QueuedOutputCancelledOnUnload)
                 this.log.info(`Discarded queued nonzero production output ${id} on unload before dispatch`);
-            else if (replanBattery) this.log.debug(`Deferred production output ${id}: ${error.message}`);
-            else this.log.error(`Cannot write production output ${id}${nonzero ? '' : ' (zero/stop command)'}: ${error.message}`);
+            else if (replanBattery) this.log.debug(`Deferred production output ${id}: ${outputLogMessage(error)}`);
+            else this.log.error(`Cannot write production output ${id}${nonzero ? '' : ' (zero/stop command)'}: ${outputLogMessage(error)}`);
             onComplete?.(error, device === 'Battery' && nonzero && !dispatchStarted ? {notDispatched: true} : undefined);
         }).catch(error => this.log.warn(`Output callback failed: ${error.message}`))
             .finally(() => {
@@ -1495,7 +1527,7 @@ class EmsOptimizer extends utils.Adapter {
             try {
                 const closed = await Promise.race([this.decisionRecordJournal.close().then(() => true),
                     new Promise(resolve => {timer = shutdownTimers.setTimeout(() => resolve(false), 250);})]);
-                if (!closed) this.warnDebug(new Error('Lokaler Journalabschluss noch offen; keine Speicherbestaetigung'));
+                if (!closed) this.warnDebug(new Error('Local journal closure still pending; no storage confirmation'));
             }
             catch (error) { this.warnDebug(error); }
             finally { shutdownTimers.clearTimeout(timer); }
