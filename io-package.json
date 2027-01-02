@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.17.1",
+    "version": "0.18.0",
     "stopTimeout": 10000,
     "news": {
+      "0.18.0": {
+        "en": "Optional building physics diagnostics, read-only SQL restart recommendations, improved state metadata and documentation.",
+        "de": "Optionale Gebäudephysik-Diagnose, schreibgeschützte SQL-Neustartempfehlungen, verbesserte Datenpunkt-Metadaten und Dokumentation.",
+        "es": "Diagnóstico opcional de física de edificios, recomendaciones de reinicio SQL de solo lectura y mejoras de metadatos y documentación.",
+        "fr": "Diagnostic facultatif de physique du bâtiment, recommandations de redémarrage SQL en lecture seule et amélioration des métadonnées et de la documentation.",
+        "it": "Diagnostica opzionale di fisica degli edifici, raccomandazioni di riavvio SQL in sola lettura e miglioramenti a metadati e documentazione.",
+        "nl": "Optionele bouwfysische diagnose, alleen-lezen SQL-herstartadviezen en verbeterde metadata en documentatie.",
+        "pl": "Opcjonalna diagnostyka fizyki budynku, zalecenia restartu SQL tylko do odczytu oraz ulepszone metadane i dokumentacja.",
+        "pt": "Diagnóstico opcional da física dos edifícios, recomendações de reinício SQL apenas de leitura e melhorias nos metadados e na documentação.",
+        "ru": "Дополнительная диагностика физики здания, рекомендации по перезапуску SQL только для чтения, улучшенные метаданные и документация.",
+        "uk": "Додаткова діагностика фізики будівлі, рекомендації щодо перезапуску SQL лише для читання, покращені метадані й документація.",
+        "zh-cn": "可选建筑物理诊断、只读 SQL 重启建议，以及改进的状态元数据和文档。"
+      },
       "0.17.1": {
         "en": "Adds room temperature forecasts and heating circuit diagnostics, improves Modbus heater acknowledgements and includes an optional SQL recorder watchdog.",
         "de": "Raumtemperaturprognosen und Heizkreisdiagnose, verbesserte Modbus-Quittierungen für Heizstäbe und ein optionaler SQL-Recorder-Watchdog.",

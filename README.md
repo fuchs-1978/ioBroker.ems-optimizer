@@ -10,7 +10,7 @@
 
 EMS Optimizer coordinates home battery storage, up to three EVs, heating and appliances. It uses measured power, solar forecasts and electricity prices to decide when to charge, heat or wait.
 
-**Getting started with 0.17.1.** The safest first step is to observe your system without allowing any device commands. You do not need a battery, an electric car, a heat pump, a dynamic tariff or an existing SQL history to begin.
+**Getting started with 0.18.0.** The safest first step is to observe your system without allowing any device commands. You do not need a battery, an electric car, a heat pump, a dynamic tariff or an existing SQL history to begin.
 
 ### New to EMS?
 
@@ -29,7 +29,7 @@ EMS Optimizer coordinates home battery storage, up to three EVs, heating and app
 | During operation | Adjusts device power to the grid meter, device limits and current feedback. | [Battery and devices](#integrations) · `Control.Status` |
 | After a decision | Records observations, writes a local journal and checks stored originals through independent SQL reads. | [Journal and SQL](#recording-and-sql) · `Debug.Shadow.RecordSQLPending` |
 
-**Recent changes on GitHub** · [0.17.1 (upgrade from the npm beta)](docs/release-0.17.1.md) · [Beta 33 (optional SQL recorder recovery watchdog)](docs/release-0.17.0-beta.33.md) · [Beta 32 (electric room heating)](docs/release-0.17.0-beta.32.md) · [Beta 31 (heating actuator PWM cycle)](docs/release-0.17.0-beta.31.md) · [Beta 30 (heating rooms and circuits tab)](docs/release-0.17.0-beta.30.md) · [Beta 29 (documented regulator and curve settings)](docs/release-0.17.0-beta.29.md) · [Beta 28 (room temperature forecast)](docs/release-0.17.0-beta.28.md) · [Beta 27 (setpoint transitions)](docs/release-0.17.0-beta.27.md) · [Beta 26 (Modbus heater acknowledgements)](docs/release-0.17.0-beta.26.md) · [Beta 25 (circuit share totals)](docs/release-0.17.0-beta.25.md) · [Beta 24 (room influences)](docs/release-0.17.0-beta.24.md) · [Beta 23 (learning and optimization advice)](docs/release-0.17.0-beta.23.md) · [Beta 22 (heating request scale)](docs/release-0.17.0-beta.22.md) · [Beta 21 (one row per room, learning before heat-pump installation)](docs/release-0.17.0-beta.21.md) · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
+**Recent changes on GitHub** · [0.18.0 (building physics and adapter review)](docs/release-0.18.0.md) · [0.17.1 (upgrade from the npm beta)](docs/release-0.17.1.md) · [Beta 33 (optional SQL recorder recovery watchdog)](docs/release-0.17.0-beta.33.md) · [Beta 32 (electric room heating)](docs/release-0.17.0-beta.32.md) · [Beta 31 (heating actuator PWM cycle)](docs/release-0.17.0-beta.31.md) · [Beta 30 (heating rooms and circuits tab)](docs/release-0.17.0-beta.30.md) · [Beta 29 (documented regulator and curve settings)](docs/release-0.17.0-beta.29.md) · [Beta 28 (room temperature forecast)](docs/release-0.17.0-beta.28.md) · [Beta 27 (setpoint transitions)](docs/release-0.17.0-beta.27.md) · [Beta 26 (Modbus heater acknowledgements)](docs/release-0.17.0-beta.26.md) · [Beta 25 (circuit share totals)](docs/release-0.17.0-beta.25.md) · [Beta 24 (room influences)](docs/release-0.17.0-beta.24.md) · [Beta 23 (learning and optimization advice)](docs/release-0.17.0-beta.23.md) · [Beta 22 (heating request scale)](docs/release-0.17.0-beta.22.md) · [Beta 21 (one row per room, learning before heat-pump installation)](docs/release-0.17.0-beta.21.md) · [Beta 20 (multi-circuit room learning)](docs/release-0.17.0-beta.20.md) · [Beta 19 (thermal preview setup and resources)](docs/release-0.17.0-beta.19.md) · [Recorder and history performance](docs/release-0.17.0-alpha.371.md) · [Stiebel WPM preview and control](docs/heatpump-preparation.md) · [Coordinated overnight charging](docs/release-0.17.0-alpha.368.md)
 
 ### What can be used today, and what is still being evaluated?
 
@@ -47,7 +47,7 @@ Use Node.js 22 or newer, ioBroker js-controller 6.0.11 or newer and Admin 7.8.23
 
 ## Installation and setup
 
-In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. This guide covers 0.17.1. The npm channels and the ioBroker Latest and Stable catalogs are managed separately. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
+In ioBroker Admin, open **Adapters** in expert mode and select the custom installation dialog. For the current published version, enter `iobroker.ems-optimizer@latest`. To explicitly follow the beta channel, use `iobroker.ems-optimizer@beta`. For a particular published build, use its full version. The GitHub `main` branch tracks development and can contain changes awaiting publication on npm. This guide covers 0.18.0. The npm channels and the ioBroker Latest and Stable catalogs are managed separately. [Published npm versions](https://www.npmjs.com/package/iobroker.ems-optimizer?activeTab=versions) · [Changes on main](#changelog)
 
 Create an instance on first installation. After an install or update, check `ems-optimizer.0.System.Version` in **Objects**. In the rest of this guide, state names are relative to `ems-optimizer.0` unless a full ID is shown. Replace `0` with your instance number. [German setup guide](docs/de/README.md#installation-und-aktualisierung)
 
@@ -149,11 +149,12 @@ Report bugs and feature requests through [GitHub Issues](https://github.com/fuch
 
 ## Changelog
 
-### **WORK IN PROGRESS**
+### 0.18.0 (2027-01-02)
 
 - Replace direct SQL adapter restarts with a read-only, time-limited restart recommendation. EMS never modifies foreign adapter instance objects.
 - Align object metadata with ioBroker state roles while preserving IDs, values and user-specific custom settings; add English fallback names and a heater reachability indicator.
 - Improve asynchronous error handling, logging, Admin translations, and user documentation.
+- Optional, default-off, read-only building physics expert view. [Release notes](docs/release-0.18.0.md).
 
 ### 0.17.1 (2027-01-01)
 
