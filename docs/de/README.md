@@ -2,7 +2,7 @@
 
 [English overview](../../README.md) · [Admin-Feldreferenz](../admin-reference.de.md) · [Versionsänderungen](../../README.md#changelog) · [Roadmap](https://github.com/fuchs-1978/ioBroker.ems-optimizer/issues/36)
 
-**Erste Schritte mit 0.18.0.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
+**Erste Schritte mit 0.18.1.** Lass bei der ersten Einrichtung die Stellfreigaben ausgeschaltet. So kannst du Messwerte und Fahrplan prüfen, bevor das EMS Geräte steuert.
 
 ## Einstieg ohne Vorkenntnisse
 
