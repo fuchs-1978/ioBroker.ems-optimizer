@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {createOwnObject, repairExistingOwnObjectParents} = require('../lib/own-object-hierarchy');
+const {createOwnObject, repairExistingOwnObjectParents, normalizedStateRole} = require('../lib/own-object-hierarchy');
 const ioPackage = require('../io-package.json');
 
 const leaf = {type: 'state', common: {name: 'Existing measurement', type: 'number', read: true, write: false}, native: {}};
@@ -125,4 +125,11 @@ test('role repair preserves custom object settings and fixes only own incompatib
         native: {}}, {localizeName: true});
     assert.equal(h.objects.get('Devices.Mode').common.role, 'text');
     assert.deepEqual(h.objects.get('Devices.Mode').common.name, {en: 'Devices Mode', de: 'Betriebsart'});
+});
+
+test('deprecated positive reachability keeps its boolean meaning under a generic indicator', () => {
+    assert.equal(normalizedStateRole('Devices.MyPV_DHW.Available',
+        {type: 'boolean', read: true, write: false, role: 'indicator.reachable'}), 'indicator');
+    assert.equal(normalizedStateRole('Devices.MyPV_DHW.Unreachable',
+        {type: 'boolean', read: true, write: false, role: 'indicator.maintenance.unreach'}), 'indicator.maintenance.unreach');
 });
