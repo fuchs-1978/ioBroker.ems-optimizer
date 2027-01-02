@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "ems-optimizer",
-    "version": "0.18.0",
+    "version": "0.18.1",
     "stopTimeout": 10000,
     "news": {
+      "0.18.1": {
+        "en": "Fix write-only command button metadata for new and existing objects.",
+        "de": "Korrigiert Metadaten schreibbarer Befehlstasten bei neuen und bestehenden Objekten.",
+        "es": "Corrige los metadatos de botones de comando de solo escritura nuevos y existentes.",
+        "fr": "Corrige les métadonnées des boutons de commande en écriture seule, nouveaux et existants.",
+        "it": "Corregge i metadati dei pulsanti di comando in sola scrittura nuovi ed esistenti.",
+        "nl": "Corrigeert metadata van nieuwe en bestaande alleen-schrijfbare opdrachtknoppen.",
+        "pl": "Poprawia metadane nowych i istniejących przycisków poleceń tylko do zapisu.",
+        "pt": "Corrige metadados de botões de comando de escrita exclusiva novos e existentes.",
+        "ru": "Исправляет метаданные новых и существующих кнопок команд только для записи.",
+        "uk": "Виправляє метадані нових і наявних кнопок команд лише для запису.",
+        "zh-cn": "修正新建和现有只写命令按钮的元数据。"
+      },
       "0.18.0": {
         "en": "Optional building physics diagnostics, read-only SQL restart recommendations, improved state metadata and documentation.",
         "de": "Optionale Gebäudephysik-Diagnose, schreibgeschützte SQL-Neustartempfehlungen, verbesserte Datenpunkt-Metadaten und Dokumentation.",
