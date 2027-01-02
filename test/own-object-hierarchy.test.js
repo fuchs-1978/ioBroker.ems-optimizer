@@ -159,3 +159,29 @@ test('generated translations are repaired even if the startup inventory resolves
     assert.deepEqual(h.objects.get('Devices.Mode').common.custom, original.common.custom);
     assert.equal(h.objects.get('Devices.UserMode').common.name, 'User-defined name');
 });
+
+
+test('command button metadata is write-only on fresh creation and existing object repair', async () => {
+    const button = {type: 'state', common: {name: 'User command', type: 'boolean',
+        role: 'button', read: true, write: true, custom: {'sql.0': {enabled: true}}},
+        native: {marker: true}};
+    const sensor = {type: 'state', common: {name: 'Status', type: 'boolean',
+        role: 'indicator', read: true, write: false}, native: {}};
+    const h = fixture([['Debug.Clear', button], ['Debug.Status', sensor]]);
+    const changes = [];
+    h.adapter.extendObjectAsync = async (id, patch) => {
+        changes.push([id, patch]);
+        const obj = h.objects.get(id);
+        h.objects.set(id, {...obj, common: {...obj.common, ...patch.common}});
+    };
+    await repairExistingOwnObjectParents(h.adapter);
+    assert.deepEqual(changes, [['Debug.Clear', {common: {read: false}}]]);
+    assert.deepEqual(h.objects.get('Debug.Clear'), {...button, common: {...button.common, read: false}});
+    assert.equal(h.objects.get('Debug.Status'), sensor);
+    await createOwnObject(h.adapter, 'Devices.Battery.ResetFault', button);
+    assert.deepEqual(h.objects.get('Devices.Battery.ResetFault'),
+        {...button, common: {...button.common, read: false}});
+    assert.equal(button.common.read, true);
+    await repairExistingOwnObjectParents(h.adapter);
+    assert.equal(changes.length, 1, 'metadata repair must be idempotent');
+});
